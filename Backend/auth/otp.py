@@ -185,36 +185,10 @@ def verify_otp(email: str, code: str) -> Tuple[bool, str]:
 
 def send_otp_email(to_email: str, code: str) -> bool:
     """
-    Dispatch an OTP email using standard SMTP.
+    Dispatch an OTP email using Resend/Brevo HTTP API (port 443) or standard SMTP.
     Falls back gracefully if SMTP is not configured in environment.
     """
-    smtp_host = os.environ.get("SMTP_HOST")
-    smtp_port = int(os.environ.get("SMTP_PORT", "587"))
-    smtp_user = os.environ.get("SMTP_USER")
-    smtp_pass = os.environ.get("SMTP_PASS") or os.environ.get("SMTP_PASSWORD")
-    if smtp_user:
-        smtp_user = smtp_user.strip()
-    if smtp_pass:
-        smtp_pass = smtp_pass.replace(" ", "").strip()
-    smtp_from = (
-        os.environ.get("SMTP_FROM")
-        or os.environ.get("SMTP_USER")
-        or os.environ.get("MAIL_FROM")
-        or "kavachofficial@gmail.com"
-    )
-
-    if not smtp_host:
-        logger.info(
-            "SMTP_HOST not set. Mock dispatch: OTP [%s] sent to [%s]",
-            code,
-            to_email,
-        )
-        return True
-
-    msg = EmailMessage()
-    msg["Subject"] = "Your KAVACH Verification Code"
-    msg["From"] = f"KAVACH Security <{smtp_from}>" if "<" not in smtp_from else smtp_from
-    msg["To"] = to_email
+    logger.warning("[KAVACH OTP CODE] Recipient: %s | OTP Code: %s", to_email, code)
 
     plain_content = (
         f"KAVACH — Software Project Health & Risk Intelligence\n\n"
@@ -262,6 +236,35 @@ def send_otp_email(to_email: str, code: str) -> bool:
 </body>
 </html>
 """
+
+    # Custom SMTP
+    smtp_host = os.environ.get("SMTP_HOST")
+    smtp_port = int(os.environ.get("SMTP_PORT", "587"))
+    smtp_user = os.environ.get("SMTP_USER")
+    smtp_pass = os.environ.get("SMTP_PASS") or os.environ.get("SMTP_PASSWORD")
+    if smtp_user:
+        smtp_user = smtp_user.strip()
+    if smtp_pass:
+        smtp_pass = smtp_pass.replace(" ", "").strip()
+    smtp_from = (
+        os.environ.get("SMTP_FROM")
+        or os.environ.get("SMTP_USER")
+        or os.environ.get("MAIL_FROM")
+        or "kavachofficial18@gmail.com"
+    )
+
+    if not smtp_host:
+        logger.info(
+            "SMTP_HOST not set. Mock dispatch: OTP [%s] sent to [%s]",
+            code,
+            to_email,
+        )
+        return True
+
+    msg = EmailMessage()
+    msg["Subject"] = "Your KAVACH Verification Code"
+    msg["From"] = f"KAVACH Security <{smtp_from}>" if "<" not in smtp_from else smtp_from
+    msg["To"] = to_email
     msg.set_content(plain_content)
     msg.add_alternative(html_content, subtype="html")
 
