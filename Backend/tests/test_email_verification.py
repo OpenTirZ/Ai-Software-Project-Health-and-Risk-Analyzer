@@ -125,7 +125,7 @@ class TestEmailVerificationWorkflow:
         # Mock send_verification_email
         dispatched_tokens = []
 
-        def mock_send(to_email, token, user_name=""):
+        def mock_send(to_email, token, user_name="", **kwargs):
             dispatched_tokens.append({"email": to_email, "token": token})
             return True
 
@@ -167,7 +167,7 @@ class TestEmailVerificationWorkflow:
         dispatched = []
         monkeypatch.setattr(
             "Backend.auth.router.send_verification_email",
-            lambda to_email, token, user_name="": dispatched.append(token) or True,
+            lambda to_email, token, **kwargs: dispatched.append(token) or True,
         )
 
         email = "getverify@kavach.ai"
@@ -190,7 +190,7 @@ class TestEmailVerificationWorkflow:
         dispatched = []
         monkeypatch.setattr(
             "Backend.auth.router.send_verification_email",
-            lambda to_email, token, user_name="": dispatched.append(token) or True,
+            lambda to_email, token, **kwargs: dispatched.append(token) or True,
         )
 
         email = "resend@kavach.ai"

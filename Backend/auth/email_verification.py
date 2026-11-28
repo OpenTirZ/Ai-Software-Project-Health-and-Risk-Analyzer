@@ -1,5 +1,5 @@
 """
-Email verification token generation, verification, and SMTP dispatch service.
+Email verification token generation, verification, and custom SMTP dispatch service.
 """
 from __future__ import annotations
 
@@ -71,11 +71,30 @@ def verify_email_verification_token(token: str) -> dict:
     return {"user_id": str(user_id), "email": normalize_email(email)}
 
 
-def send_verification_email(to_email: str, token: str, user_name: str = "") -> bool:
+def send_verification_email(
+    to_email: str,
+    token: str,
+    user_name: str = "",
+    frontend_base_url: Optional[str] = None,
+) -> bool:
     """
-    Dispatch an email verification link to the user using SMTP.
+    Dispatch an email verification link to the user using custom SMTP (Gmail / Custom Host).
     """
     clean_email = normalize_email(to_email)
+
+    frontend_url = (
+        frontend_base_url
+        or os.environ.get("FRONTEND_URL")
+        or os.environ.get("APP_URL")
+        or "http://localhost:3000"
+    ).rstrip("/")
+    verification_url = f"{frontend_url}/verify-email?token={token}"
+
+    display_name = user_name.strip() if user_name else "there"
+
+    # Always log the verification link for easy diagnosis in cloud deployment logs (e.g. Render)
+    logger.warning("[KAVACH VERIFICATION LINK] Recipient: %s | URL: %s", clean_email, verification_url)
+
     smtp_host = os.environ.get("SMTP_HOST")
     smtp_port = int(os.environ.get("SMTP_PORT", "587"))
     smtp_user = os.environ.get("SMTP_USER")
@@ -92,18 +111,9 @@ def send_verification_email(to_email: str, token: str, user_name: str = "") -> b
         or "kavachofficial18@gmail.com"
     )
 
-    frontend_url = (
-        os.environ.get("FRONTEND_URL")
-        or os.environ.get("APP_URL")
-        or "http://localhost:3000"
-    ).rstrip("/")
-    verification_url = f"{frontend_url}/verify-email?token={token}"
-
-    display_name = user_name.strip() if user_name else "there"
-
     if not smtp_host:
         logger.info(
-            "SMTP_HOST not configured. Mock dispatch: verification link [%s] for [%s]",
+            "SMTP_HOST not set. Mock dispatch: verification link [%s] for [%s]",
             verification_url,
             clean_email,
         )
@@ -185,21 +195,29 @@ def send_verification_email(to_email: str, token: str, user_name: str = "") -> b
 
     try:
         if smtp_port == 465:
-            with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=10) as server:
+            with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=12) as server:
                 server.ehlo()
                 if smtp_user and smtp_pass:
                     server.login(smtp_user, smtp_pass)
                 server.send_message(msg)
         else:
-            with smtplib.SMTP(smtp_host, smtp_port, timeout=10) as server:
+            with smtplib.SMTP(smtp_host, smtp_port, timeout=12) as server:
                 server.ehlo()
                 server.starttls()
                 server.ehlo()
                 if smtp_user and smtp_pass:
                     server.login(smtp_user, smtp_pass)
                 server.send_message(msg)
-        logger.info("Successfully dispatched email verification link to %s", clean_email)
+        logger.info("Successfully dispatched email verification link to %s via SMTP", clean_email)
         return True
     except Exception as exc:
-        logger.error("Failed to dispatch email verification link to %s: %s", clean_email, exc)
+        logger.error(
+            "Failed to dispatch email verification link to %s via SMTP (%s:%s): %s. "
+            "Note: Render Free Tier blocks outbound SMTP ports 25, 465, and 587. "
+            "Verification link has been recorded in the logs above.",
+            clean_email,
+            smtp_host,
+            smtp_port,
+            exc,
+        )
         return False

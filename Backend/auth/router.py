@@ -10,7 +10,7 @@ Endpoints:
 from datetime import datetime, timedelta, timezone
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 
 from Backend.auth.dependencies import get_current_user
 from Backend.auth.email_verification import (
@@ -74,7 +74,7 @@ def _build_user_out(user: dict) -> UserOut:
     status_code=status.HTTP_201_CREATED,
     summary="Register a new user",
 )
-def signup(payload: SignupRequest):
+def signup(payload: SignupRequest, request: Request = None):
     """
     Create a new user account.
 
@@ -119,12 +119,19 @@ def signup(payload: SignupRequest):
     user_doc["_id"] = user_id  # add id for the response
 
     if verification_required:
+        frontend_base_url = None
+        if request is not None and hasattr(request, "headers"):
+            origin_header = request.headers.get("origin") or request.headers.get("referer")
+            if origin_header:
+                frontend_base_url = origin_header.split("/login")[0].rstrip("/")
+
         verification_token = create_email_verification_token(str(user_id), payload.email)
         try:
             send_verification_email(
                 to_email=payload.email,
                 token=verification_token,
                 user_name=payload.name,
+                frontend_base_url=frontend_base_url,
             )
         except Exception as exc:
             logger.error("Failed to send verification email to %s: %s", payload.email, exc)
@@ -332,7 +339,7 @@ def verify_email_get(token: str = Query(..., description="Verification token")):
     response_model=MessageResponse,
     summary="Resend email verification link",
 )
-def resend_verification(payload: ResendVerificationRequest):
+def resend_verification(payload: ResendVerificationRequest, request: Request = None):
     """Resend a new email verification link to the given email address."""
     try:
         user = get_user_by_email(payload.email)
@@ -351,12 +358,19 @@ def resend_verification(payload: ResendVerificationRequest):
             message="Your email address is already verified. You can sign in to your account."
         )
 
+    frontend_base_url = None
+    if request is not None and hasattr(request, "headers"):
+        origin_header = request.headers.get("origin") or request.headers.get("referer")
+        if origin_header:
+            frontend_base_url = origin_header.split("/login")[0].rstrip("/")
+
     token = create_email_verification_token(str(user["_id"]), payload.email)
     try:
         send_verification_email(
             to_email=payload.email,
             token=token,
             user_name=user.get("name", ""),
+            frontend_base_url=frontend_base_url,
         )
     except Exception as exc:
         logger.error("Failed to resend verification email to %s: %s", payload.email, exc)
