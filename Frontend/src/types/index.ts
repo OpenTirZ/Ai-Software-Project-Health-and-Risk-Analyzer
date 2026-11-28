@@ -1,6 +1,7 @@
 export type PageView =
   | 'login'
   | 'signup'
+  | 'otp-verify'
   | 'projects'
   | 'create-project'
   | 'connect-repo'

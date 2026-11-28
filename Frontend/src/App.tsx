@@ -15,6 +15,7 @@ import { Activity } from './pages/Activity';
 import { Reports } from './pages/Reports';
 import { UserProfile } from './pages/UserProfile';
 import { AdminPanel } from './pages/AdminPanel';
+import { OtpVerify } from './pages/OtpVerify';
 
 export function App() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
@@ -31,6 +32,7 @@ export function App() {
 
   const [loginPrefillEmail, setLoginPrefillEmail] = useState<string>('');
   const [loginSuccessMessage, setLoginSuccessMessage] = useState<string | null>(null);
+  const [otpEmail, setOtpEmail] = useState<string>('');
 
   const [currentUser, setCurrentUser] = useState<UserProfileData>(() => {
     const saved = localStorage.getItem('aegis_user');
@@ -141,9 +143,9 @@ export function App() {
   };
 
   const handleSignUpSuccess = (user: { email: string; name: string; username?: string }) => {
-    setLoginPrefillEmail(user.email);
-    setLoginSuccessMessage('Account created successfully! Please sign in with your password.');
-    setCurrentView('login');
+    // After signup → go to OTP verification page
+    setOtpEmail(user.email);
+    setCurrentView('otp-verify');
   };
 
   const handleUpdateProfile = (updated: UserProfileData) => {
@@ -202,7 +204,19 @@ export function App() {
     setCurrentView(view);
   };
 
-  if (!isAuthenticated || currentView === 'login' || currentView === 'signup') {
+  if (!isAuthenticated || currentView === 'login' || currentView === 'signup' || currentView === 'otp-verify') {
+    if (currentView === 'otp-verify') {
+      return (
+        <OtpVerify
+          email={otpEmail}
+          onNavigate={(view) => {
+            setLoginSuccessMessage(null);
+            setCurrentView(view);
+          }}
+          onVerifySuccess={handleLoginSuccess}
+        />
+      );
+    }
     if (currentView === 'signup') {
       return (
         <SignUp

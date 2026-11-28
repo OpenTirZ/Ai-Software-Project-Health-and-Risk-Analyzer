@@ -339,6 +339,124 @@ export const authApi = {
     localStorage.removeItem('aegis_token');
   },
 
+  /**
+   * Request a 6-digit OTP sent to the given email address.
+   * Calls: POST /api/auth/request-otp (with fallback to /auth/request-otp)
+   */
+  async requestOtp(email: string): Promise<{ message: string }> {
+    if (FORCE_MOCK) {
+      await delay(600);
+      return { message: 'OTP sent (mock mode — check console)' };
+    }
+
+    const payload = JSON.stringify({ email: email.trim() });
+
+    try {
+      let response = await fetch(`${API_BASE_URL}/auth/request-otp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+      });
+
+      if (response.status === 404 && ROOT_URL !== API_BASE_URL) {
+        const alt = await fetch(`${ROOT_URL}/auth/request-otp`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+        });
+        if (alt.status !== 404) response = alt;
+      }
+
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(extractErrorMessage(errData, `Failed to send OTP (status ${response.status})`));
+      }
+
+      return response.json();
+    } catch (err: any) {
+      if (err.message?.includes('Failed to fetch') || err.message?.includes('NetworkError')) {
+        throw new Error(
+          `Unable to reach the backend at ${API_BASE_URL}/auth/request-otp. Please ensure the backend server is running.`
+        );
+      }
+      throw err;
+    }
+  },
+
+  /**
+   * Verify a 6-digit OTP for the given email and return a JWT token on success.
+   * Calls: POST /api/auth/verify-otp (with fallback to /auth/verify-otp)
+   */
+  async verifyOtp(email: string, otp: string): Promise<AuthResponse> {
+    if (FORCE_MOCK) {
+      await delay(600);
+      if (otp === '123456') {
+        const mockToken = 'jwt_mock_token_' + Date.now();
+        localStorage.setItem('aegis_token', mockToken);
+        return {
+          token: mockToken,
+          user: {
+            id: 'usr_' + Math.random().toString(36).substring(2, 9),
+            name: 'Developer',
+            username: email.split('@')[0],
+            email: email.trim(),
+            role: 'developer',
+          },
+        };
+      }
+      throw new Error('Invalid OTP. Please check your email and try again.');
+    }
+
+    const payload = JSON.stringify({ email: email.trim(), otp: otp.trim() });
+
+    try {
+      let response = await fetch(`${API_BASE_URL}/auth/verify-otp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+      });
+
+      if (response.status === 404 && ROOT_URL !== API_BASE_URL) {
+        const alt = await fetch(`${ROOT_URL}/auth/verify-otp`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+        });
+        if (alt.status !== 404) response = alt;
+      }
+
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(extractErrorMessage(errData, `OTP verification failed (status ${response.status})`));
+      }
+
+      const data = await response.json();
+      const token = data.token || data.access_token;
+      if (token) {
+        localStorage.setItem('aegis_token', token);
+      }
+
+      const userObj = data.user || data;
+      const user: User = {
+        id: String(userObj.id || userObj._id || 'usr_' + Date.now()),
+        name: userObj.name || 'Developer',
+        username: userObj.username || `@${email.split('@')[0]}`,
+        email: userObj.email || email.trim(),
+        role: userObj.role || 'developer',
+        createdAt: userObj.createdAt || userObj.created_at,
+      };
+
+      return { token, user };
+    } catch (err: any) {
+      if (err.message?.includes('Failed to fetch') || err.message?.includes('NetworkError')) {
+        throw new Error(
+          `Unable to reach the backend at ${API_BASE_URL}/auth/verify-otp. Please ensure the backend server is running.`
+        );
+      }
+      throw err;
+    }
+  },
+
   // Internal Mock Implementation (Only invoked if VITE_USE_MOCK=true)
   async _mockLogin(email: string, _password: string): Promise<AuthResponse> {
     await delay(500);

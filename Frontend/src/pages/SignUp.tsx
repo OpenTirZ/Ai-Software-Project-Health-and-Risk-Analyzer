@@ -124,6 +124,12 @@ export const SignUp: React.FC<SignUpProps> = ({
 
     try {
       const response = await authApi.signup(name, email, password);
+      // Send OTP immediately after account creation, then hand off to OTP verify view
+      try {
+        await authApi.requestOtp(response.user.email);
+      } catch {
+        // If OTP request fails, still proceed — user will see resend button on OTP page
+      }
       onSignUpSuccess(response.user);
     } catch (err: any) {
       setApiError(err.message || 'Signup failed. Please try again.');
