@@ -15,7 +15,7 @@ import { authApi, verifyEmailDomain } from '../services/api';
 
 interface SignUpProps {
   onNavigate: (view: PageView) => void;
-  onSignUpSuccess: (user: { email: string; name: string; username?: string }) => void;
+  onSignUpSuccess: (user: { email: string; name: string; username?: string }, message?: string) => void;
 }
 
 export const SignUp: React.FC<SignUpProps> = ({
@@ -126,7 +126,7 @@ export const SignUp: React.FC<SignUpProps> = ({
 
     try {
       const response = await authApi.signup(name, email, password);
-      onSignUpSuccess(response.user);
+      onSignUpSuccess(response.user, response.message);
     } catch (err: any) {
       setApiError(err.message || 'Signup failed. Please try again.');
     } finally {

@@ -8,10 +8,17 @@ Endpoints:
     GET  /auth/me      – Return the authenticated user's profile
 """
 from datetime import datetime, timedelta, timezone
+import logging
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from Backend.auth.dependencies import get_current_user
+from Backend.auth.email_verification import (
+    create_email_verification_token,
+    is_email_verification_required,
+    send_verification_email,
+    verify_email_verification_token,
+)
 from Backend.auth.otp import generate_otp, save_otp, send_otp_email, verify_otp
 from Backend.auth.schemas import (
     LoginRequest,
@@ -21,9 +28,11 @@ from Backend.auth.schemas import (
     OTPRequest,
     OTPResponse,
     OTPVerifyRequest,
+    ResendVerificationRequest,
     SignupRequest,
     TokenResponse,
     UserOut,
+    VerifyEmailRequest,
 )
 from Backend.auth.security import create_access_token, hash_password, verify_password
 from Backend.persistence import (
@@ -34,6 +43,8 @@ from Backend.persistence import (
     DatabaseError,
     DuplicateEmailError,
 )
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -49,6 +60,7 @@ def _build_user_out(user: dict) -> UserOut:
         email=user["email"],
         role=user.get("role", "member"),
         created_at=user.get("createdAt", ""),
+        email_verified=user.get("email_verified"),
     )
 
 
@@ -82,12 +94,14 @@ def signup(payload: SignupRequest):
             detail="An account with this email already exists.",
         )
 
+    verification_required = is_email_verification_required()
     now = datetime.now(timezone.utc).isoformat()
     user_doc = {
         "name": payload.name,
         "email": payload.email,
         "password_hash": hash_password(payload.password),
         "role": "developer",
+        "email_verified": not verification_required,
         "createdAt": now,
         "updatedAt": now,
     }
@@ -102,9 +116,26 @@ def signup(payload: SignupRequest):
     except DatabaseError as exc:
         raise HTTPException(status_code=503, detail=str(exc))
 
-    access_token = create_access_token({"sub": user_id, "role": user_doc["role"]})
     user_doc["_id"] = user_id  # add id for the response
 
+    if verification_required:
+        verification_token = create_email_verification_token(str(user_id), payload.email)
+        try:
+            send_verification_email(
+                to_email=payload.email,
+                token=verification_token,
+                user_name=payload.name,
+            )
+        except Exception as exc:
+            logger.error("Failed to send verification email to %s: %s", payload.email, exc)
+
+        return TokenResponse(
+            access_token="",
+            user=_build_user_out(user_doc),
+            message="A verification link has been sent to your email. Please check your inbox and verify your email before logging in.",
+        )
+
+    access_token = create_access_token({"sub": user_id, "role": user_doc["role"]})
     return TokenResponse(
         access_token=access_token,
         user=_build_user_out(user_doc),
@@ -217,11 +248,121 @@ def login(payload: LoginRequest):
         except Exception:
             pass
 
+    # Enforce email verification if required
+    if is_email_verification_required() and user.get("email_verified") is False:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Your email address has not been verified yet. Please check your inbox for the verification link before signing in.",
+        )
+
     access_token = create_access_token({"sub": user["_id"], "role": user.get("role", "developer")})
 
     return TokenResponse(
         access_token=access_token,
         user=_build_user_out(user),
+    )
+
+
+# ---------------------------------------------------------------------------
+# Email Verification Endpoints
+# ---------------------------------------------------------------------------
+
+def _process_email_verification(token: str) -> MessageResponse:
+    token_data = verify_email_verification_token(token)
+    user_id = token_data["user_id"]
+    email = token_data["email"]
+
+    user = None
+    try:
+        user = get_user(user_id)
+    except Exception:
+        pass
+
+    if not user:
+        try:
+            user = get_user_by_email(email)
+        except Exception:
+            pass
+
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User account associated with this verification link was not found.",
+        )
+
+    if user.get("email_verified") is True:
+        return MessageResponse(
+            message="Your email address is already verified. You can now log in to your account."
+        )
+
+    try:
+        now = datetime.now(timezone.utc).isoformat()
+        update_user(user["_id"], {"email_verified": True, "updatedAt": now})
+    except DatabaseError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+
+    logger.info("Successfully verified email for user %s (%s)", user["_id"], email)
+    return MessageResponse(
+        message="Email verified successfully! You can now log in to your account."
+    )
+
+
+@router.post(
+    "/verify-email",
+    response_model=MessageResponse,
+    summary="Verify user email address using token payload",
+)
+def verify_email_post(payload: VerifyEmailRequest):
+    """Verify email address with JSON token payload."""
+    return _process_email_verification(payload.token)
+
+
+@router.get(
+    "/verify-email",
+    response_model=MessageResponse,
+    summary="Verify user email address via link query parameter",
+)
+def verify_email_get(token: str = Query(..., description="Verification token")):
+    """Verify email address with query parameter token."""
+    return _process_email_verification(token)
+
+
+@router.post(
+    "/resend-verification",
+    response_model=MessageResponse,
+    summary="Resend email verification link",
+)
+def resend_verification(payload: ResendVerificationRequest):
+    """Resend a new email verification link to the given email address."""
+    try:
+        user = get_user_by_email(payload.email)
+    except DatabaseError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+
+    generic_msg = MessageResponse(
+        message="If an account is associated with this email, a verification link has been sent."
+    )
+
+    if not user or user.get("is_active") is False:
+        return generic_msg
+
+    if user.get("email_verified") is True:
+        return MessageResponse(
+            message="Your email address is already verified. You can sign in to your account."
+        )
+
+    token = create_email_verification_token(str(user["_id"]), payload.email)
+    try:
+        send_verification_email(
+            to_email=payload.email,
+            token=token,
+            user_name=user.get("name", ""),
+        )
+    except Exception as exc:
+        logger.error("Failed to resend verification email to %s: %s", payload.email, exc)
+
+    return MessageResponse(
+        message="A new verification link has been sent to your email address."
     )
 
 

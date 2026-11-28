@@ -514,8 +514,21 @@ class DeliveryDispatcher:
         smtp_host = os.getenv("SMTP_HOST") or config.get("smtp_host")
         smtp_port = int(os.getenv("SMTP_PORT") or config.get("smtp_port") or 587)
         smtp_user = os.getenv("SMTP_USER") or config.get("smtp_user")
-        smtp_pass = os.getenv("SMTP_PASSWORD") or config.get("smtp_password")
-        smtp_from = os.getenv("SMTP_FROM") or config.get("smtp_from") or "aegis-ai@noreply.internal"
+        smtp_pass = (
+            os.getenv("SMTP_PASS")
+            or os.getenv("SMTP_PASSWORD")
+            or config.get("smtp_pass")
+            or config.get("smtp_password")
+        )
+        if smtp_pass:
+            smtp_pass = smtp_pass.replace(" ", "").strip()
+        smtp_from = (
+            os.getenv("SMTP_FROM")
+            or os.getenv("SMTP_USER")
+            or config.get("smtp_from")
+            or config.get("smtp_user")
+            or "kavachofficial@gmail.com"
+        )
 
         if not smtp_host:
             attempt_id = record_delivery_attempt({
