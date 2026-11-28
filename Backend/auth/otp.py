@@ -22,6 +22,10 @@ import secrets
 import smtplib
 from typing import Optional, Tuple
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
 from Backend.auth.normalization import normalize_email
 from Backend.database import db
 
@@ -264,12 +268,15 @@ def send_otp_email(to_email: str, code: str) -> bool:
     try:
         if smtp_port == 465:
             with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=10) as server:
+                server.ehlo()
                 if smtp_user and smtp_pass:
                     server.login(smtp_user, smtp_pass)
                 server.send_message(msg)
         else:
             with smtplib.SMTP(smtp_host, smtp_port, timeout=10) as server:
+                server.ehlo()
                 server.starttls()
+                server.ehlo()
                 if smtp_user and smtp_pass:
                     server.login(smtp_user, smtp_pass)
                 server.send_message(msg)

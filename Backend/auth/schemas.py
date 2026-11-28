@@ -51,16 +51,33 @@ class UserOut(BaseModel):
     email: str
     role: str
     created_at: str
+    email_verified: bool | None = None
 
 
 class TokenResponse(BaseModel):
-    access_token: str
+    access_token: str = ""
     token_type: str = "bearer"
     user: UserOut
+    message: str | None = None
 
 
 class MessageResponse(BaseModel):
     message: str
+
+
+class VerifyEmailRequest(BaseModel):
+    token: str = Field(..., min_length=1, description="Verification JWT token")
+
+
+class ResendVerificationRequest(BaseModel):
+    email: EmailStr = Field(..., description="User's registered email address")
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def normalize_email_input(cls, v: str) -> str:
+        if isinstance(v, str):
+            return normalize_email(v)
+        return v
 
 
 # ---------------------------------------------------------------------------
