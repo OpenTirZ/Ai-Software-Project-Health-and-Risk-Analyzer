@@ -185,6 +185,31 @@ class TestEmailVerificationWorkflow:
         assert res_reverify.status_code == 200
         assert "already verified" in res_reverify.json()["message"].lower()
 
+    def test_verify_email_via_get_endpoint_with_redirect(self, monkeypatch):
+        monkeypatch.setenv("REQUIRE_EMAIL_VERIFICATION", "true")
+        dispatched = []
+        monkeypatch.setattr(
+            "Backend.auth.router.send_verification_email",
+            lambda to_email, token, **kwargs: dispatched.append(token) or True,
+        )
+
+        email = "redirectverify@kavach.ai"
+        password = "SecurePassword123!"
+        client.post("/auth/signup", json={"name": "Redirect User", "email": email, "password": password})
+        token = dispatched[0]
+
+        res = client.get(
+            f"/auth/verify-email?token={token}&redirect_url=https://kavach-frontend-61js.onrender.com/login",
+            follow_redirects=False,
+        )
+        assert res.status_code == 302
+        location = res.headers["location"]
+        assert location.startswith("https://kavach-frontend-61js.onrender.com/login?verified=true")
+
+        # Confirm user can now log in
+        login_res = client.post("/auth/login", json={"email": email, "password": password})
+        assert login_res.status_code == 200
+
     def test_resend_verification_endpoint(self, monkeypatch):
         monkeypatch.setenv("REQUIRE_EMAIL_VERIFICATION", "true")
         dispatched = []
