@@ -437,7 +437,7 @@ def get_commit(commit_id):
 def get_project_commits(project_id):
     documents = commits_collection.find(
         {"projectId": to_object_id(project_id)}
-    )
+    ).sort("timestamp", -1)
     return [serialize_document(doc) for doc in documents]
 
 
@@ -527,7 +527,7 @@ def get_pull_request(pr_id):
 def get_project_pull_requests(project_id):
     documents = pull_requests_collection.find(
         {"projectId": to_object_id(project_id)}
-    )
+    ).sort([("created_at", -1), ("updated_at", -1)])
     return [serialize_document(doc) for doc in documents]
 
 
@@ -558,7 +558,7 @@ def get_issue(issue_id):
 def get_project_issues(project_id):
     documents = issues_collection.find(
         {"projectId": to_object_id(project_id)}
-    )
+    ).sort([("created_at", -1), ("updated_at", -1)])
     return [serialize_document(doc) for doc in documents]
 
 
@@ -711,7 +711,7 @@ def list_project_issues(project_id, state=None):
         query["state"] = state
 
     try:
-        documents = issues_collection.find(query).sort("updated_at", -1)
+        documents = issues_collection.find(query).sort([("created_at", -1), ("updated_at", -1)])
         return [serialize_document(doc) for doc in documents]
     except (ConnectionFailure, ServerSelectionTimeoutError) as exc:
         logger.error("Database unreachable during list_project_issues: %s", exc)

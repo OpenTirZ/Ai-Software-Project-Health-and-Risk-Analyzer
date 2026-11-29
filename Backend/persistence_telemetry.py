@@ -266,7 +266,7 @@ def get_project_prs(
         query["state"] = state.lower()
 
     try:
-        cursor = pull_requests_collection.find(query).sort("number", -1)
+        cursor = pull_requests_collection.find(query).sort([("created_at", -1), ("updated_at", -1), ("number", -1)])
         return [serialize_document(doc) for doc in cursor]
     except PyMongoError as exc:
         logger.error("Failed to fetch PRs for project %s: %s", project_id, exc)
@@ -367,7 +367,7 @@ def get_project_issues(
         query["state"] = state.lower()
 
     try:
-        cursor = issues_collection.find(query).sort("number", -1)
+        cursor = issues_collection.find(query).sort([("created_at", -1), ("updated_at", -1), ("number", -1)])
         return [serialize_document(doc) for doc in cursor]
     except PyMongoError as exc:
         logger.error("Failed to fetch issues for project %s: %s", project_id, exc)
