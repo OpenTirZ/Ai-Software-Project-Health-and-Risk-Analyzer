@@ -34,10 +34,19 @@ export const Login: React.FC<LoginProps> = ({
     setEmail(initialEmail || '');
   }
 
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlVerified = urlParams.get('verified') === 'true';
+  const urlVerifyMessage = urlParams.get('message');
+  const urlVerifyError = urlParams.get('verify_error');
+
+  const effectiveSuccessMessage =
+    successMessage ||
+    (urlVerified ? urlVerifyMessage || 'Email verified successfully! You can now sign in.' : undefined);
+
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
-  const [apiError, setApiError] = useState<string | null>(null);
+  const [apiError, setApiError] = useState<string | null>(urlVerifyError);
   const [isLoading, setIsLoading] = useState(false);
   const [isResending, setIsResending] = useState(false);
   const [resendStatus, setResendStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -156,7 +165,7 @@ export const Login: React.FC<LoginProps> = ({
             </p>
           </div>
 
-          {successMessage && !apiError && (
+          {effectiveSuccessMessage && !apiError && (
             <div
               role="status"
               className="mb-5 rounded-lg border border-[#0B6B63]/25 bg-[#F0FDFA] p-4 text-sm text-[#0B6B63]"
@@ -165,12 +174,19 @@ export const Login: React.FC<LoginProps> = ({
                 <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#0F4C47]" />
                 <div className="flex-1">
                   <p className="font-semibold text-[#0F4C47] mb-1">
-                    {successMessage.toLowerCase().includes('verif') ? 'Check Your Inbox' : 'Notice'}
+                    {effectiveSuccessMessage.toLowerCase().includes('verified successfully') ||
+                    effectiveSuccessMessage.toLowerCase().includes('already verified')
+                      ? 'Email Verified'
+                      : effectiveSuccessMessage.toLowerCase().includes('verif')
+                        ? 'Check Your Inbox'
+                        : 'Notice'}
                   </p>
                   <p className="text-xs text-slate-700 leading-relaxed mb-2.5">
-                    {successMessage}
+                    {effectiveSuccessMessage}
                   </p>
-                  {successMessage.toLowerCase().includes('verif') && (
+                  {effectiveSuccessMessage.toLowerCase().includes('verif') &&
+                    !effectiveSuccessMessage.toLowerCase().includes('verified successfully') &&
+                    !effectiveSuccessMessage.toLowerCase().includes('already verified') && (
                     <button
                       type="button"
                       onClick={handleResend}

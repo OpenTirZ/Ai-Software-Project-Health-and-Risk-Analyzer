@@ -125,7 +125,7 @@ def send_gmail_api_email(
 
     msg = EmailMessage()
     msg["Subject"] = subject
-    msg["From"] = f"KAVACH Security <{sender_email}>" if "<" not in sender_email else sender_email
+    msg["From"] = f"KAVACH <{sender_email}>" if "<" not in sender_email else sender_email
     msg["To"] = to_email
     msg.set_content(plain_content)
     msg.add_alternative(html_content, subtype="html")

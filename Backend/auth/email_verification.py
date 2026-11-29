@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 import logging
 import os
 from typing import Optional
+from urllib.parse import quote
 
 from dotenv import load_dotenv
 from fastapi import HTTPException, status
@@ -75,6 +76,7 @@ def send_verification_email(
     token: str,
     user_name: str = "",
     frontend_base_url: Optional[str] = None,
+    backend_base_url: Optional[str] = None,
 ) -> bool:
     """
     Dispatch an email verification link to the user using the Gmail REST API (HTTPS 443).
@@ -87,7 +89,19 @@ def send_verification_email(
         or os.environ.get("APP_URL")
         or "http://localhost:3000"
     ).rstrip("/")
-    verification_url = f"{frontend_url}/verify-email?token={token}"
+
+    backend_url = (
+        backend_base_url
+        or os.environ.get("BACKEND_URL")
+        or os.environ.get("RENDER_EXTERNAL_URL")
+        or ""
+    ).rstrip("/")
+
+    if backend_url:
+        redirect_target = quote(f"{frontend_url}/login", safe="")
+        verification_url = f"{backend_url}/api/auth/verify-email?token={token}&redirect_url={redirect_target}"
+    else:
+        verification_url = f"{frontend_url}/verify-email?token={token}"
 
     display_name = user_name.strip() if user_name else "there"
 
@@ -95,65 +109,50 @@ def send_verification_email(
     logger.warning("[KAVACH VERIFICATION LINK] Recipient: %s | URL: %s", clean_email, verification_url)
 
     plain_content = (
-        f"KAVACH — Software Project Health & Risk Intelligence\n\n"
-        f"Hello {display_name},\n\n"
-        f"Thank you for registering with KAVACH. To activate your account and start analyzing your repositories, "
-        f"please verify your email address by visiting the following link:\n\n"
+        f"Hi {display_name},\n\n"
+        f"Thanks for signing up for KAVACH. Please confirm your email address to activate your account:\n\n"
         f"{verification_url}\n\n"
-        f"This verification link will expire in {DEFAULT_VERIFICATION_EXPIRE_HOURS} hours.\n\n"
-        f"If you did not register for a KAVACH account, please disregard this email.\n\n"
-        f"— KAVACH Security Team"
+        f"This link is valid for {DEFAULT_VERIFICATION_EXPIRE_HOURS} hours.\n"
+        f"If you did not create this account, you can ignore this email.\n\n"
+        f"Best,\n"
+        f"KAVACH Team"
     )
 
+    # Clean, minimalist HTML optimized for Primary inbox deliverability
     html_content = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Verify Your Email Address</title>
+  <title>Confirm your email</title>
 </head>
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; margin: 0; padding: 24px; color: #1e293b;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 520px; margin: 0 auto; background-color: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); overflow: hidden;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 480px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; border: 1px solid #e2e8f0;">
     <tr>
-      <td style="padding: 28px 28px 20px 28px; background: linear-gradient(135deg, #0F4C47 0%, #0B6B63 100%);">
-        <span style="font-size: 24px; font-weight: 800; letter-spacing: 2px; color: #ffffff;">क<span style="color: #FF8A95;">Va</span>च</span>
-        <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #CDEFE6; margin-top: 4px;">Software Project Health &amp; Risk Intelligence</div>
+      <td style="padding: 24px 24px 16px 24px; border-bottom: 2px solid #0F4C47;">
+        <span style="font-size: 20px; font-weight: 700; letter-spacing: 1px; color: #0F4C47;">KAVACH</span>
+        <div style="font-size: 12px; color: #64748b; margin-top: 2px;">Software Project Health &amp; Risk Analyzer</div>
       </td>
     </tr>
     <tr>
-      <td style="padding: 32px 28px;">
-        <h2 style="font-size: 20px; font-weight: 700; color: #0E2A2A; margin: 0 0 16px 0;">Verify your email address</h2>
-        <p style="font-size: 15px; color: #334155; margin: 0 0 16px 0; line-height: 1.6;">Hello <strong>{display_name}</strong>,</p>
-        <p style="font-size: 14px; color: #475569; margin: 0 0 24px 0; line-height: 1.6;">
-          Thank you for signing up with KAVACH. To ensure the security of your account and activate your access to software health telemetry and risk analysis, please verify your email address.
+      <td style="padding: 24px;">
+        <p style="font-size: 15px; color: #334155; margin: 0 0 14px 0; line-height: 1.5;">Hi {display_name},</p>
+        <p style="font-size: 14px; color: #475569; margin: 0 0 22px 0; line-height: 1.6;">
+          Thanks for creating a KAVACH account. Please click the button below to confirm your email address and sign in.
         </p>
-        
-        <div style="text-align: center; margin: 30px 0;">
-          <a href="{verification_url}" target="_blank" style="display: inline-block; background-color: #0F4C47; color: #ffffff; font-size: 15px; font-weight: 600; text-decoration: none; padding: 14px 32px; border-radius: 8px; box-shadow: 0 2px 4px rgba(15, 76, 71, 0.3);">
+        <div style="margin: 24px 0;">
+          <a href="{verification_url}" target="_blank" style="display: inline-block; background-color: #0F4C47; color: #ffffff; font-size: 14px; font-weight: 600; text-decoration: none; padding: 12px 24px; border-radius: 6px;">
             Verify Email Address
           </a>
         </div>
-
-        <p style="font-size: 13px; color: #64748b; line-height: 1.5; margin: 0 0 8px 0;">
-          Or copy and paste this link into your browser:
-        </p>
-        <p style="font-size: 12px; color: #0B6B63; word-break: break-all; background-color: #f1f5f9; padding: 10px 12px; border-radius: 6px; margin: 0 0 24px 0;">
-          {verification_url}
-        </p>
-
-        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 24px 0;" />
-        
-        <p style="font-size: 13px; color: #64748b; line-height: 1.5; margin: 0 0 8px 0;">
-          This link will expire in <strong>{DEFAULT_VERIFICATION_EXPIRE_HOURS} hours</strong>. If you did not create an account on KAVACH, no further action is required and you can safely disregard this email.
+        <p style="font-size: 13px; color: #64748b; line-height: 1.5; margin: 0;">
+          This link expires in {DEFAULT_VERIFICATION_EXPIRE_HOURS} hours. If you did not sign up for KAVACH, you can safely ignore this message.
         </p>
       </td>
     </tr>
     <tr>
-      <td style="padding: 18px 28px; background-color: #f8fafc; border-top: 1px solid #e2e8f0;">
-        <p style="font-size: 11px; color: #94a3b8; margin: 0; line-height: 1.4;">
-          &copy; KAVACH Security &bull; Project Health &amp; Risk Analyzer<br>
-          Automated system notification &mdash; please do not reply directly to this email.
-        </p>
+      <td style="padding: 14px 24px; background-color: #f8fafc; border-top: 1px solid #e2e8f0; border-radius: 0 0 8px 8px;">
+        <p style="font-size: 12px; color: #94a3b8; margin: 0;">KAVACH &bull; Project Health &amp; Risk Intelligence</p>
       </td>
     </tr>
   </table>
@@ -163,7 +162,7 @@ def send_verification_email(
 
     return send_gmail_api_email(
         to_email=clean_email,
-        subject="Verify Your KAVACH Account Email Address",
+        subject="Confirm your KAVACH email address",
         plain_content=plain_content,
         html_content=html_content,
     )
