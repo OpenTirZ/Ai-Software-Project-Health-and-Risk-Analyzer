@@ -437,7 +437,7 @@ def get_commit(commit_id):
 def get_project_commits(project_id):
     documents = commits_collection.find(
         {"projectId": to_object_id(project_id)}
-    )
+    ).sort("timestamp", -1)
     return [serialize_document(doc) for doc in documents]
 
 
