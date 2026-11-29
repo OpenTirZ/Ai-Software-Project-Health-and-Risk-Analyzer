@@ -1,14 +1,12 @@
 """
-Email verification token generation, verification, and custom SMTP dispatch service.
+Email verification token generation, verification, and Gmail API dispatch service.
 """
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-from email.message import EmailMessage
 import logging
 import os
-import smtplib
-from typing import Optional, Tuple
+from typing import Optional
 
 from dotenv import load_dotenv
 from fastapi import HTTPException, status
@@ -16,6 +14,7 @@ from jose import JWTError, jwt
 
 load_dotenv()
 
+from Backend.auth.gmail_service import send_gmail_api_email
 from Backend.auth.normalization import normalize_email
 from Backend.auth.security import _ALGORITHM, _SECRET_KEY
 
@@ -78,7 +77,7 @@ def send_verification_email(
     frontend_base_url: Optional[str] = None,
 ) -> bool:
     """
-    Dispatch an email verification link to the user using custom SMTP (Gmail / Custom Host).
+    Dispatch an email verification link to the user using the Gmail REST API (HTTPS 443).
     """
     clean_email = normalize_email(to_email)
 
@@ -94,35 +93,6 @@ def send_verification_email(
 
     # Always log the verification link for easy diagnosis in cloud deployment logs (e.g. Render)
     logger.warning("[KAVACH VERIFICATION LINK] Recipient: %s | URL: %s", clean_email, verification_url)
-
-    smtp_host = os.environ.get("SMTP_HOST")
-    smtp_port = int(os.environ.get("SMTP_PORT", "587"))
-    smtp_user = os.environ.get("SMTP_USER")
-    smtp_pass = os.environ.get("SMTP_PASS") or os.environ.get("SMTP_PASSWORD")
-    if smtp_user:
-        smtp_user = smtp_user.strip()
-    if smtp_pass:
-        smtp_pass = smtp_pass.replace(" ", "").strip()
-
-    smtp_from = (
-        os.environ.get("SMTP_FROM")
-        or os.environ.get("SMTP_USER")
-        or os.environ.get("MAIL_FROM")
-        or "kavachofficial18@gmail.com"
-    )
-
-    if not smtp_host:
-        logger.info(
-            "SMTP_HOST not set. Mock dispatch: verification link [%s] for [%s]",
-            verification_url,
-            clean_email,
-        )
-        return True
-
-    msg = EmailMessage()
-    msg["Subject"] = "Verify Your KAVACH Account Email Address"
-    msg["From"] = f"KAVACH Security <{smtp_from}>" if "<" not in smtp_from else smtp_from
-    msg["To"] = clean_email
 
     plain_content = (
         f"KAVACH — Software Project Health & Risk Intelligence\n\n"
@@ -190,34 +160,10 @@ def send_verification_email(
 </body>
 </html>
 """
-    msg.set_content(plain_content)
-    msg.add_alternative(html_content, subtype="html")
 
-    try:
-        if smtp_port == 465:
-            with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=12) as server:
-                server.ehlo()
-                if smtp_user and smtp_pass:
-                    server.login(smtp_user, smtp_pass)
-                server.send_message(msg)
-        else:
-            with smtplib.SMTP(smtp_host, smtp_port, timeout=12) as server:
-                server.ehlo()
-                server.starttls()
-                server.ehlo()
-                if smtp_user and smtp_pass:
-                    server.login(smtp_user, smtp_pass)
-                server.send_message(msg)
-        logger.info("Successfully dispatched email verification link to %s via SMTP", clean_email)
-        return True
-    except Exception as exc:
-        logger.error(
-            "Failed to dispatch email verification link to %s via SMTP (%s:%s): %s. "
-            "Note: Render Free Tier blocks outbound SMTP ports 25, 465, and 587. "
-            "Verification link has been recorded in the logs above.",
-            clean_email,
-            smtp_host,
-            smtp_port,
-            exc,
-        )
-        return False
+    return send_gmail_api_email(
+        to_email=clean_email,
+        subject="Verify Your KAVACH Account Email Address",
+        plain_content=plain_content,
+        html_content=html_content,
+    )
