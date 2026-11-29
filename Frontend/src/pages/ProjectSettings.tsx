@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import type { PageView } from '../types';
 import type { ProjectResponse } from '../services/api';
 import { projectLifecycleApi } from '../services/api';
@@ -46,6 +46,13 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
   const [typedName, setTypedName] = useState('');
   const [understood, setUnderstood] = useState(false);
 
+  // Reset fields every time the modal is opened so stale input never carries over
+  useEffect(() => {
+    if (open) {
+      setTypedName('');
+      setUnderstood(false);
+    }
+  }, [open]);
   const nameMatches = typedName.trim() === projectName;
   const canConfirm = variant === 'delete' ? nameMatches && understood : nameMatches;
 
@@ -191,6 +198,8 @@ export const ProjectSettings: React.FC<ProjectSettingsProps> = ({
         type: 'success',
         message: res.message || 'Project deleted successfully.',
       });
+      // Refresh project list so the deleted project is removed from the sidebar/list
+      onProjectChanged?.();
       // Navigate away after short delay
       setTimeout(() => onNavigate('projects'), 2000);
     } catch (err: any) {
