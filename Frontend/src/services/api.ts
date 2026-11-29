@@ -152,6 +152,24 @@ export function verifyEmailDomain(email: string): { isValid: boolean; reason?: s
 // 1. AUTHENTICATION API (POST /api/auth/login, POST /api/auth/signup, GET /api/auth/me)
 // ===========================================================================
 export const authApi = {
+  async changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    if (FORCE_MOCK) {
+      throw new Error('Password changes require a live account.');
+    }
+    const token = localStorage.getItem('aegis_token');
+    if (!token) throw new Error('Please sign in again to change your password.');
+
+    const response = await fetch(`${API_BASE_URL}/auth/me/password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(extractErrorMessage(error, 'Unable to change your password. Please try again.'));
+    }
+  },
+
   /**
    * Authenticate user with email and password
    * Calls: POST /api/auth/login (with fallback to /auth/login)

@@ -22,6 +22,7 @@ from Backend.auth.email_verification import (
 )
 from Backend.auth.otp import generate_otp, save_otp, send_otp_email, verify_otp
 from Backend.auth.schemas import (
+    ChangePasswordRequest,
     LoginRequest,
     MessageResponse,
     NotificationPreferences,
@@ -34,10 +35,12 @@ from Backend.auth.schemas import (
     TokenResponse,
     UserOut,
     VerifyEmailRequest,
+    validate_new_password,
 )
 from Backend.auth.security import create_access_token, hash_password, verify_password
 from Backend.persistence import (
     create_user,
+    replace_password_hash,
     get_user,
     get_user_by_email,
     update_user,
@@ -559,6 +562,33 @@ def me(current_user: dict = Depends(get_current_user)):
     Requires: `Authorization: Bearer <token>` header.
     """
     return _build_user_out(current_user)
+
+
+@router.post("/me/password", response_model=MessageResponse)
+def change_password(
+    payload: ChangePasswordRequest,
+    current_user: dict = Depends(get_current_user),
+):
+    current = payload.current_password.get_secret_value()
+    replacement = payload.new_password.get_secret_value()
+    try:
+        validate_new_password(replacement)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    previous_hash = current_user.get("password_hash", "")
+    if not verify_password(current, previous_hash):
+        raise HTTPException(status_code=400, detail="Current password is incorrect.")
+    if current == replacement:
+        raise HTTPException(status_code=400, detail="Choose a different new password.")
+
+    try:
+        updated = replace_password_hash(current_user["_id"], previous_hash, hash_password(replacement))
+    except DatabaseError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    if not updated:
+        raise HTTPException(status_code=409, detail="Password changed since this request began. Try again.")
+    return MessageResponse(message="Password changed successfully.")
 
 
 # ---------------------------------------------------------------------------

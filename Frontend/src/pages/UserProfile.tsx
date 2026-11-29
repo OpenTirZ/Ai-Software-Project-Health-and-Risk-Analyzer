@@ -11,6 +11,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import {
+  authApi,
   settingsApi,
   type NotificationPreferences,
   type ProjectResponse,
@@ -35,6 +36,74 @@ const inputClass =
 
 const cardClass =
   'space-y-6 rounded-xl border border-[#9ED4C8] bg-white p-5 sm:p-7';
+
+function ChangePasswordForm() {
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [saved, setSaved] = useState(false);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (saving) return;
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const current = String(data.get('currentPassword'));
+    const replacement = String(data.get('newPassword'));
+
+    setSaved(false);
+    if (replacement !== data.get('confirmPassword')) {
+      setError('The new passwords do not match.');
+      return;
+    }
+    setError('');
+    setSaving(true);
+    try {
+      await authApi.changePassword(current, replacement);
+      form.reset();
+      setSaved(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to change your password. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form
+      className={cardClass}
+      aria-labelledby="change-password-heading"
+      onSubmit={submit}
+      onChange={() => { setError(''); setSaved(false); }}
+    >
+      <h2 id="change-password-heading" className="text-lg font-bold text-[#0E2A2A]">
+        Change password
+      </h2>
+      <fieldset disabled={saving} className="grid max-w-lg gap-4">
+        <label className="grid gap-1 text-sm font-medium">
+          Current password
+          <input name="currentPassword" type="password" autoComplete="current-password" required className={inputClass} />
+        </label>
+        <label className="grid gap-1 text-sm font-medium">
+          New password
+          <input name="newPassword" type="password" autoComplete="new-password" required minLength={8}
+            aria-describedby="new-password-hint" className={inputClass} />
+        </label>
+        <p id="new-password-hint" className="-mt-3 text-xs text-slate-600">
+          Use at least 8 characters with no whitespace.
+        </p>
+        <label className="grid gap-1 text-sm font-medium">
+          Confirm new password
+          <input name="confirmPassword" type="password" autoComplete="new-password" required className={inputClass} />
+        </label>
+        <button type="submit" className="justify-self-start rounded-lg bg-[#0B6B63] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60">
+          {saving ? 'Updating…' : 'Update password'}
+        </button>
+      </fieldset>
+      {error && <p role="alert" className="text-sm text-[#CC1F2E]">{error}</p>}
+      {saved && <p role="status" className="text-sm text-[#0B6B63]">Password changed successfully.</p>}
+    </form>
+  );
+}
 
 export const UserProfile: React.FC<UserProfileProps> = ({
   currentUser,
@@ -426,6 +495,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({
           </div>
         </section>
       )}
+
+      {activeTab === 'security' && <ChangePasswordForm />}
 
       {activeTab === 'security' && (
         <section className={cardClass}>
