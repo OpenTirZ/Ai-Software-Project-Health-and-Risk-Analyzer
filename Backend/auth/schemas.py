@@ -1,13 +1,28 @@
 """
 Pydantic schemas for auth endpoints.
 """
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, SecretStr, field_validator
 from Backend.auth.normalization import normalize_email
 
 
 # ---------------------------------------------------------------------------
 # Request schemas
 # ---------------------------------------------------------------------------
+
+def validate_new_password(value: str) -> str:
+    if len(value) < 8:
+        raise ValueError("Password must be at least 8 characters.")
+    if any(c.isspace() for c in value):
+        raise ValueError("Password must not contain spaces or whitespace characters.")
+    if len(value.encode("utf-8")) > 72:
+        raise ValueError("Password must be at most 72 bytes in UTF-8.")
+    return value
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: SecretStr
+    new_password: SecretStr
+
 
 class SignupRequest(BaseModel):
     name: str = Field(..., min_length=1, max_length=100, description="Full name of the user")
@@ -23,10 +38,8 @@ class SignupRequest(BaseModel):
 
     @field_validator("password")
     @classmethod
-    def validate_password_no_whitespace(cls, v: str) -> str:
-        if any(c.isspace() for c in v):
-            raise ValueError("Password must not contain spaces or whitespace characters.")
-        return v
+    def validate_password(cls, v: str) -> str:
+        return validate_new_password(v)
 
 
 class LoginRequest(BaseModel):

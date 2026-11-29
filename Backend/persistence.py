@@ -295,6 +295,18 @@ def list_users_paginated(
         raise DatabaseError("A database error occurred while listing users.") from exc
 
 
+def replace_password_hash(user_id, previous_hash, new_hash):
+    """Only replace the credential that was verified by this request."""
+    try:
+        result = users_collection.update_one(
+            {"_id": to_object_id(user_id), "password_hash": previous_hash},
+            {"$set": {"password_hash": new_hash, "updatedAt": datetime.now(timezone.utc).isoformat()}},
+        )
+        return result.modified_count == 1
+    except PyMongoError as exc:
+        raise DatabaseError("Unable to save the password. Please try again later.") from exc
+
+
 def update_user(user_id, update_data):
     try:
         result = users_collection.update_one(

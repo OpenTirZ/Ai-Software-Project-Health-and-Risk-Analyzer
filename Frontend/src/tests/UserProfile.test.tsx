@@ -3,13 +3,14 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { UserProfile } from '../pages/UserProfile';
-import { settingsApi, type ProjectResponse, type NotificationPreferences } from '../services/api';
+import { authApi, settingsApi, type ProjectResponse, type NotificationPreferences } from '../services/api';
 
 // Mock settingsApi
 vi.mock('../services/api', async () => {
   const actual = await vi.importActual('../services/api');
   return {
     ...actual,
+    authApi: { changePassword: vi.fn() },
     settingsApi: {
       getNotificationPreferences: vi.fn(),
       updateNotificationPreferences: vi.fn(),
@@ -105,6 +106,30 @@ describe('UserProfile Component', () => {
   // -------------------------------------------------------------------------
   // 2. Webhook Security UI Tests
   // -------------------------------------------------------------------------
+  it('confirms the new password and clears the fields after a successful change', async () => {
+    const user = userEvent.setup();
+    vi.mocked(authApi.changePassword).mockResolvedValue(undefined);
+    render(<UserProfile onLogout={mockLogout} onNavigate={mockNavigate} />);
+    await user.click(screen.getByRole('button', { name: /Security & API Keys/i }));
+    const current = screen.getByLabelText('Current password');
+    const replacement = screen.getByLabelText('New password');
+    const confirmation = screen.getByLabelText('Confirm new password');
+    const submit = screen.getByRole('button', { name: 'Update password' });
+    await user.type(current, 'Old password');
+    await user.type(replacement, 'Replacement123');
+    await user.type(confirmation, 'Mismatch123');
+    await user.click(submit);
+    expect(screen.getByRole('alert')).toHaveTextContent('The new passwords do not match.');
+    expect(authApi.changePassword).not.toHaveBeenCalled();
+
+    await user.clear(confirmation);
+    await user.type(confirmation, 'Replacement123');
+    await user.click(submit);
+    expect(authApi.changePassword).toHaveBeenCalledWith('Old password', 'Replacement123');
+    expect(screen.getByRole('status')).toHaveTextContent('Password changed successfully.');
+    for (const input of [current, replacement, confirmation]) expect(input).toHaveValue('');
+  });
+
   it('displays honest "Not configured" state and no fake credentials on Security tab', async () => {
     const user = userEvent.setup();
     render(
