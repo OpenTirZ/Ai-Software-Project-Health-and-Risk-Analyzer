@@ -14,6 +14,7 @@ export interface User {
 export interface AuthResponse {
   token: string;
   user: User;
+  message?: string;
 }
 
 export interface ProjectPayload {
@@ -259,8 +260,8 @@ export const authApi = {
       }
 
       const data = await response.json();
-      const token = data.token || data.access_token;
-      if (token) {
+      const token = data.token || data.access_token || '';
+      if (token && token.trim().length > 0) {
         localStorage.setItem('aegis_token', token);
       }
 
@@ -274,12 +275,88 @@ export const authApi = {
         createdAt: userObj.createdAt || userObj.created_at,
       };
 
-      return { token, user };
+      return { token, user, message: data.message };
     } catch (err: any) {
       if (err.message?.includes('Failed to fetch') || err.message?.includes('NetworkError')) {
         throw new Error(
           `Unable to connect to backend server at ${API_BASE_URL}/auth/signup. Please ensure your backend server is running.`
         );
+      }
+      throw err;
+    }
+  },
+
+  /**
+   * Verify user email address with verification token
+   * Calls: POST /api/auth/verify-email
+   */
+  async verifyEmail(token: string): Promise<{ message: string }> {
+    const payload = JSON.stringify({ token: token.trim() });
+    try {
+      let response = await fetch(`${API_BASE_URL}/auth/verify-email`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+      });
+
+      if (response.status === 404 && ROOT_URL !== API_BASE_URL) {
+        const altResponse = await fetch(`${ROOT_URL}/auth/verify-email`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+        });
+        if (altResponse.status !== 404) {
+          response = altResponse;
+        }
+      }
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(extractErrorMessage(data, 'Verification failed. The link may have expired or is invalid.'));
+      }
+
+      return { message: data.message || 'Email verified successfully!' };
+    } catch (err: any) {
+      if (err.message?.includes('Failed to fetch') || err.message?.includes('NetworkError')) {
+        throw new Error(`Unable to connect to backend server at ${API_BASE_URL}/auth/verify-email.`);
+      }
+      throw err;
+    }
+  },
+
+  /**
+   * Resend verification email to user
+   * Calls: POST /api/auth/resend-verification
+   */
+  async resendVerification(email: string): Promise<{ message: string }> {
+    const payload = JSON.stringify({ email: email.trim() });
+    try {
+      let response = await fetch(`${API_BASE_URL}/auth/resend-verification`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+      });
+
+      if (response.status === 404 && ROOT_URL !== API_BASE_URL) {
+        const altResponse = await fetch(`${ROOT_URL}/auth/resend-verification`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+        });
+        if (altResponse.status !== 404) {
+          response = altResponse;
+        }
+      }
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(extractErrorMessage(data, 'Failed to resend verification link.'));
+      }
+
+      return { message: data.message || 'A new verification link has been sent to your email.' };
+    } catch (err: any) {
+      if (err.message?.includes('Failed to fetch') || err.message?.includes('NetworkError')) {
+        throw new Error(`Unable to connect to backend server at ${API_BASE_URL}/auth/resend-verification.`);
       }
       throw err;
     }
@@ -369,7 +446,13 @@ export const authApi = {
     };
   },
 
-  async _mockSignup(name: string, username: string, email: string, _password: string): Promise<AuthResponse> {
+  async _mockSignup(name: string, username: string, email: string, password: string): Promise<AuthResponse> {
+    if (!password || password.length < 8) {
+      throw new Error('Password must be at least 8 characters.');
+    }
+    if (/[\u0009-\u000d\u001c-\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]/.test(password)) {
+      throw new Error('Password must not contain spaces or whitespace characters.');
+    }
     await delay(500);
     const stored = localStorage.getItem('aegis_registered_users');
     let registeredUsers: Array<{ email: string; name: string; username: string }> = [];
@@ -867,50 +950,78 @@ export const dataSyncApi = {
     return res.json();
   },
 
-  async getPRs(projectId: string, state = 'all'): Promise<any[]> {
+  async getPRs(projectId: string, state?: string): Promise<any[]> {
     const token = localStorage.getItem('aegis_token');
-    const res = await fetch(`${API_BASE_URL}/projects/${projectId}/prs?state=${state}`, {
+    const query = state && state.toLowerCase() !== 'all' ? `?state=${encodeURIComponent(state)}` : '';
+    const res = await fetch(`${API_BASE_URL}/projects/${projectId}/prs${query}`, {
       headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     });
     if (!res.ok) throw new Error(`Failed to fetch pull requests (${res.status})`);
     return res.json();
   },
 
-  async syncPRs(projectId: string): Promise<any> {
+  async syncPRs(projectId: string, timeoutMs = 60000): Promise<any> {
     const token = localStorage.getItem('aegis_token');
-    const res = await fetch(`${API_BASE_URL}/projects/${projectId}/sync-prs`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      body: JSON.stringify({}),
-    });
-    if (!res.ok) throw new Error(`Failed to sync pull requests (${res.status})`);
-    return res.json();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/projects/${projectId}/sync-prs`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({}),
+        signal: controller.signal,
+      });
+      if (!res.ok) throw new Error(`Failed to sync pull requests (${res.status})`);
+      return await res.json();
+    } catch (err: any) {
+      if (err.name === 'AbortError') {
+        throw new Error('Synchronization timed out. Please try again.');
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
   },
 
-  async getIssues(projectId: string, state = 'all'): Promise<any[]> {
+  async getIssues(projectId: string, state?: string): Promise<any[]> {
     const token = localStorage.getItem('aegis_token');
-    const res = await fetch(`${API_BASE_URL}/projects/${projectId}/issues?state=${state}`, {
+    const query = state && state.toLowerCase() !== 'all' ? `?state=${encodeURIComponent(state)}` : '';
+    const res = await fetch(`${API_BASE_URL}/projects/${projectId}/issues${query}`, {
       headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     });
     if (!res.ok) throw new Error(`Failed to fetch issues (${res.status})`);
     return res.json();
   },
 
-  async syncIssues(projectId: string): Promise<any> {
+  async syncIssues(projectId: string, timeoutMs = 60000): Promise<any> {
     const token = localStorage.getItem('aegis_token');
-    const res = await fetch(`${API_BASE_URL}/projects/${projectId}/sync-issues`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      body: JSON.stringify({}),
-    });
-    if (!res.ok) throw new Error(`Failed to sync issues (${res.status})`);
-    return res.json();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/projects/${projectId}/sync-issues`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({}),
+        signal: controller.signal,
+      });
+      if (!res.ok) throw new Error(`Failed to sync issues (${res.status})`);
+      return await res.json();
+    } catch (err: any) {
+      if (err.name === 'AbortError') {
+        throw new Error('Synchronization timed out. Please try again.');
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
   },
 
   async getMilestones(projectId: string): Promise<any[]> {
@@ -1165,7 +1276,128 @@ export const adminApi = {
 };
 
 // ===========================================================================
-// 9. USER SETTINGS API (/api/auth/me/settings)
+// 9. APPEAL API (/api/projects/:id/appeals)
+// ===========================================================================
+export interface Appeal {
+  id: string;
+  project_id: string;
+  flag_id: string;
+  flag_type: string;
+  flag_message: string;
+  reason: string;
+  status: 'pending' | 'approved' | 'rejected';
+  submitted_by: string;
+  submitted_at: string;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  review_comment: string | null;
+}
+
+export const appealApi = {
+  /**
+   * Submit an appeal against a health flag.
+   * Calls: POST /api/projects/{projectId}/appeals
+   */
+  async submitAppeal(
+    projectId: string,
+    payload: { flag_id: string; flag_type: string; flag_message: string; reason: string }
+  ): Promise<Appeal> {
+    const res = await fetch(`${API_BASE_URL}/projects/${projectId}/appeals`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(extractErrorMessage(err, `Failed to submit appeal (${res.status})`));
+    }
+    return res.json();
+  },
+
+  /**
+   * List all appeals for a project.
+   * Calls: GET /api/projects/{projectId}/appeals
+   */
+  async getAppeals(projectId: string): Promise<Appeal[]> {
+    const res = await fetch(`${API_BASE_URL}/projects/${projectId}/appeals`, {
+      headers: authHeaders(),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(extractErrorMessage(err, `Failed to fetch appeals (${res.status})`));
+    }
+    const data = await res.json();
+    return Array.isArray(data) ? data : (data.appeals || []);
+  },
+
+  /**
+   * Review (approve / reject) an existing appeal.
+   * Calls: PATCH /api/projects/{projectId}/appeals/{appealId}
+   */
+  async reviewAppeal(
+    projectId: string,
+    appealId: string,
+    payload: { status: 'approved' | 'rejected'; review_comment?: string }
+  ): Promise<Appeal> {
+    const res = await fetch(`${API_BASE_URL}/projects/${projectId}/appeals/${appealId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(extractErrorMessage(err, `Failed to review appeal (${res.status})`));
+    }
+    return res.json();
+  },
+};
+
+// ===========================================================================
+// 10. PROJECT LIFECYCLE API (/api/projects/:id/archive, DELETE)
+// ===========================================================================
+export interface LifecycleResponse {
+  message: string;
+  project_id: string;
+  status?: string;
+  cascade_summary?: Record<string, number>;
+}
+
+export const projectLifecycleApi = {
+  /**
+   * Archive a project (owner / admin only).
+   * Calls: POST /api/projects/{projectId}/archive
+   */
+  async archiveProject(projectId: string): Promise<LifecycleResponse> {
+    const res = await fetch(`${API_BASE_URL}/projects/${projectId}/archive`, {
+      method: 'POST',
+      headers: authHeaders(),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(extractErrorMessage(err, `Failed to archive project (${res.status})`));
+    }
+    return res.json();
+  },
+
+  /**
+   * Soft-delete a project with cascade (owner / admin only).
+   * Calls: DELETE /api/projects/{projectId}
+   */
+  async deleteProject(projectId: string): Promise<LifecycleResponse> {
+    const res = await fetch(`${API_BASE_URL}/projects/${projectId}`, {
+      method: 'DELETE',
+      headers: authHeaders(),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(extractErrorMessage(err, `Failed to delete project (${res.status})`));
+    }
+    return res.json();
+  },
+};
+
+// ===========================================================================
+// 11. USER SETTINGS API (/api/auth/me/settings)
 // ===========================================================================
 export interface NotificationPreferences {
   high_risk_threshold: boolean;

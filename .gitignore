@@ -6,6 +6,8 @@
 .env.*.local
 *.pem
 *.key
+credentials.json
+Backend/credentials.json
 
 # ============================================================
 # Python cache & build artefacts
@@ -77,3 +79,9 @@ ehthumbs.db
 # Docker local overrides (keep docker-compose.yml tracked)
 # ============================================================
 docker-compose.override.yml
+
+# ============================================================
+# Temporary Docs Ignore
+# ============================================================
+docs/
+scratch/

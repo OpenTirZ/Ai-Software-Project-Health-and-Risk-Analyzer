@@ -53,7 +53,6 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
       setUnderstood(false);
     }
   }, [open]);
-
   const nameMatches = typedName.trim() === projectName;
   const canConfirm = variant === 'delete' ? nameMatches && understood : nameMatches;
 

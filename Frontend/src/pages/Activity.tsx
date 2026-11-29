@@ -27,10 +27,12 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
   const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
   const loadTabData = async (projectId: string, tab: ActivityTab) => {
     setIsLoading(true);
+    setLoadError(null);
 
     try {
       if (tab === 'commits') {
@@ -45,6 +47,7 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
       }
     } catch (err: any) {
       console.warn(`Could not load ${tab}:`, err);
+      setLoadError(err?.message || `Failed to load ${tab.replace('-', ' ')} telemetry.`);
     } finally {
       setIsLoading(false);
     }
@@ -79,11 +82,24 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
 
       await loadTabData(project.id, activeTab);
       setTimeout(() => setSyncFeedback(null), 3500);
+
     } catch (err: any) {
-      setSyncFeedback(
-        `Sync note: ${err.message || 'Synchronization failed.'}`,
-      );
-      setTimeout(() => setSyncFeedback(null), 4000);
+      const status =
+        err.status ||
+        Number(err.message?.match(/\((\d{3})\)$/)?.[1]);
+
+      let message = err.message || 'Synchronization failed.';
+
+      if (status === 403) {
+        message = 'You do not have permission to sync this data. Please check your project role and membership.';
+      } else if (status === 404) {
+        message = 'The requested project or GitHub repository could not be found.';
+      } else if (status === 429) {
+        message = 'GitHub API rate limit exceeded. Please try again later.';
+      }
+
+      setSyncFeedback(`Sync failed: ${message}`);
+      setTimeout(() => setSyncFeedback(null), 5000);
     } finally {
       setIsSyncing(false);
     }
@@ -112,7 +128,7 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
   const filteredCommits = commits.filter((c) => {
     const msg = (c.message || '').toLowerCase();
     const author = (
-      c.author?.name || c.author_name || ''
+      (typeof c.author === 'string' ? c.author : c.author?.name) || c.author_name || ''
     ).toLowerCase();
     const sha = (c.sha || '').toLowerCase();
 
@@ -244,7 +260,7 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
         <button
           onClick={handleSyncCurrent}
           disabled={isSyncing}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#0B6B63] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#084F49] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B6B63]"
+          className="w-full sm:w-auto inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#0B6B63] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#084F49] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B6B63]"
         >
           <RefreshCw className="h-4 w-4" />
           {isSyncing
@@ -259,6 +275,16 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
           className="rounded-lg border border-[#9ED4C8] bg-white px-4 py-3 text-sm text-[#3F5F5C]"
         >
           {syncFeedback}
+        </div>
+      )}
+
+      {loadError && (
+        <div
+          role="alert"
+          className="flex items-center gap-2 rounded-lg border border-[#CC1F2E]/30 bg-[#CC1F2E]/5 px-4 py-3 text-sm text-[#CC1F2E]"
+        >
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span>{loadError}</span>
         </div>
       )}
 
@@ -336,11 +362,11 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
             <div className="divide-y divide-[#9ED4C8]">
               {filteredCommits.map((c, i) => {
                 const authorName =
-                  c.author?.name ||
+                  (typeof c.author === 'string' ? c.author : c.author?.name) ||
                   c.author_name ||
                   c.author?.login ||
                   'Developer';
-                const dateStr = c.date || c.authored_date || c.created_at;
+                const dateStr = c.timestamp || c.date || c.authored_date || c.created_at;
                 const shortSha = (c.sha || '').substring(0, 7);
 
                 return (
