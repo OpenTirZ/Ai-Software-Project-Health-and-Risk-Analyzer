@@ -237,7 +237,37 @@ def send_otp_email(to_email: str, code: str) -> bool:
 </html>
 """
 
-    # Custom SMTP
+    # 1. Resend API (HTTPS Port 443 — works seamlessly on Render)
+    resend_api_key = os.environ.get("RESEND_API_KEY")
+    if resend_api_key and resend_api_key.strip():
+        resend_from = os.environ.get("RESEND_FROM") or "KAVACH Security <onboarding@resend.dev>"
+        import json
+        import urllib.request
+        import urllib.error
+        req = urllib.request.Request(
+            "https://api.resend.com/emails",
+            data=json.dumps({
+                "from": resend_from,
+                "to": [to_email],
+                "subject": "Your KAVACH Verification Code",
+                "text": plain_content,
+                "html": html_content,
+            }).encode("utf-8"),
+            headers={
+                "Authorization": f"Bearer {resend_api_key.strip()}",
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                if resp.status in (200, 201, 202):
+                    logger.info("Successfully sent OTP email via Resend to %s", to_email)
+                    return True
+        except Exception as exc:
+            logger.error("Failed to send OTP via Resend to %s: %s", to_email, exc)
+
+    # 2. Custom SMTP fallback
     smtp_host = os.environ.get("SMTP_HOST")
     smtp_port = int(os.environ.get("SMTP_PORT", "587"))
     smtp_user = os.environ.get("SMTP_USER")
