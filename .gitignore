@@ -6,6 +6,8 @@
 .env.*.local
 *.pem
 *.key
+credentials.json
+Backend/credentials.json
 
 # ============================================================
 # Python cache & build artefacts

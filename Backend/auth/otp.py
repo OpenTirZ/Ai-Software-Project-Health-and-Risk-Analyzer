@@ -237,84 +237,11 @@ def send_otp_email(to_email: str, code: str) -> bool:
 </html>
 """
 
-    # 1. Resend API (HTTPS Port 443 — works seamlessly on Render)
-    resend_api_key = os.environ.get("RESEND_API_KEY")
-    if resend_api_key and resend_api_key.strip():
-        resend_from = os.environ.get("RESEND_FROM") or "KAVACH Security <onboarding@resend.dev>"
-        import json
-        import urllib.request
-        import urllib.error
-        req = urllib.request.Request(
-            "https://api.resend.com/emails",
-            data=json.dumps({
-                "from": resend_from,
-                "to": [to_email],
-                "subject": "Your KAVACH Verification Code",
-                "text": plain_content,
-                "html": html_content,
-            }).encode("utf-8"),
-            headers={
-                "Authorization": f"Bearer {resend_api_key.strip()}",
-                "Content-Type": "application/json",
-            },
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=12) as resp:
-                if resp.status in (200, 201, 202):
-                    logger.info("Successfully sent OTP email via Resend to %s", to_email)
-                    return True
-        except Exception as exc:
-            logger.error("Failed to send OTP via Resend to %s: %s", to_email, exc)
+    from Backend.auth.gmail_service import send_gmail_api_email
 
-    # 2. Custom SMTP fallback
-    smtp_host = os.environ.get("SMTP_HOST")
-    smtp_port = int(os.environ.get("SMTP_PORT", "587"))
-    smtp_user = os.environ.get("SMTP_USER")
-    smtp_pass = os.environ.get("SMTP_PASS") or os.environ.get("SMTP_PASSWORD")
-    if smtp_user:
-        smtp_user = smtp_user.strip()
-    if smtp_pass:
-        smtp_pass = smtp_pass.replace(" ", "").strip()
-    smtp_from = (
-        os.environ.get("SMTP_FROM")
-        or os.environ.get("SMTP_USER")
-        or os.environ.get("MAIL_FROM")
-        or "kavachofficial18@gmail.com"
+    return send_gmail_api_email(
+        to_email=to_email,
+        subject="Your KAVACH Verification Code",
+        plain_content=plain_content,
+        html_content=html_content,
     )
-
-    if not smtp_host:
-        logger.info(
-            "SMTP_HOST not set. Mock dispatch: OTP [%s] sent to [%s]",
-            code,
-            to_email,
-        )
-        return True
-
-    msg = EmailMessage()
-    msg["Subject"] = "Your KAVACH Verification Code"
-    msg["From"] = f"KAVACH Security <{smtp_from}>" if "<" not in smtp_from else smtp_from
-    msg["To"] = to_email
-    msg.set_content(plain_content)
-    msg.add_alternative(html_content, subtype="html")
-
-    try:
-        if smtp_port == 465:
-            with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=10) as server:
-                server.ehlo()
-                if smtp_user and smtp_pass:
-                    server.login(smtp_user, smtp_pass)
-                server.send_message(msg)
-        else:
-            with smtplib.SMTP(smtp_host, smtp_port, timeout=10) as server:
-                server.ehlo()
-                server.starttls()
-                server.ehlo()
-                if smtp_user and smtp_pass:
-                    server.login(smtp_user, smtp_pass)
-                server.send_message(msg)
-        logger.info("Successfully sent OTP email to %s", to_email)
-        return True
-    except Exception as exc:
-        logger.error("Failed to send OTP email to %s: %s", to_email, exc)
-        return False
