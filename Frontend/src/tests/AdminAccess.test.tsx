@@ -77,7 +77,7 @@ describe('admin access', () => {
 
     // Cached role data must not render the protected page while verification
     // is pending, nor should it expose the admin navigation item.
-    expect(screen.getByRole('status')).toHaveTextContent('Verifying your session');
+    expect(screen.getByRole('status')).toHaveTextContent('Getting your workspace ready…');
     expect(screen.queryByRole('button', { name: 'Admin Panel' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Request admin view' })).toBeNull();
     expect(listUsers).not.toHaveBeenCalled();
