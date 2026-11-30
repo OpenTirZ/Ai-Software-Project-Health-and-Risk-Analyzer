@@ -20,9 +20,16 @@ from Backend.auth.email_verification import (
     send_verification_email,
     verify_email_verification_token,
 )
+from Backend.auth.password_reset import (
+    create_password_reset_token,
+    send_password_reset_email,
+    send_unregistered_email_notice,
+    verify_password_reset_token,
+)
 from Backend.auth.otp import generate_otp, save_otp, send_otp_email, verify_otp
 from Backend.auth.schemas import (
     ChangePasswordRequest,
+    ForgotPasswordRequest,
     LoginRequest,
     MessageResponse,
     NotificationPreferences,
@@ -30,6 +37,7 @@ from Backend.auth.schemas import (
     OTPRequest,
     OTPResponse,
     OTPVerifyRequest,
+    ResetPasswordRequest,
     ResendVerificationRequest,
     SignupRequest,
     TokenResponse,
@@ -41,6 +49,7 @@ from Backend.auth.security import create_access_token, hash_password, verify_pas
 from Backend.persistence import (
     create_user,
     replace_password_hash,
+    reset_user_password,
     get_user,
     get_user_by_email,
     update_user,
@@ -414,6 +423,126 @@ def resend_verification(payload: ResendVerificationRequest, request: Request = N
     return MessageResponse(
         message="A new verification link has been sent to your email address."
     )
+
+
+# ---------------------------------------------------------------------------
+# POST /auth/forgot-password
+# ---------------------------------------------------------------------------
+
+@router.post(
+    "/forgot-password",
+    response_model=MessageResponse,
+    summary="Request a password reset link via email",
+)
+def forgot_password(payload: ForgotPasswordRequest, request: Request = None):
+    """
+    Generate and dispatch a password reset link to the user's email address.
+    """
+    try:
+        user = get_user_by_email(payload.email)
+    except DatabaseError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+
+    frontend_base_url, _ = _extract_request_origins(request)
+    generic_msg = MessageResponse(
+        message="If an account with that email exists, a password reset link has been sent to your inbox."
+    )
+
+    if not user or user.get("is_active") is False:
+        try:
+            send_unregistered_email_notice(
+                to_email=payload.email,
+                frontend_base_url=frontend_base_url,
+            )
+        except Exception as exc:
+            logger.error("Failed to send unregistered notice email to %s: %s", payload.email, exc)
+        return generic_msg
+
+    token = create_password_reset_token(str(user["_id"]), payload.email)
+    try:
+        send_password_reset_email(
+            to_email=payload.email,
+            token=token,
+            user_name=user.get("name", ""),
+            frontend_base_url=frontend_base_url,
+        )
+    except Exception as exc:
+        logger.error("Failed to send password reset email to %s: %s", payload.email, exc)
+
+    return generic_msg
+
+
+# ---------------------------------------------------------------------------
+# POST /auth/reset-password
+# ---------------------------------------------------------------------------
+
+@router.post(
+    "/reset-password",
+    response_model=MessageResponse,
+    summary="Reset user password using token",
+)
+def reset_password(payload: ResetPasswordRequest):
+    """
+    Reset a user's password using a valid, unexpired reset token.
+    """
+    token_data = verify_password_reset_token(payload.token)
+    user_id = token_data["user_id"]
+
+    try:
+        user = get_user(user_id)
+    except DatabaseError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+
+    if not user or user.get("is_active") is False:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Account not found or inactive. Please request a new password reset link.",
+        )
+
+    try:
+        validate_new_password(payload.new_password)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    hashed = hash_password(payload.new_password)
+    try:
+        updated = reset_user_password(user_id, hashed)
+    except DatabaseError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+    if not updated:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to update password. Please try again.",
+        )
+
+    return MessageResponse(
+        message="Your password has been reset successfully. You can now log in with your new password."
+    )
+
+
+# ---------------------------------------------------------------------------
+# GET /auth/verify-reset-token
+# ---------------------------------------------------------------------------
+
+@router.get(
+    "/verify-reset-token",
+    response_model=MessageResponse,
+    summary="Verify if a password reset token is valid and unexpired",
+)
+def verify_reset_token_endpoint(token: str = Query(..., description="Password reset token")):
+    """Verify validity of password reset token for UI display."""
+    token_data = verify_password_reset_token(token)
+    try:
+        user = get_user(token_data["user_id"])
+    except DatabaseError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+    if not user or user.get("is_active") is False:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Account not found or inactive.",
+        )
+    return MessageResponse(message="Token is valid.")
 
 
 # ---------------------------------------------------------------------------

@@ -32,10 +32,14 @@ import { Appeals } from './pages/Appeals';
 import { ProjectSettings } from './pages/ProjectSettings';
 import { AuditLogs } from './pages/AuditLogs';
 import { VerifyEmail } from './pages/VerifyEmail';
+import { ForgotPassword } from './pages/ForgotPassword';
+import { ResetPassword } from './pages/ResetPassword';
 
 function getPageView(pathname: string): PageView {
   if (pathname === '/login') return 'login';
   if (pathname === '/signup') return 'signup';
+  if (pathname === '/forgot-password') return 'forgot-password';
+  if (pathname === '/reset-password') return 'reset-password';
   if (pathname === '/' || pathname === '/projects') return 'projects';
   if (pathname === '/projects/create') return 'create-project';
   if (pathname === '/projects/connect') return 'connect-repo';
@@ -302,6 +306,8 @@ function AppRoutes() {
     const staticPaths: Partial<Record<PageView, string>> = {
       login: '/login',
       signup: '/signup',
+      'forgot-password': '/forgot-password',
+      'reset-password': '/reset-password',
       projects: '/projects',
       'create-project': '/projects/create',
       'connect-repo': '/projects/connect',
@@ -350,6 +356,11 @@ function AppRoutes() {
     setLoginSuccessMessage(
       message || `A verification link has been sent to ${user.email}. Please verify your email address to activate your account before logging in.`
     );
+    navigate('/login');
+  };
+
+  const handleResetPasswordSuccess = (message: string) => {
+    setLoginSuccessMessage(message);
     navigate('/login');
   };
 
@@ -423,6 +434,8 @@ function AppRoutes() {
           <SignUp onNavigate={handleNavigate} onSignUpSuccess={handleSignUpSuccess} />
         )
       } />
+      <Route path="/forgot-password" element={<ForgotPassword onNavigate={handleNavigate} />} />
+      <Route path="/reset-password" element={<ResetPassword onNavigate={handleNavigate} onResetSuccess={handleResetPasswordSuccess} />} />
       <Route path="/verify-email" element={<VerifyEmail onNavigate={handleNavigate} />} />
 
       <Route element={
