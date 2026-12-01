@@ -175,9 +175,9 @@ function ActivityRoute({ onNavigate }: { onNavigate: (view: PageView) => void })
   return <Activity project={project} onNavigate={onNavigate} />;
 }
 
-function ReportsRoute({ onNavigate }: { onNavigate: (view: PageView) => void }) {
+function ReportsRoute({ syncRevision }: { syncRevision: number }) {
   const project = useRouteProject();
-  return <Reports selectedRepo={project.name || 'Project'} project={project} onNavigate={onNavigate} />;
+  return <Reports key={project.id} project={project} syncRevision={syncRevision} />;
 }
 
 function AppealsRoute({ onNavigate }: { onNavigate: (view: PageView) => void }) {
@@ -203,6 +203,7 @@ function AppRoutes() {
     activeProjectIdRef.current = activeProject?.id;
   }, [activeProject?.id]);
   const [loadingProjects, setLoadingProjects] = useState<boolean>(false);
+  const [syncRevision, setSyncRevision] = useState(0);
   const [isGlobalSyncing, setIsGlobalSyncing] = useState<boolean>(false);
   const [loginPrefillEmail, setLoginPrefillEmail] = useState<string>('');
   const [loginSuccessMessage, setLoginSuccessMessage] = useState<string | null>(null);
@@ -390,6 +391,7 @@ function AppRoutes() {
         dataSyncApi.syncContributors(activeProject.id),
         dataSyncApi.syncMilestones(activeProject.id),
       ]);
+      setSyncRevision(revision => revision + 1);
       await loadProjects();
     } catch (error) {
       console.warn('Global sync error:', error);
@@ -471,7 +473,7 @@ function AppRoutes() {
           <Route path="risk" element={<div className="page-enter"><RiskAnalysisRoute onNavigate={handleNavigate} /></div>} />
           <Route path="contributors" element={<div className="page-enter"><ContributorsRoute onNavigate={handleNavigate} /></div>} />
           <Route path="activity" element={<div className="page-enter"><ActivityRoute onNavigate={handleNavigate} /></div>} />
-          <Route path="reports" element={<div className="page-enter"><ReportsRoute onNavigate={handleNavigate} /></div>} />
+          <Route path="reports" element={<div className="page-enter"><ReportsRoute syncRevision={syncRevision} /></div>} />
           <Route path="appeals" element={<div className="page-enter"><AppealsRoute onNavigate={handleNavigate} /></div>} />
           <Route path="settings" element={<div className="page-enter"><ProjectSettingsRoute onNavigate={handleNavigate} onProjectChanged={loadProjects} /></div>} />
           <Route index element={<Navigate to="overview" replace />} />

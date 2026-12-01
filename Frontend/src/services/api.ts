@@ -1180,84 +1180,117 @@ export interface GeneratedReport {
   title: string;
   project: string;
   generatedDate: string;
-  healthScore: number;
-  risksCount: number;
-  bottlenecksCount: number;
+  healthScore: number | null;
+  healthStatus?: string;
+  risksCount: number | null;
+  bottlenecksCount: number | null;
+  executiveSummary: string;
   recommendations: string[];
 }
 
+interface ReportHealth {
+  score?: number;
+  status?: string;
+  risk_factors?: unknown[];
+}
+
+interface PullRequestMetrics {
+  has_data?: boolean;
+  unreviewed_open_prs?: number;
+}
+
+// Generation returns the pipeline output. History returns its persisted snapshot.
+interface ReportRecord {
+  _id?: string;
+  id?: string;
+  report_id?: string;
+  title?: string;
+  generatedAt?: string;
+  generated_at?: string;
+  created_at?: string;
+  summary?: string;
+  executive_summary?: string;
+  project_health?: ReportHealth;
+  pull_request_report?: { metrics?: PullRequestMetrics; bottleneck_prs?: unknown[] };
+  metricsSnapshot?: {
+    project_health?: ReportHealth;
+    pull_request_report?: PullRequestMetrics;
+    bottleneck_prs?: unknown[];
+  };
+  risks?: unknown[];
+  bottlenecks?: unknown[];
+  recommendations?: Array<string | { action?: string; message?: string; recommendation?: string }>;
+  health_score?: number;
+  health_status?: string;
+  score?: number;
+  risks_count?: number;
+  flags_count?: { total?: number };
+  bottlenecks_count?: number;
+}
+
+function toReport(record: ReportRecord, project: string): GeneratedReport {
+  const id = record._id ?? record.report_id ?? record.id;
+  if (!id) throw new Error('The report is missing its identifier.');
+  const snapshot = record.metricsSnapshot;
+  const health = snapshot?.project_health ?? record.project_health;
+  const prMetrics = snapshot?.pull_request_report ?? record.pull_request_report?.metrics;
+  const prList = snapshot?.bottleneck_prs ?? record.pull_request_report?.bottleneck_prs ?? record.bottlenecks;
+  const timestamp = record.generatedAt ?? record.generated_at ?? record.created_at;
+  // MongoDB serializes stored UTC datetimes without a timezone suffix.
+  const zonedTimestamp = timestamp?.replace(/^(\d{4}-\d{2}-\d{2}T[\d:.]+)$/, '$1Z');
+  const date = zonedTimestamp ? new Date(zonedTimestamp) : null;
+
+  return {
+    id,
+    title: record.title || 'Project health report',
+    project,
+    generatedDate: date && Number.isFinite(date.getTime())
+      ? date.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
+      : 'Date unavailable',
+    healthScore: health?.score ?? record.health_score ?? record.score ?? null,
+    healthStatus: health?.status ?? record.health_status,
+    risksCount: record.risks?.length ?? health?.risk_factors?.length ?? record.risks_count ?? record.flags_count?.total ?? null,
+    bottlenecksCount: prMetrics?.has_data === false ? null
+      : prMetrics?.unreviewed_open_prs ?? prList?.length ?? record.bottlenecks_count ?? null,
+    executiveSummary: record.summary || record.executive_summary || 'No executive summary was recorded.',
+    recommendations: (record.recommendations ?? []).map(rec =>
+      typeof rec === 'string' ? rec : rec?.action || rec?.message || rec?.recommendation || ''
+    ).filter(text => text.trim()),
+  };
+}
+
 export const reportApi = {
-  async generateReport(projectId: string): Promise<GeneratedReport> {
-    const token = localStorage.getItem('aegis_token');
+  async generateReport(projectId: string, projectName = projectId): Promise<GeneratedReport> {
     const res = await fetch(`${API_BASE_URL}/projects/${projectId}/reports/generate`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
+      headers: authHeaders(),
     });
-
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(extractErrorMessage(err, `Report generation failed (${res.status})`));
     }
 
     const data = await res.json();
-    const rep = data.report || {};
-    const health = rep.project_health || {};
-    const rawRecs = rep.recommendations || [];
-
-    return {
-      id: data.report_id || `rep_${Date.now()}`,
-      title: 'PROJECT HEALTH AUDIT REPORT',
-      project: data.project_id || projectId,
-      generatedDate: data.generated_at
-        ? new Date(data.generated_at).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
-        : new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }),
-      healthScore: typeof data.health_score === 'number' ? data.health_score : (health.score ?? 75),
-      risksCount: Array.isArray(rep.risks) ? rep.risks.length : (typeof rep.flags_count?.total === 'number' ? rep.flags_count.total : 2),
-      bottlenecksCount: Array.isArray(rep.bottlenecks) ? rep.bottlenecks.length : 1,
-      recommendations: Array.isArray(rawRecs) && rawRecs.length > 0
-        ? rawRecs.map((r: any) => (typeof r === 'string' ? r : r.message || JSON.stringify(r)))
-        : [
-            'Review open pull requests aging beyond 48 hours',
-            'Verify issue assignment distribution across core maintainers',
-            'Inspect sprint delivery velocity against planned milestones',
-          ],
-    };
+    return toReport({
+      ...data.report,
+      report_id: data.report_id,
+      generated_at: data.generated_at ?? data.report?.generated_at,
+      health_score: data.health_score ?? data.report?.health_score,
+      health_status: data.health_status ?? data.report?.health_status,
+    }, projectName);
   },
 
-  async getReports(projectId: string): Promise<GeneratedReport[]> {
-    const token = localStorage.getItem('aegis_token');
-    try {
-      const res = await fetch(`${API_BASE_URL}/projects/${projectId}/reports`, {
-        headers: {
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-      });
-
-      if (!res.ok) return [];
-      const data = await res.json();
-      const list = Array.isArray(data.reports) ? data.reports : (Array.isArray(data) ? data : []);
-
-      return list.map((item: any) => ({
-        id: item.report_id || item.id || item._id || String(Date.now()),
-        title: item.title || 'PROJECT HEALTH REPORT',
-        project: item.project_id || projectId,
-        generatedDate: item.generated_at
-          ? new Date(item.generated_at).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
-          : 'Recent',
-        healthScore: item.health_score ?? item.score ?? 80,
-        risksCount: item.risks_count ?? 2,
-        bottlenecksCount: item.bottlenecks_count ?? 1,
-        recommendations: Array.isArray(item.recommendations) ? item.recommendations : [
-          'Review open pull requests aging beyond 48 hours',
-          'Automated CI build times stabilized under 4 minutes',
-        ],
-      }));
-    } catch {
-      return [];
+  async getReports(projectId: string, projectName = projectId): Promise<GeneratedReport[]> {
+    const res = await fetch(`${API_BASE_URL}/projects/${projectId}/reports`, { headers: authHeaders() });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(extractErrorMessage(err, `Failed to load report history (${res.status})`));
     }
+
+    const data = await res.json();
+    const records: ReportRecord[] = Array.isArray(data) ? data : data.reports;
+    if (!Array.isArray(records)) throw new Error('Report history could not be read.');
+    return records.map(record => toReport(record, projectName));
   },
 };
 

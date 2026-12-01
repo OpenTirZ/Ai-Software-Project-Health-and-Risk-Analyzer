@@ -150,7 +150,6 @@ export const RecommendationCards: React.FC<ListProps> = ({
       <div className="flex flex-col items-center gap-2 py-8 text-slate-400">
         <Lightbulb className="h-8 w-8" />
         <p className="text-sm font-medium">No recommendations available</p>
-        <p className="text-xs">Generate a report to get AI-powered advisory recommendations</p>
       </div>
     );
   }

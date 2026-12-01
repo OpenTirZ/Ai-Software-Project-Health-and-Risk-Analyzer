@@ -1,4 +1,4 @@
-import type { Repository, Contributor, CommitItem, PullRequestItem, IssueItem, RiskItem, ReportItem } from '../types';
+import type { Repository, Contributor, CommitItem, PullRequestItem, IssueItem, RiskItem } from '../types';
 
 export const initialRepositories: Repository[] = [
   {
@@ -315,36 +315,5 @@ export const risksData: RiskItem[] = [
     evidence: ['axios@1.6.2 (1.7.9 available)', 'zod@3.22.4 (3.24.1 available)'],
     threshold: 'Threshold: > 2 minor versions behind',
     whyRisk: 'Maintenance risk. While no CVEs are active, updating keeps security patches current.',
-  },
-];
-
-export const reportsData: ReportItem[] = [
-  {
-    id: 'rep1',
-    title: 'PROJECT HEALTH REPORT',
-    project: 'AI Software Project (core-api-service)',
-    generatedDate: 'Nov 13, 2026',
-    healthScore: 82,
-    risksCount: 3,
-    bottlenecksCount: 3,
-    recommendations: [
-      'Review aging pull requests (#124, #129, #131)',
-      'Investigate stale issues (#241, #238, #235, #229)',
-      'Review sprint completion trend (Sprint 14 at 70%)',
-    ],
-  },
-  {
-    id: 'rep2',
-    title: 'WEEKLY RISK AUDIT REPORT',
-    project: 'Payment Gateway Integration',
-    generatedDate: 'Nov 06, 2026',
-    healthScore: 61,
-    risksCount: 5,
-    bottlenecksCount: 2,
-    recommendations: [
-      'Stabilize payment webhook retry mechanism',
-      'Address elevated churn in payment_service.go',
-      'Assign backup reviewer for critical PRs',
-    ],
   },
 ];
