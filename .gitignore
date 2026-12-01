@@ -52,6 +52,7 @@ htmlcov/
 .nox/
 coverage.xml
 *.cover
+Frontend/coverage/
 
 # ============================================================
 # Type-checkers & linters
