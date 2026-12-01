@@ -39,6 +39,7 @@ except ModuleNotFoundError as exc:
 os.environ.setdefault("MONGO_URI", "mongodb://localhost:27017/test_project_health")
 os.environ.setdefault("MONGO_DATABASE", "test_project_health")
 os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-for-ci-only-32ch!")
+os.environ.setdefault("REQUIRE_EMAIL_VERIFICATION", "false")
 
 # ---------------------------------------------------------------------------
 # Patch MongoClient at the module level so that importing Backend.database

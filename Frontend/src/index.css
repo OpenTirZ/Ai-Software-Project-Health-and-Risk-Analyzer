@@ -264,6 +264,18 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .session-trace {
+    stroke-dasharray: 26 100;
+    animation: session-trace 2.6s ease-in-out infinite;
+  }
+}
+
+@keyframes session-trace {
+  from { stroke-dashoffset: 26; }
+  to { stroke-dashoffset: -100; }
+}
+
 .app-canvas {
   background:
     radial-gradient(900px circle at 0% 0%, rgba(31, 181, 164, 0.45), transparent 55%),

@@ -31,6 +31,7 @@ import { Dashboard } from './pages/Dashboard';
 import { Appeals } from './pages/Appeals';
 import { ProjectSettings } from './pages/ProjectSettings';
 import { AuditLogs } from './pages/AuditLogs';
+import { VerifyEmail } from './pages/VerifyEmail';
 
 function getPageView(pathname: string): PageView {
   if (pathname === '/login') return 'login';
@@ -249,8 +250,8 @@ function AppRoutes() {
     setIsAuthLoading(true);
     authApi.getMe()
       .then((user) => {
-        if (localStorage.getItem('aegis_token') !== token) return;
         if (!user) throw new Error('Session could not be verified');
+        if (localStorage.getItem('aegis_token') !== token) return;
         setIsAuthenticated(true);
         setCurrentUser((previous) => {
           const cleanUsername = user.username?.startsWith('@')
@@ -269,7 +270,8 @@ function AppRoutes() {
         void loadProjects();
       })
       .catch(() => {
-        if (localStorage.getItem('aegis_token') === token) {
+        const currentToken = localStorage.getItem('aegis_token');
+        if (!currentToken || currentToken === token) {
           localStorage.removeItem('aegis_token');
           localStorage.removeItem('aegis_auth');
           localStorage.removeItem('aegis_user');
@@ -343,9 +345,11 @@ function AppRoutes() {
     navigate(returnTo, { replace: true });
   };
 
-  const handleSignUpSuccess = (user: { email: string; name: string; username?: string }) => {
+  const handleSignUpSuccess = (user: { email: string; name: string; username?: string }, message?: string) => {
     setLoginPrefillEmail(user.email);
-    setLoginSuccessMessage('Account created successfully! Please sign in with your password.');
+    setLoginSuccessMessage(
+      message || `A verification link has been sent to ${user.email}. Please verify your email address to activate your account before logging in.`
+    );
     navigate('/login');
   };
 
@@ -419,6 +423,7 @@ function AppRoutes() {
           <SignUp onNavigate={handleNavigate} onSignUpSuccess={handleSignUpSuccess} />
         )
       } />
+      <Route path="/verify-email" element={<VerifyEmail onNavigate={handleNavigate} />} />
 
       <Route element={
         <ProtectedRoute isLoading={isAuthLoading} isAuthenticated={isAuthenticated}>

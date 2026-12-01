@@ -169,6 +169,19 @@ app.get('/health', handleHealth);
 // 2. AUTHENTICATION API
 // ==========================================
 
+function newPasswordError(password) {
+  if (typeof password !== 'string' || [...password].length < 8) {
+    return 'Password must be at least 8 characters.';
+  }
+  if (/[\u0009-\u000d\u001c-\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]/.test(password)) {
+    return 'Password must not contain spaces or whitespace characters.';
+  }
+  if (Buffer.byteLength(password, 'utf8') > 72) {
+    return 'Password must be at most 72 bytes in UTF-8.';
+  }
+  return null;
+}
+
 const handleSignup = async (req, res) => {
   const { name, username, email, password } = req.body || {};
 
@@ -179,18 +192,9 @@ const handleSignup = async (req, res) => {
     });
   }
 
-  if (password.length < 8) {
-    return res.status(400).json({
-      message: 'Password must be at least 8 characters.',
-      detail: 'Password must be at least 8 characters.',
-    });
-  }
-
-  if (/[\u0009-\u000d\u001c-\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]/.test(password)) {
-    return res.status(400).json({
-      message: 'Password must not contain spaces or whitespace characters.',
-      detail: 'Password must not contain spaces or whitespace characters.',
-    });
+  const passwordError = newPasswordError(password);
+  if (passwordError) {
+    return res.status(400).json({ message: passwordError, detail: passwordError });
   }
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -335,6 +339,27 @@ const handleMe = (req, res) => {
 };
 
 
+const handleChangePassword = async (req, res) => {
+  const { current_password, new_password } = req.body || {};
+  const passwordError = newPasswordError(new_password);
+  if (passwordError) {
+    return res.status(422).json({ detail: passwordError });
+  }
+  const previousHash = req.user.passwordHash;
+  if (typeof current_password !== 'string' || !await bcrypt.compare(current_password, previousHash)) {
+    return res.status(400).json({ detail: 'Current password is incorrect.' });
+  }
+  if (current_password === new_password) {
+    return res.status(400).json({ detail: 'Choose a different new password.' });
+  }
+  const newHash = await bcrypt.hash(new_password, 12);
+  if (req.user.passwordHash !== previousHash) {
+    return res.status(409).json({ detail: 'Password changed since this request began. Try again.' });
+  }
+  req.user.passwordHash = newHash;
+  return res.json({ message: 'Password changed successfully.' });
+};
+
 const handleLogout = (req, res) => {
   tokens.delete(req.token);
 
@@ -345,6 +370,7 @@ const handleLogout = (req, res) => {
 
 
 // Mount Auth routes under both /api/auth and /auth
+app.post(['/api/auth/me/password', '/auth/me/password'], authenticateToken, handleChangePassword);
 app.post('/api/auth/signup', handleSignup);
 app.post('/auth/signup', handleSignup);
 app.post('/api/auth/login', handleLogin);

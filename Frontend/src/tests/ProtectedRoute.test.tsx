@@ -44,7 +44,7 @@ describe('ProtectedRoute', () => {
   it('waits for session verification before rendering protected content', () => {
     renderProtectedRoute({ isLoading: true });
 
-    expect(screen.getByRole('status')).toHaveTextContent('Verifying your session');
+    expect(screen.getByRole('status')).toHaveTextContent('Getting your workspace ready…');
     expect(screen.queryByRole('heading', { name: 'Protected content' })).not.toBeInTheDocument();
   });
 

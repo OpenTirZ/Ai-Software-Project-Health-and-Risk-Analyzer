@@ -314,7 +314,7 @@ export const Reports: React.FC<ReportsProps> = ({
         <button
           onClick={handleGenerateReport}
           disabled={generating}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#0B6B63] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#084F49] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B6B63]"
+          className="w-full sm:w-auto inline-flex items-center gap-2 rounded-lg bg-[#0B6B63] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#084F49] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B6B63]"
         >
           {generating ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -355,7 +355,7 @@ export const Reports: React.FC<ReportsProps> = ({
       {generating && <GenerationSkeleton />}
 
       {/* ─── Active Flags (clickable for AI explanation) ─── */}
-      {healthFlags && healthFlags.active_flags.length > 0 && !generating && (
+      {Array.isArray(healthFlags?.active_flags) && healthFlags.active_flags.length > 0 && !generating && (
         <section className="rounded-xl border border-[#9ED4C8] bg-white p-5">
           <div className="flex items-center gap-2 mb-3">
             <ShieldAlert className="h-5 w-5 text-[#CC1F2E]" />

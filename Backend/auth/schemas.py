@@ -1,13 +1,28 @@
 """
 Pydantic schemas for auth endpoints.
 """
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, SecretStr, field_validator
 from Backend.auth.normalization import normalize_email
 
 
 # ---------------------------------------------------------------------------
 # Request schemas
 # ---------------------------------------------------------------------------
+
+def validate_new_password(value: str) -> str:
+    if len(value) < 8:
+        raise ValueError("Password must be at least 8 characters.")
+    if any(c.isspace() for c in value):
+        raise ValueError("Password must not contain spaces or whitespace characters.")
+    if len(value.encode("utf-8")) > 72:
+        raise ValueError("Password must be at most 72 bytes in UTF-8.")
+    return value
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: SecretStr
+    new_password: SecretStr
+
 
 class SignupRequest(BaseModel):
     name: str = Field(..., min_length=1, max_length=100, description="Full name of the user")
@@ -23,10 +38,8 @@ class SignupRequest(BaseModel):
 
     @field_validator("password")
     @classmethod
-    def validate_password_no_whitespace(cls, v: str) -> str:
-        if any(c.isspace() for c in v):
-            raise ValueError("Password must not contain spaces or whitespace characters.")
-        return v
+    def validate_password(cls, v: str) -> str:
+        return validate_new_password(v)
 
 
 class LoginRequest(BaseModel):
@@ -51,16 +64,74 @@ class UserOut(BaseModel):
     email: str
     role: str
     created_at: str
+    email_verified: bool | None = None
 
 
 class TokenResponse(BaseModel):
-    access_token: str
+    access_token: str = ""
     token_type: str = "bearer"
     user: UserOut
+    message: str | None = None
 
 
 class MessageResponse(BaseModel):
     message: str
+
+
+class VerifyEmailRequest(BaseModel):
+    token: str = Field(..., min_length=1, description="Verification JWT token")
+
+
+class ResendVerificationRequest(BaseModel):
+    email: EmailStr = Field(..., description="User's registered email address")
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def normalize_email_input(cls, v: str) -> str:
+        if isinstance(v, str):
+            return normalize_email(v)
+        return v
+
+
+# ---------------------------------------------------------------------------
+# OTP Authentication schemas
+# ---------------------------------------------------------------------------
+
+class OTPRequest(BaseModel):
+    email: EmailStr = Field(..., description="User's email address")
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def normalize_email_input(cls, v: str) -> str:
+        if isinstance(v, str):
+            return normalize_email(v)
+        return v
+
+
+class OTPVerifyRequest(BaseModel):
+    email: EmailStr = Field(..., description="User's email address")
+    code: str = Field(..., min_length=6, max_length=6, description="6-digit OTP code")
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def normalize_email_input(cls, v: str) -> str:
+        if isinstance(v, str):
+            return normalize_email(v)
+        return v
+
+    @field_validator("code")
+    @classmethod
+    def validate_code(cls, v: str) -> str:
+        if isinstance(v, str):
+            v = v.strip()
+            if not v.isdigit() or len(v) != 6:
+                raise ValueError("OTP code must be exactly 6 numeric digits.")
+        return v
+
+
+class OTPResponse(BaseModel):
+    message: str
+    email: str
 
 
 # ---------------------------------------------------------------------------

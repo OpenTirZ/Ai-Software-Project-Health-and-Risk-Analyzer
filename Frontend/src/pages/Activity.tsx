@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import type { PageView, ActivityTab } from '../types';
 import {
   dataSyncApi,
@@ -125,31 +125,61 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
 
   const query = searchQuery.toLowerCase();
 
-  const filteredCommits = commits.filter((c) => {
-    const msg = (c.message || '').toLowerCase();
-    const author = (
-      (typeof c.author === 'string' ? c.author : c.author?.name) || c.author_name || ''
-    ).toLowerCase();
-    const sha = (c.sha || '').toLowerCase();
+  const getTimestamp = (val?: string | number | null) => {
+    if (!val) return 0;
+    const t = new Date(val).getTime();
+    return Number.isNaN(t) ? 0 : t;
+  };
 
-    return msg.includes(query) || author.includes(query) || sha.includes(query);
-  });
+  const filteredCommits = useMemo(() => {
+    return commits
+      .filter((c) => {
+        const msg = (c.message || '').toLowerCase();
+        const author = (
+          (typeof c.author === 'string' ? c.author : c.author?.name) || c.author_name || ''
+        ).toLowerCase();
+        const sha = (c.sha || '').toLowerCase();
 
-  const filteredPRs = prs.filter((p) => {
-    const title = (p.title || '').toLowerCase();
-    const author = (p.author?.login || p.author || '').toLowerCase();
-    const num = String(p.number || p.pr_number || '');
+        return msg.includes(query) || author.includes(query) || sha.includes(query);
+      })
+      .sort((a, b) => {
+        const timeA = getTimestamp(a.timestamp || a.date || a.authored_date || a.created_at);
+        const timeB = getTimestamp(b.timestamp || b.date || b.authored_date || b.created_at);
+        return timeB - timeA;
+      });
+  }, [commits, query]);
 
-    return title.includes(query) || author.includes(query) || num.includes(query);
-  });
+  const filteredPRs = useMemo(() => {
+    return prs
+      .filter((p) => {
+        const title = (p.title || '').toLowerCase();
+        const author = (p.author?.login || p.author || '').toLowerCase();
+        const num = String(p.number || p.pr_number || '');
 
-  const filteredIssues = issues.filter((i) => {
-    const title = (i.title || '').toLowerCase();
-    const author = (i.author?.login || i.author || '').toLowerCase();
-    const num = String(i.number || i.issue_number || '');
+        return title.includes(query) || author.includes(query) || num.includes(query);
+      })
+      .sort((a, b) => {
+        const timeA = getTimestamp(a.created_at || a.updated_at || a.merged_at);
+        const timeB = getTimestamp(b.created_at || b.updated_at || b.merged_at);
+        return timeB - timeA;
+      });
+  }, [prs, query]);
 
-    return title.includes(query) || author.includes(query) || num.includes(query);
-  });
+  const filteredIssues = useMemo(() => {
+    return issues
+      .filter((i) => {
+        const title = (i.title || '').toLowerCase();
+        const author = (i.author?.login || i.author || '').toLowerCase();
+        const num = String(i.number || i.issue_number || '');
+
+        return title.includes(query) || author.includes(query) || num.includes(query);
+      })
+      .sort((a, b) => {
+        const timeA = getTimestamp(a.created_at || a.updated_at);
+        const timeB = getTimestamp(b.created_at || b.updated_at);
+        return timeB - timeA;
+      });
+  }, [issues, query]);
 
   const tabs = [
     {
@@ -260,7 +290,7 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
         <button
           onClick={handleSyncCurrent}
           disabled={isSyncing}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#0B6B63] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#084F49] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B6B63]"
+          className="w-full sm:w-auto inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#0B6B63] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#084F49] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B6B63]"
         >
           <RefreshCw className="h-4 w-4" />
           {isSyncing

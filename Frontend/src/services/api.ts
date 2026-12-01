@@ -14,6 +14,7 @@ export interface User {
 export interface AuthResponse {
   token: string;
   user: User;
+  message?: string;
 }
 
 export interface ProjectPayload {
@@ -151,6 +152,24 @@ export function verifyEmailDomain(email: string): { isValid: boolean; reason?: s
 // 1. AUTHENTICATION API (POST /api/auth/login, POST /api/auth/signup, GET /api/auth/me)
 // ===========================================================================
 export const authApi = {
+  async changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    if (FORCE_MOCK) {
+      throw new Error('Password changes require a live account.');
+    }
+    const token = localStorage.getItem('aegis_token');
+    if (!token) throw new Error('Please sign in again to change your password.');
+
+    const response = await fetch(`${API_BASE_URL}/auth/me/password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(extractErrorMessage(error, 'Unable to change your password. Please try again.'));
+    }
+  },
+
   /**
    * Authenticate user with email and password
    * Calls: POST /api/auth/login (with fallback to /auth/login)
@@ -259,8 +278,8 @@ export const authApi = {
       }
 
       const data = await response.json();
-      const token = data.token || data.access_token;
-      if (token) {
+      const token = data.token || data.access_token || '';
+      if (token && token.trim().length > 0) {
         localStorage.setItem('aegis_token', token);
       }
 
@@ -274,12 +293,88 @@ export const authApi = {
         createdAt: userObj.createdAt || userObj.created_at,
       };
 
-      return { token, user };
+      return { token, user, message: data.message };
     } catch (err: any) {
       if (err.message?.includes('Failed to fetch') || err.message?.includes('NetworkError')) {
         throw new Error(
           `Unable to connect to backend server at ${API_BASE_URL}/auth/signup. Please ensure your backend server is running.`
         );
+      }
+      throw err;
+    }
+  },
+
+  /**
+   * Verify user email address with verification token
+   * Calls: POST /api/auth/verify-email
+   */
+  async verifyEmail(token: string): Promise<{ message: string }> {
+    const payload = JSON.stringify({ token: token.trim() });
+    try {
+      let response = await fetch(`${API_BASE_URL}/auth/verify-email`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+      });
+
+      if (response.status === 404 && ROOT_URL !== API_BASE_URL) {
+        const altResponse = await fetch(`${ROOT_URL}/auth/verify-email`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+        });
+        if (altResponse.status !== 404) {
+          response = altResponse;
+        }
+      }
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(extractErrorMessage(data, 'Verification failed. The link may have expired or is invalid.'));
+      }
+
+      return { message: data.message || 'Email verified successfully!' };
+    } catch (err: any) {
+      if (err.message?.includes('Failed to fetch') || err.message?.includes('NetworkError')) {
+        throw new Error(`Unable to connect to backend server at ${API_BASE_URL}/auth/verify-email.`);
+      }
+      throw err;
+    }
+  },
+
+  /**
+   * Resend verification email to user
+   * Calls: POST /api/auth/resend-verification
+   */
+  async resendVerification(email: string): Promise<{ message: string }> {
+    const payload = JSON.stringify({ email: email.trim() });
+    try {
+      let response = await fetch(`${API_BASE_URL}/auth/resend-verification`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+      });
+
+      if (response.status === 404 && ROOT_URL !== API_BASE_URL) {
+        const altResponse = await fetch(`${ROOT_URL}/auth/resend-verification`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+        });
+        if (altResponse.status !== 404) {
+          response = altResponse;
+        }
+      }
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(extractErrorMessage(data, 'Failed to resend verification link.'));
+      }
+
+      return { message: data.message || 'A new verification link has been sent to your email.' };
+    } catch (err: any) {
+      if (err.message?.includes('Failed to fetch') || err.message?.includes('NetworkError')) {
+        throw new Error(`Unable to connect to backend server at ${API_BASE_URL}/auth/resend-verification.`);
       }
       throw err;
     }
