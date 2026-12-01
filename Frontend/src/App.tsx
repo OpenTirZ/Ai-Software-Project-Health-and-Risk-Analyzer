@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
 import {
   BrowserRouter,
   Navigate,
@@ -193,6 +193,17 @@ function ProjectSettingsRoute({ onNavigate, onProjectChanged }: { onNavigate: (v
 function AppRoutes() {
   const navigate = useNavigate();
   const location = useLocation();
+  useLayoutEffect(() => {
+    const previous = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
+    return () => { window.history.scrollRestoration = previous; };
+  }, []);
+
+  useLayoutEffect(() => {
+    const scroller = document.querySelector('.app-main') ?? document.scrollingElement ?? document.documentElement;
+    scroller.scrollTop = 0;
+  }, [location.pathname]);
+
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(Boolean(localStorage.getItem('aegis_token')));
   const [isAuthLoading, setIsAuthLoading] = useState<boolean>(Boolean(localStorage.getItem('aegis_token')));
   const [projects, setProjects] = useState<ProjectResponse[]>([]);

@@ -19,6 +19,9 @@ interface ActivityProps {
   onNavigate: (view: PageView) => void;
 }
 
+const getPRState = (pr: { state?: string; merged_at?: string | null; merged?: boolean }) =>
+  pr.merged_at || pr.merged === true ? 'merged' : String(pr.state || 'open').toLowerCase();
+
 export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
   const [activeTab, setActiveTab] = useState<ActivityTab>('commits');
   const [commits, setCommits] = useState<any[]>([]);
@@ -28,6 +31,8 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
   const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [prStatus, setPrStatus] = useState<'all' | 'open' | 'merged' | 'closed'>('all');
+  const [issueStatus, setIssueStatus] = useState<'all' | 'open' | 'closed'>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
   const loadTabData = async (projectId: string, tab: ActivityTab) => {
@@ -152,6 +157,7 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
   const filteredPRs = useMemo(() => {
     return prs
       .filter((p) => {
+        if (prStatus !== 'all' && getPRState(p) !== prStatus) return false;
         const title = (p.title || '').toLowerCase();
         const author = (p.author?.login || p.author || '').toLowerCase();
         const num = String(p.number || p.pr_number || '');
@@ -163,11 +169,12 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
         const timeB = getTimestamp(b.created_at || b.updated_at || b.merged_at);
         return timeB - timeA;
       });
-  }, [prs, query]);
+  }, [prs, query, prStatus]);
 
   const filteredIssues = useMemo(() => {
     return issues
       .filter((i) => {
+        if (issueStatus !== 'all' && String(i.state || 'open').toLowerCase() !== issueStatus) return false;
         const title = (i.title || '').toLowerCase();
         const author = (i.author?.login || i.author || '').toLowerCase();
         const num = String(i.number || i.issue_number || '');
@@ -179,7 +186,7 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
         const timeB = getTimestamp(b.created_at || b.updated_at);
         return timeB - timeA;
       });
-  }, [issues, query]);
+  }, [issues, query, issueStatus]);
 
   const tabs = [
     {
@@ -446,22 +453,32 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
             <h2 className="text-sm font-semibold text-[#0E2A2A]">
               Pull Requests
             </h2>
-            <p className="mt-1 text-xs text-[#5F7C79]">
-              Review requests and merge status from GitHub.
-            </p>
+            <div role="group" aria-label="Pull request status" className="mt-3 inline-flex gap-1 rounded-lg border border-[#9ED4C8] p-1">
+              {(['all', 'open', 'merged', 'closed'] as const).map(status => (
+                <button
+                  key={status}
+                  type="button"
+                  aria-pressed={prStatus === status}
+                  onClick={() => setPrStatus(status)}
+                  className={`rounded-md px-3 py-2 text-sm font-semibold capitalize ${prStatus === status ? 'bg-[#0B6B63] text-white' : 'text-[#3F5F5C] hover:bg-[#CDEFE6]'}`}
+                >
+                  {status}
+                </button>
+              ))}
+            </div>
           </div>
 
           {filteredPRs.length === 0 ? (
             emptyState(
               GitPullRequest,
-              searchQuery
-                ? 'No pull requests match your search.'
+              prStatus !== 'all' || searchQuery
+                ? 'No pull requests match the selected filters.'
                 : 'No pull requests found. Use Sync Pull Requests to retrieve them from GitHub.',
             )
           ) : (
             <div className="divide-y divide-[#9ED4C8]">
               {filteredPRs.map((p, i) => {
-                const state = String(p.state || 'open').toLowerCase();
+                const state = getPRState(p);
 
                 return (
                   <div
@@ -506,16 +523,26 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
             <h2 className="text-sm font-semibold text-[#0E2A2A]">
               Project Issues
             </h2>
-            <p className="mt-1 text-xs text-[#5F7C79]">
-              Tracked repository issues and their current status.
-            </p>
+            <div role="group" aria-label="Issue status" className="mt-3 inline-flex gap-1 rounded-lg border border-[#9ED4C8] p-1">
+              {(['all', 'open', 'closed'] as const).map(status => (
+                <button
+                  key={status}
+                  type="button"
+                  aria-pressed={issueStatus === status}
+                  onClick={() => setIssueStatus(status)}
+                  className={`rounded-md px-3 py-2 text-sm font-semibold capitalize ${issueStatus === status ? 'bg-[#0B6B63] text-white' : 'text-[#3F5F5C] hover:bg-[#CDEFE6]'}`}
+                >
+                  {status}
+                </button>
+              ))}
+            </div>
           </div>
 
           {filteredIssues.length === 0 ? (
             emptyState(
               AlertCircle,
-              searchQuery
-                ? 'No issues match your search.'
+              issueStatus !== 'all' || searchQuery
+                ? 'No issues match the selected filters.'
                 : 'No issues found. Use Sync Issues to retrieve issue records from GitHub.',
             )
           ) : (
