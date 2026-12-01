@@ -10,11 +10,13 @@
  */
 
 import React from 'react';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 import { TopBar } from '../components/TopBar';
 import { Sidebar } from '../components/Sidebar';
+import { App } from '../App';
+import { authApi, projectApi } from '../services/api';
 import { Layout } from '../components/Layout';
 
 /* ------------------------------------------------------------------ */
@@ -282,5 +284,43 @@ describe('Layout — Escape key and body scroll lock', () => {
     });
 
     expect(document.body.style.overflow).not.toBe('hidden');
+  });
+});
+
+describe('Scroll position on page navigation', () => {
+  afterEach(() => {
+    localStorage.clear();
+    window.history.replaceState(null, '', '/');
+    vi.restoreAllMocks();
+  });
+
+  it('resets the shared main on project page changes and return navigation', async () => {
+    localStorage.setItem('aegis_token', 'test-token');
+    vi.spyOn(authApi, 'getMe').mockResolvedValue({ id: '1', name: 'Dev', username: 'dev', email: 'dev@example.com' });
+    vi.spyOn(projectApi, 'getProjects').mockResolvedValue([]);
+    window.history.replaceState(null, '', '/projects/create');
+    render(<App />);
+    const heading = await screen.findByRole('heading', { name: 'Create New Project' });
+    const main = heading.closest<HTMLElement>('.app-main')!;
+
+    for (const pathname of ['/projects/connect', '/projects/create', '/projects']) {
+      main.scrollTop = 300;
+      await act(async () => {
+        window.history.pushState(null, '', pathname);
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      });
+      expect(document.querySelector('.app-main')).toBe(main);
+      expect(main.scrollTop).toBe(0);
+    }
+  });
+
+  it('resets document scroll when navigating from login to signup', async () => {
+    window.history.replaceState(null, '', '/login');
+    render(<App />);
+    const scroller = document.scrollingElement ?? document.documentElement;
+    scroller.scrollTop = 300;
+    fireEvent.click(screen.getByRole('button', { name: /^sign up$/i }));
+    await waitFor(() => expect(window.location.pathname).toBe('/signup'));
+    expect(scroller.scrollTop).toBe(0);
   });
 });
