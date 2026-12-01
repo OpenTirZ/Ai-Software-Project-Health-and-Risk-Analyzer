@@ -1,105 +1,66 @@
-import React, { useState, useEffect } from 'react';
-import type { PageView, ReportItem } from '../types';
-import { reportsData } from '../data/mockData';
-import { reportApi, metricsApi, type ProjectResponse, type HealthSummaryData } from '../services/api';
-import {
-  reportService,
-  type Recommendation,
-  type EnrichedReport,
-} from '../services/reportService';
+import React, { useEffect, useState } from 'react';
+import { Plus, Download, Eye, CheckCircle, X, Info, Loader2, ShieldAlert } from 'lucide-react';
+import { reportApi, type GeneratedReport, type HealthSummaryData, type ProjectResponse } from '../services/api';
+import { reportService } from '../services/reportService';
 import { ExplanationDrawer } from '../components/reports/ExplanationDrawer';
 import { RecommendationCards } from '../components/reports/RecommendationCard';
-import {
-  Plus,
-  Download,
-  Eye,
-  CheckCircle,
-  X,
-  AlertCircle,
-  FileText,
-  Info,
-  Loader2,
-  ShieldAlert,
-} from 'lucide-react';
-
-// ---------------------------------------------------------------------------
-// Props
-// ---------------------------------------------------------------------------
 
 interface ReportsProps {
-  selectedRepo: string;
-  project?: ProjectResponse | null;
-  onNavigate: (view: PageView) => void;
+  project: ProjectResponse;
+  syncRevision: number;
 }
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
+type ReportMetrics = Pick<GeneratedReport, 'healthScore' | 'healthStatus' | 'risksCount' | 'bottlenecksCount'>;
 
-function escapePdf(str: string): string {
-  return str.replace(/[\\()]/g, '\\$&');
-}
-
-function generatePDFBlob(report: ReportItem): Blob {
-  const sanitize = (text: string) =>
-    escapePdf(text.replace(/[^\x20-\x7E]/g, ''));
-
-  const lines = [
-    'BT',
-    '/F1 20 Tf',
-    `50 740 Td (${sanitize(report.title)}) Tj`,
-    '/F1 12 Tf',
-    `0 -28 Td (Project: ${sanitize(report.project)}) Tj`,
-    `0 -18 Td (Generated: ${sanitize(report.generatedDate)}) Tj`,
-    `0 -18 Td (Overall Health Score: ${report.healthScore} / 100) Tj`,
-    `0 -18 Td (Active Risks Detected: ${report.risksCount}  |  Potential Bottlenecks: ${report.bottlenecksCount}) Tj`,
-    '0 -30 Td (Recommended Actions:) Tj',
-    ...report.recommendations.map(
-      (rec, idx) => `0 -18 Td (${idx + 1}. ${sanitize(rec)}) Tj`,
-    ),
-    'ET',
-  ].join('\n');
-
-  const streamLen = new TextEncoder().encode(lines).length;
-
-  const pdfParts = [
-    '%PDF-1.4\n',
-    '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
-    '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
-    '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n',
-    '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n',
-    `5 0 obj\n<< /Length ${streamLen} >>\nstream\n${lines}\nendstream\nendobj\n`,
+function ReportStats({ healthScore, healthStatus, risksCount, bottlenecksCount, bottleneckLabel }: ReportMetrics & { bottleneckLabel: string }) {
+  const statusColors: Record<string, string> = {
+    Good: 'text-[#0B6B63]', healthy: 'text-[#0B6B63]',
+    Caution: 'text-[#B45309]', needs_attention: 'text-[#B45309]',
+    'At Risk': 'text-[#CC1F2E]', at_risk: 'text-[#CC1F2E]',
+  };
+  const healthColor = statusColors[healthStatus ?? ''] ?? 'text-slate-500';
+  const stats = [
+    { label: 'Project health', value: healthScore == null ? 'Unavailable' : `${healthScore}/100`, color: healthColor },
+    { label: 'Flagged risks', value: risksCount ?? 'Unavailable', color: risksCount ? 'text-[#CC1F2E]' : 'text-[#3F5F5C]' },
+    { label: bottleneckLabel, value: bottlenecksCount ?? 'Unavailable', color: bottlenecksCount ? 'text-[#B45309]' : 'text-[#3F5F5C]' },
   ];
-
-  let offset = 0;
-  const offsets: number[] = [0];
-
-  for (let i = 0; i < pdfParts.length; i++) {
-    if (i > 0) offsets.push(offset);
-    offset += pdfParts[i].length;
-  }
-
-  let xref = 'xref\n0 6\n0000000000 65535 f \n';
-
-  for (let i = 1; i <= 5; i++) {
-    xref += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
-  }
-
-  const trailer = `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${offset}\n%%EOF`;
-  const fullPdf = pdfParts.join('') + xref + trailer;
-
-  return new Blob([fullPdf], { type: 'application/pdf' });
+  return (
+    <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      {stats.map(({ label, value, color }) => (
+        <div key={label} className="rounded-lg border border-[#9ED4C8] bg-[#EAF8F3] p-4">
+          <dt className="text-xs font-semibold uppercase tracking-wide text-[#5F7C79]">{label}</dt>
+          <dd className={`mt-1 text-xl font-bold tabular-nums ${color}`}>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
 }
 
-const healthColor = (score: number) => {
-  if (score < 50) return 'text-[#CC1F2E]';
-  if (score < 75) return 'text-[#B45309]';
-  return 'text-[#0B6B63]';
-};
+function ReportDetails({ report }: { report: GeneratedReport }) {
+  return (
+    <>
+      <ReportStats {...report} bottleneckLabel="Bottlenecks · PRs awaiting review" />
+      <div>
+        <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-[#3F5F5C]">Executive summary</h3>
+        <p className="text-sm leading-6 text-[#3F5F5C]">{report.executiveSummary}</p>
+      </div>
+      <div>
+        <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-[#3F5F5C]">Key actionable recommendations</h3>
+        {report.recommendations.length > 0 ? (
+          <ul className="space-y-2">
+            {report.recommendations.map((action, index) => (
+              <li key={index} className="flex items-start gap-3 rounded-lg border border-[#9ED4C8] p-3 text-sm text-[#3F5F5C]">
+                <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#0B6B63]" />
+                {action}
+              </li>
+            ))}
+          </ul>
+        ) : <p className="text-sm text-[#5F7C79]">No recommendations were recorded for this report.</p>}
+      </div>
+    </>
+  );
+}
 
-// ---------------------------------------------------------------------------
-// Generation Skeleton
-// ---------------------------------------------------------------------------
 const GenerationSkeleton: React.FC = () => (
   <div className="space-y-5 animate-pulse">
     <div className="rounded-xl border border-[#9ED4C8] bg-white p-6">
@@ -127,255 +88,134 @@ const GenerationSkeleton: React.FC = () => (
   </div>
 );
 
-// ---------------------------------------------------------------------------
-// Reports Page
-// ---------------------------------------------------------------------------
-
-export const Reports: React.FC<ReportsProps> = ({
-  selectedRepo,
-  project,
-}) => {
-  const [reports, setReports] = useState<ReportItem[]>(reportsData);
-  const [selectedReport, setSelectedReport] = useState<ReportItem>(
-    reportsData[0],
-  );
-  const [showViewModal, setShowViewModal] = useState(false);
+export function Reports({ project, syncRevision }: ReportsProps) {
+  const [reports, setReports] = useState<GeneratedReport[]>([]);
+  const [selectedReport, setSelectedReport] = useState<GeneratedReport | null>(null);
+  const [loadingHistory, setLoadingHistory] = useState(true);
+  const [historyError, setHistoryError] = useState('');
+  const [historyAttempt, setHistoryAttempt] = useState(0);
   const [generating, setGenerating] = useState(false);
-  const [apiError, setApiError] = useState<string | null>(null);
-
-  // AI explanation drawer state
-  const [drawerFlag, setDrawerFlag] = useState<{
-    id: string;
-    type: string;
-    severity: string;
-    message: string;
-    evidence?: any;
-  } | null>(null);
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-
-  // Flags + recommendations state
-  const [healthFlags, setHealthFlags] = useState<HealthSummaryData | null>(null);
-  const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
-  const [loadingRecs, setLoadingRecs] = useState(false);
-  const [recsError, setRecsError] = useState<string | null>(null);
-
-  // PDF download state
+  const [actionError, setActionError] = useState('');
   const [downloadingPdf, setDownloadingPdf] = useState<string | null>(null);
+  const [drawerFlag, setDrawerFlag] = useState<HealthSummaryData['active_flags'][number] | null>(null);
+  const [health, setHealth] = useState<HealthSummaryData | null>(null);
+  const [healthError, setHealthError] = useState('');
+  const [advice, setAdvice] = useState<Awaited<ReturnType<typeof reportService.getBreakdownWithRecommendations>> | null>(null);
+  const [adviceError, setAdviceError] = useState('');
 
-  // Load reports from API
   useEffect(() => {
-    if (!project?.id) return;
+    let active = true;
+    setLoadingHistory(true);
+    setHistoryError('');
+    reportApi.getReports(project.id, project.name)
+      .then(items => { if (active) setReports(items); })
+      .catch(err => { if (active) setHistoryError(err.message || 'Failed to load report history.'); })
+      .finally(() => { if (active) setLoadingHistory(false); });
+    return () => { active = false; };
+  }, [project.id, project.name, historyAttempt]);
 
-    reportApi
-      .getReports(project.id)
-      .then((fetched) => {
-        if (fetched.length > 0) {
-          setReports(fetched);
-          setSelectedReport(fetched[0]);
-        }
-      })
-      .catch((err: unknown) => {
-        setApiError(
-          err instanceof Error
-            ? err.message
-            : 'Failed to load project reports.',
-        );
-      });
-  }, [project?.id]);
-
-  // Load flags + recommendations
   useEffect(() => {
-    if (!project?.id) return;
+    let active = true;
+    setHealth(null);
+    setAdvice(null);
+    setHealthError('');
+    setAdviceError('');
+    setDrawerFlag(null);
+    reportService.getHealthFlags(project.id)
+      .then(summary => { if (active) setHealth(summary); })
+      .catch(err => { if (active) setHealthError(err.message || 'Failed to load current project health.'); });
+    reportService.getBreakdownWithRecommendations(project.id)
+      .then(result => { if (active) setAdvice(result); })
+      .catch(err => { if (active) setAdviceError(err.message || 'Failed to load the metrics breakdown.'); });
+    return () => { active = false; };
+  }, [project.id, syncRevision]);
 
-    // Health flags for explanation drawer
-    reportService
-      .getHealthFlags(project.id)
-      .then(setHealthFlags)
-      .catch(() => {/* non-critical */});
-
-    // Recommendations
-    setLoadingRecs(true);
-    setRecsError(null);
-    reportService
-      .getBreakdownWithRecommendations(project.id)
-      .then(({ recommendations: recs }) => setRecommendations(recs))
-      .catch((e) => setRecsError(e.message || 'Failed to load recommendations'))
-      .finally(() => setLoadingRecs(false));
-  }, [project?.id]);
-
-  // Generate report
   const handleGenerateReport = async () => {
     setGenerating(true);
-    setApiError(null);
-
+    setActionError('');
     try {
-      if (project?.id) {
-        const generated = await reportApi.generateReport(project.id);
-        setReports((prev) => [generated, ...prev]);
-        setSelectedReport(generated);
-      } else {
-        const newReport: ReportItem = {
-          id: Date.now().toString(),
-          title: 'PROJECT HEALTH AUDIT REPORT',
-          project: selectedRepo,
-          generatedDate: new Date().toLocaleDateString('en-US', {
-            month: 'short',
-            day: '2-digit',
-            year: 'numeric',
-          }),
-          healthScore: 84,
-          risksCount: 2,
-          bottlenecksCount: 2,
-          recommendations: [
-            'Immediate rebase on main branch recommended',
-            'Automated CI build times stabilized under 4 minutes',
-            'Zero critical CVEs discovered in container images',
-          ],
-        };
-
-        setReports((prev) => [newReport, ...prev]);
-        setSelectedReport(newReport);
-      }
-    } catch (err: unknown) {
-      setApiError(
-        err instanceof Error
-          ? err.message
-          : 'Failed to generate report from backend.',
-      );
+      const report = await reportApi.generateReport(project.id, project.name);
+      setReports(previous => [report, ...previous.filter(item => item.id !== report.id)]);
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Failed to generate report.');
     } finally {
       setGenerating(false);
     }
   };
 
-  // PDF download — try backend first, then client-side
-  const handleDownloadPDF = async (reportToDownload?: ReportItem) => {
-    const target = reportToDownload || selectedReport;
-    if (!target) return;
-
-    setDownloadingPdf(target.id);
-
-    if (project?.id) {
-      try {
-        await reportService.downloadPDF(project.id, target.id, target);
-        setDownloadingPdf(null);
-        return;
-      } catch {
-        // Fall through to client-side
-      }
+  const handleDownloadPDF = async (report: GeneratedReport) => {
+    setDownloadingPdf(report.id);
+    setActionError('');
+    try {
+      await reportService.downloadPDF(project.id, report.id, report);
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Failed to download report.');
+    } finally {
+      setDownloadingPdf(null);
     }
-
-    // Client-side fallback
-    const blob = generatePDFBlob(target);
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    const cleanName = (target.project || selectedRepo).replace(
-      /[^a-zA-Z0-9_-]/g,
-      '_',
-    );
-    link.setAttribute('download', `${cleanName}_health_report.pdf`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    setDownloadingPdf(null);
   };
 
-  // Open explanation drawer for a flag
-  const handleExplainFlag = (flag: {
-    id: string;
-    type: string;
-    severity: string;
-    message: string;
-    evidence?: any;
-  }) => {
-    setDrawerFlag(flag);
-    setIsDrawerOpen(true);
-  };
-
+  const bottlenecks = advice?.breakdown.indicators?.bottlenecks;
   return (
     <div className="mx-auto max-w-7xl space-y-6 p-5 md:p-8">
-
-      {/* ─── Header ─── */}
       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0E2A2A] md:text-3xl">
-            Reports
-          </h1>
-          <p className="mt-1 text-sm text-[#3F5F5C]">
-            Generate and review project health reports for{' '}
-            <span className="font-semibold text-[#0E2A2A]">
-              {selectedRepo}
-            </span>
-            .
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-[#0E2A2A] md:text-3xl">Reports</h1>
+          <p className="mt-1 text-sm text-[#3F5F5C]">Project health reports for <strong>{project.name}</strong></p>
         </div>
-
         <button
           onClick={handleGenerateReport}
-          disabled={generating}
-          className="w-full sm:w-auto inline-flex items-center gap-2 rounded-lg bg-[#0B6B63] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#084F49] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B6B63]"
+          disabled={generating || loadingHistory || project.status === 'archived'}
+          className="inline-flex items-center gap-2 rounded-lg bg-[#0B6B63] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#084F49] disabled:opacity-60"
         >
-          {generating ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Plus className="h-4 w-4" />
-          )}
+          {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
           {generating ? 'Generating Report…' : 'Generate Status Report'}
         </button>
       </div>
-
-      {/* ─── Error banner ─── */}
-      {apiError && (
-        <div
-          role="alert"
-          className="flex flex-col justify-between gap-3 rounded-xl border border-[#CC1F2E]/20 bg-[#CC1F2E]/5 p-4 sm:flex-row sm:items-center"
-        >
-          <div className="flex items-start gap-3">
-            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#CC1F2E]" />
-            <div>
-              <p className="text-sm font-semibold text-[#CC1F2E]">
-                Report operation failed
-              </p>
-              <p className="mt-1 text-sm text-[#CC1F2E]">{apiError}</p>
-            </div>
-          </div>
-
-          <button
-            onClick={handleGenerateReport}
-            disabled={generating}
-            className="shrink-0 rounded-lg bg-[#CC1F2E] px-3 py-2 text-xs font-semibold text-white hover:bg-[#CC1F2E] disabled:opacity-60"
-          >
-            Retry
-          </button>
-        </div>
-      )}
-
-      {/* ─── Generation skeleton ─── */}
+      {actionError && <p role="alert" className="text-sm text-[#CC1F2E]">{actionError}</p>}
       {generating && <GenerationSkeleton />}
 
+      <section aria-label="Current project health" className="space-y-4 rounded-xl border border-[#9ED4C8] bg-white p-5 md:p-7">
+        <div>
+          <h2 className="text-lg font-bold text-[#0E2A2A]">Current project health</h2>
+          {health?.evaluated_at && <p className="mt-1 text-xs text-[#5F7C79]">Evaluated {new Date(health.evaluated_at).toLocaleString()}</p>}
+        </div>
+        {healthError ? <p role="alert" className="text-sm text-[#CC1F2E]">{healthError}</p> : health ? (
+          <>
+            <ReportStats
+              healthScore={health.health_score}
+              healthStatus={health.status}
+              risksCount={health.health_score == null ? null : health.flags_count?.total}
+              bottlenecksCount={bottlenecks?.data_status === 'available' ? bottlenecks.details.aging_prs_count : null}
+              bottleneckLabel="Bottlenecks · aging pull requests"
+            />
+            <p className="text-sm leading-6 text-[#3F5F5C]">{health.summary_statement}</p>
+          </>
+        ) : <p role="status" className="text-sm text-[#5F7C79]">Loading current health…</p>}
+      </section>
+
       {/* ─── Active Flags (clickable for AI explanation) ─── */}
-      {Array.isArray(healthFlags?.active_flags) && healthFlags.active_flags.length > 0 && !generating && (
+      {Array.isArray(health?.active_flags) && health.active_flags.length > 0 && (
         <section className="rounded-xl border border-[#9ED4C8] bg-white p-5">
           <div className="flex items-center gap-2 mb-3">
             <ShieldAlert className="h-5 w-5 text-[#CC1F2E]" />
             <h2 className="text-sm font-bold text-[#0E2A2A]">Active Risk Flags</h2>
             <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700">
-              {healthFlags.active_flags.length}
+              {health.active_flags.length}
             </span>
             <span className="ml-auto text-[11px] text-slate-400">
               Click a flag for AI-powered explanation
             </span>
           </div>
           <div className="space-y-2">
-            {healthFlags.active_flags.map((flag) => {
+            {health.active_flags.map((flag) => {
               const isHigh = flag.severity === 'high';
               const isMed = flag.severity === 'medium';
               return (
                 <button
                   key={flag.id}
                   type="button"
-                  onClick={() => handleExplainFlag(flag)}
+                  onClick={() => setDrawerFlag(flag)}
                   className="flex w-full items-center gap-3 rounded-lg border px-4 py-3 text-left transition-colors hover:bg-slate-50"
                   style={{
                     borderColor: isHigh ? '#FECACA' : isMed ? '#FDE68A' : '#BBF7D0',
@@ -407,170 +247,60 @@ export const Reports: React.FC<ReportsProps> = ({
         </section>
       )}
 
-      {/* ─── Advisory Recommendation Cards ─── */}
-      {!generating && (
-        <section className="rounded-xl border border-[#9ED4C8] bg-white p-5">
-          <RecommendationCards
-            recommendations={recommendations}
-            isLoading={loadingRecs}
-            error={recsError}
-          />
-        </section>
-      )}
+      <section className="rounded-xl border border-[#9ED4C8] bg-white p-5">
+        <RecommendationCards recommendations={advice?.recommendations ?? []} isLoading={!advice && !adviceError} error={adviceError} />
+      </section>
 
-      {/* ─── Report list ─── */}
-      {reports.length === 0 && !generating ? (
-        <div className="rounded-xl border border-[#9ED4C8] bg-white px-6 py-14 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#CDEFE6] text-[#0B6B63]">
-            <FileText className="h-6 w-6" />
+      <section aria-label="Generated reports" className="space-y-5">
+        <h2 className="text-lg font-bold text-[#0E2A2A]">Generated reports</h2>
+        {loadingHistory ? <p role="status">Loading report history…</p> : historyError ? (
+          <div role="alert" className="flex items-center gap-3 text-sm text-[#CC1F2E]">
+            {historyError}
+            <button onClick={() => setHistoryAttempt(n => n + 1)} className="font-semibold underline">Retry history</button>
           </div>
-          <h2 className="mt-4 text-base font-semibold text-[#0E2A2A]">
-            No reports available
-          </h2>
-          <p className="mt-2 text-sm text-[#5F7C79]">
-            Generate a project health report to get started.
+        ) : reports.length === 0 && (
+          <p className="rounded-xl border border-[#9ED4C8] bg-white p-5 text-sm text-[#3F5F5C]">
+            No reports have been generated for {project.name}.
           </p>
-        </div>
-      ) : (
-        <div className="space-y-5">
-          {reports.map((report) => (
-            <article
-              key={report.id}
-              className="space-y-6 rounded-xl border border-[#9ED4C8] bg-white p-5 md:p-7"
-            >
+        )}
+        {reports.map(report => (
+          <article key={report.id} className="space-y-6 rounded-xl border border-[#9ED4C8] bg-white p-5 md:p-7">
+            <header className="border-b border-[#9ED4C8] pb-4">
+              <h3 className="text-lg font-bold text-[#0E2A2A]">{report.title}</h3>
+              <p className="mt-1 text-sm font-semibold text-[#3F5F5C]">{report.project}</p>
+              <p className="mt-1 text-xs text-[#5F7C79]">Generated on {report.generatedDate}</p>
+            </header>
+            <ReportDetails report={report} />
+            <div className="flex flex-wrap justify-end gap-2 border-t border-[#9ED4C8] pt-4">
+              <button
+                onClick={() => setSelectedReport(report)}
+                className="inline-flex items-center gap-2 rounded-lg border border-[#9ED4C8] bg-white px-4 py-2 text-sm font-semibold text-[#0B6B63] hover:bg-[#CDEFE6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B6B63]"
+              >
+                <Eye className="h-4 w-4" />
+                View Report
+              </button>
 
-              <div className="flex flex-col justify-between gap-3 border-b border-[#9ED4C8] pb-4 sm:flex-row sm:items-start">
-                <div>
-                  <h2 className="text-lg font-bold tracking-tight text-[#0E2A2A]">
-                    {report.title}
-                  </h2>
-                  <p className="mt-1 text-sm font-semibold text-[#3F5F5C]">
-                    {report.project}
-                  </p>
-                  <p className="mt-1 text-xs text-[#5F7C79]">
-                    Generated on {report.generatedDate}
-                  </p>
-                </div>
+              <button
+                onClick={() => handleDownloadPDF(report)}
+                disabled={downloadingPdf === report.id}
+                className="inline-flex items-center gap-2 rounded-lg bg-[#0B6B63] px-4 py-2 text-sm font-semibold text-white hover:bg-[#084F49] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B6B63]"
+              >
+                {downloadingPdf === report.id ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Download className="h-4 w-4" />
+                )}
+                {downloadingPdf === report.id ? 'Downloading…' : 'Download PDF'}
+              </button>
+            </div>
+          </article>
+        ))}
+      </section>
 
-                <span className="inline-flex w-fit items-center rounded-md border border-[#9ED4C8] bg-[#CDEFE6] px-3 py-1.5 text-xs font-bold text-[#0B6B63]">
-                  Health: {report.healthScore}/100
-                </span>
-              </div>
-
-              {/* Stats cards */}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="rounded-lg border border-[#9ED4C8] bg-[#EAF8F3] p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#5F7C79]">
-                    Project Health
-                  </p>
-                  <p
-                    className={`mt-1 text-2xl font-bold tabular-nums ${healthColor(
-                      report.healthScore,
-                    )}`}
-                  >
-                    {report.healthScore}%
-                  </p>
-                  <p className="mt-1 text-xs text-[#5F7C79]">
-                    Automated telemetry evaluation
-                  </p>
-                </div>
-
-                <div className="rounded-lg border border-[#9ED4C8] bg-[#EAF8F3] p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#5F7C79]">
-                    Flagged Risks
-                  </p>
-                  <p className="mt-1 text-2xl font-bold tabular-nums text-[#CC1F2E]">
-                    {report.risksCount}
-                  </p>
-                  <p className="mt-1 text-xs text-[#5F7C79]">
-                    Active threshold warnings
-                  </p>
-                </div>
-
-                <div className="rounded-lg border border-[#9ED4C8] bg-[#EAF8F3] p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#5F7C79]">
-                    Bottlenecks
-                  </p>
-                  <p className="mt-1 text-2xl font-bold tabular-nums text-[#B45309]">
-                    {report.bottlenecksCount}
-                  </p>
-                  <p className="mt-1 text-xs text-[#5F7C79]">
-                    Aging pull request queues
-                  </p>
-                </div>
-              </div>
-
-              {/* Executive summary */}
-              <div>
-                <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-[#3F5F5C]">
-                  Executive Summary
-                </h3>
-                <p className="text-sm leading-6 text-[#3F5F5C]">
-                  The software project evaluated meets the enterprise
-                  reliability criteria. No blocker regressions were detected
-                  across the master pipeline. Key improvement opportunities
-                  center around pull request aging velocity and workload
-                  distribution balance.
-                </p>
-              </div>
-
-              {/* Recommendations */}
-              <div>
-                <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-[#3F5F5C]">
-                  Key Actionable Recommendations
-                </h3>
-
-                <div className="space-y-2">
-                  {report.recommendations.map((rec, index) => (
-                    <div
-                      key={index}
-                      className="flex items-start gap-3 rounded-lg border border-[#9ED4C8] bg-white p-3"
-                    >
-                      <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#0B6B63]" />
-                      <span className="text-sm leading-5 text-[#3F5F5C]">
-                        {rec}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Action buttons */}
-              <div className="flex flex-wrap justify-end gap-2 border-t border-[#9ED4C8] pt-4">
-                <button
-                  onClick={() => {
-                    setSelectedReport(report);
-                    setShowViewModal(true);
-                  }}
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#9ED4C8] bg-white px-4 py-2 text-sm font-semibold text-[#0B6B63] hover:bg-[#CDEFE6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B6B63]"
-                >
-                  <Eye className="h-4 w-4" />
-                  View Report
-                </button>
-
-                <button
-                  onClick={() => handleDownloadPDF(report)}
-                  disabled={downloadingPdf === report.id}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#0B6B63] px-4 py-2 text-sm font-semibold text-white hover:bg-[#084F49] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B6B63]"
-                >
-                  {downloadingPdf === report.id ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Download className="h-4 w-4" />
-                  )}
-                  {downloadingPdf === report.id ? 'Downloading…' : 'Download PDF'}
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
-
-      {/* ─── View Report Modal ─── */}
-      {showViewModal && selectedReport && (
+      {selectedReport && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E2A2A]/60 p-4"
-          onClick={() => setShowViewModal(false)}
+          onClick={() => setSelectedReport(null)}
         >
           <div
             role="dialog"
@@ -594,7 +324,7 @@ export const Reports: React.FC<ReportsProps> = ({
               </div>
 
               <button
-                onClick={() => setShowViewModal(false)}
+                onClick={() => setSelectedReport(null)}
                 aria-label="Close report details"
                 className="rounded-md p-1.5 text-[#5F7C79] hover:bg-[#CDEFE6] hover:text-[#0B6B63] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B6B63]"
               >
@@ -602,68 +332,10 @@ export const Reports: React.FC<ReportsProps> = ({
               </button>
             </div>
 
-            <div className="grid grid-cols-3 gap-3">
-              <div className="rounded-lg border border-[#9ED4C8] bg-[#EAF8F3] p-3 text-center">
-                <span className="text-xs text-[#5F7C79]">Health</span>
-                <p
-                  className={`mt-1 text-2xl font-bold tabular-nums ${healthColor(
-                    selectedReport.healthScore,
-                  )}`}
-                >
-                  {selectedReport.healthScore}
-                </p>
-              </div>
-
-              <div className="rounded-lg border border-[#9ED4C8] bg-[#EAF8F3] p-3 text-center">
-                <span className="text-xs text-[#5F7C79]">Risks</span>
-                <p className="mt-1 text-2xl font-bold tabular-nums text-[#CC1F2E]">
-                  {selectedReport.risksCount}
-                </p>
-              </div>
-
-              <div className="rounded-lg border border-[#9ED4C8] bg-[#EAF8F3] p-3 text-center">
-                <span className="text-xs text-[#5F7C79]">Bottlenecks</span>
-                <p className="mt-1 text-2xl font-bold tabular-nums text-[#B45309]">
-                  {selectedReport.bottlenecksCount}
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <h4 className="text-sm font-bold text-[#0E2A2A]">
-                Executive Summary
-              </h4>
-              <p className="text-sm leading-6 text-[#3F5F5C]">
-                The software project evaluated meets the enterprise
-                reliability criteria. No blocker regressions were detected
-                across the master pipeline. Key improvement opportunities
-                center around pull request aging velocity.
-              </p>
-            </div>
-
-            <div className="space-y-3">
-              <h4 className="text-sm font-bold text-[#0E2A2A]">
-                Actionable Checklist
-              </h4>
-
-              <ul className="space-y-2">
-                {selectedReport.recommendations.map((recommendation, index) => (
-                  <li
-                    key={index}
-                    className="flex items-start gap-2 rounded-lg border border-[#9ED4C8] bg-[#EAF8F3] p-3"
-                  >
-                    <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#0B6B63]" />
-                    <span className="text-sm leading-5 text-[#3F5F5C]">
-                      {recommendation}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
+            <ReportDetails report={selectedReport} />
             <div className="flex flex-wrap justify-end gap-2 border-t border-[#9ED4C8] pt-4">
               <button
-                onClick={() => setShowViewModal(false)}
+                onClick={() => setSelectedReport(null)}
                 className="rounded-lg border border-[#9ED4C8] bg-white px-4 py-2 text-sm font-semibold text-[#3F5F5C] hover:bg-[#EAF8F3]"
               >
                 Close
@@ -686,16 +358,7 @@ export const Reports: React.FC<ReportsProps> = ({
         </div>
       )}
 
-      {/* ─── AI Explanation Drawer ─── */}
-      <ExplanationDrawer
-        projectId={project?.id || ''}
-        flag={drawerFlag}
-        isOpen={isDrawerOpen}
-        onClose={() => {
-          setIsDrawerOpen(false);
-          setDrawerFlag(null);
-        }}
-      />
+      <ExplanationDrawer projectId={project.id} flag={drawerFlag} isOpen={drawerFlag !== null} onClose={() => setDrawerFlag(null)} />
     </div>
   );
-};
+}

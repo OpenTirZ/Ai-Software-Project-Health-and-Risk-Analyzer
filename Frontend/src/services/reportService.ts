@@ -42,7 +42,6 @@ export interface Recommendation {
 
 /** Extended report with AI-powered insights */
 export interface EnrichedReport extends GeneratedReport {
-  executiveSummary?: string;
   flags?: Array<{
     id: string;
     type: string;
@@ -262,8 +261,8 @@ function generateClientPDFBlob(report: GeneratedReport): Blob {
     '/F1 12 Tf',
     `0 -28 Td (Project: ${sanitize(report.project)}) Tj`,
     `0 -18 Td (Generated: ${sanitize(report.generatedDate)}) Tj`,
-    `0 -18 Td (Overall Health Score: ${report.healthScore} / 100) Tj`,
-    `0 -18 Td (Active Risks Detected: ${report.risksCount}  |  Potential Bottlenecks: ${report.bottlenecksCount}) Tj`,
+    `0 -18 Td (Overall Health Score: ${report.healthScore == null ? 'Unavailable' : report.healthScore + ' / 100'}) Tj`,
+    `0 -18 Td (Active Risks Detected: ${report.risksCount ?? 'Unavailable'}  |  Potential Bottlenecks: ${report.bottlenecksCount ?? 'Unavailable'}) Tj`,
     '0 -30 Td (Recommended Actions:) Tj',
     ...report.recommendations.map(
       (rec, idx) => `0 -18 Td (${idx + 1}. ${sanitize(rec)}) Tj`
