@@ -745,8 +745,12 @@ class TestThresholdEndpointsWhiteBox:
 
         # Nonexistent project (None) -> 404
         with patch("Backend.routers.threshold_router.get_project", return_value=None):
-            assert client.get(f"/api/projects/{VALID_PROJECT_ID}/thresholds").status_code == 404
-            assert client.put(f"/api/projects/{VALID_PROJECT_ID}/thresholds", json={"stale_pr_hours": 24}).status_code == 404
+            get_missing = client.get(f"/api/projects/{VALID_PROJECT_ID}/thresholds")
+            put_missing = client.put(f"/api/projects/{VALID_PROJECT_ID}/thresholds", json={"stale_pr_hours": 24})
+        assert get_missing.status_code == 404
+        assert get_missing.json()["detail"] == "Project not found."
+        assert put_missing.status_code == 404
+        assert put_missing.json()["detail"] == "Project not found."
 
         # GET DatabaseError -> 503 (lines 99-100)
         with patch("Backend.routers.threshold_router.get_project", side_effect=DatabaseError("GET DB down")):
@@ -756,9 +760,13 @@ class TestThresholdEndpointsWhiteBox:
         # Non-member GET -> 403 (line 120) and unauthorized developer PUT -> 403 (line 183)
         proj = _make_project()
         with patch("Backend.routers.threshold_router.get_project", return_value=proj):
-            assert client.get(f"/api/projects/{VALID_PROJECT_ID}/thresholds").status_code == 403
+            get_denied = client.get(f"/api/projects/{VALID_PROJECT_ID}/thresholds")
             app.dependency_overrides[get_current_user] = lambda: {"_id": DEV_ID, "role": "developer"}
-            assert client.put(f"/api/projects/{VALID_PROJECT_ID}/thresholds", json={"stale_pr_hours": 24}).status_code == 403
+            put_denied = client.put(f"/api/projects/{VALID_PROJECT_ID}/thresholds", json={"stale_pr_hours": 24})
+        assert get_denied.status_code == 403
+        assert get_denied.json()["detail"] == "Access denied. You are not a member of this project."
+        assert put_denied.status_code == 403
+        assert put_denied.json()["detail"] == "Access denied. Only project owners, admins, or leads can update thresholds."
 
         # PUT update_project DatabaseError -> 503 (lines 218-219)
         app.dependency_overrides[get_current_user] = lambda: {"_id": OWNER_ID, "role": "project_manager"}
@@ -853,7 +861,7 @@ class TestThresholdEndpointsWhiteBox:
         with patch("Backend.routers.threshold_router.get_project", return_value=archived_proj):
             resp = client.put(f"/api/projects/{VALID_PROJECT_ID}/thresholds", json={"stale_pr_hours": 30})
         assert resp.status_code == 400
-        assert "archived" in resp.json()["detail"].lower()
+        assert resp.json()["detail"] == "Project is archived and read-only. Threshold updates are disabled."
 
     def test_put_thresholds_partial_update_preserves_existing_and_skips_null(self):
         # Covers line 199 (existing custom thresholds dict) and branch 203->202 (value is None skipped)
@@ -890,6 +898,32 @@ class TestThresholdEndpointsWhiteBox:
         assert data["thresholds"]["workload_imbalance_ratio"] == 4.0
         assert data["thresholds"]["bus_factor_threshold"] == 0.75
         assert captured_update["data"]["thresholds"]["stale_issue_days"] == 21
+        assert "thresholds_updated_at" in captured_update["data"]
+        assert "updatedAt" in captured_update["data"]
+        persisted_ts = captured_update["data"]["thresholds_updated_at"]
+        assert isinstance(persisted_ts, datetime)
+        assert persisted_ts.tzinfo == timezone.utc
+        assert captured_update["data"]["updatedAt"] == persisted_ts
+        assert data["updated_at"] is not None
+        assert datetime.fromisoformat(data["updated_at"].replace("Z", "+00:00")) == persisted_ts
+
+    def test_get_thresholds_prefers_thresholds_updated_at_over_project_updated_at(self):
+        # Covers thresholds_updated_at precedence when both thresholds_updated_at and updatedAt exist
+        proj = _make_project(
+            thresholds={"stale_pr_hours": 72},
+            thresholds_updated_at=NOW,
+            updatedAt=NOW + timedelta(days=5),
+        )
+        app.dependency_overrides[get_current_user] = lambda: {"_id": DEV_ID, "role": "developer"}
+
+        with patch("Backend.routers.threshold_router.get_project", return_value=proj):
+            resp = client.get(f"/api/projects/{VALID_PROJECT_ID}/thresholds")
+
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["is_customized"] is True
+        assert body["updated_at"] is not None
+        assert datetime.fromisoformat(body["updated_at"].replace("Z", "+00:00")) == NOW
 
     @pytest.mark.parametrize(
         "payload,expected_status",
