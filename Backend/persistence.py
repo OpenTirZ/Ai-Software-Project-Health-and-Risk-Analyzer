@@ -307,6 +307,27 @@ def replace_password_hash(user_id, previous_hash, new_hash):
         raise DatabaseError("Unable to save the password. Please try again later.") from exc
 
 
+def reset_user_password(user_id, new_password_hash):
+    """Update a user's password hash, clear lockout counters, and mark email verified."""
+    now = datetime.now(timezone.utc).isoformat()
+    try:
+        result = users_collection.update_one(
+            {"_id": to_object_id(user_id)},
+            {
+                "$set": {
+                    "password_hash": new_password_hash,
+                    "failed_login_attempts": 0,
+                    "locked_until": None,
+                    "email_verified": True,
+                    "updatedAt": now,
+                }
+            },
+        )
+        return result.modified_count == 1
+    except PyMongoError as exc:
+        raise DatabaseError("Unable to reset the password. Please try again later.") from exc
+
+
 def update_user(user_id, update_data):
     try:
         result = users_collection.update_one(

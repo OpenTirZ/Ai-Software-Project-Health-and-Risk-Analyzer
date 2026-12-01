@@ -381,6 +381,84 @@ export const authApi = {
   },
 
   /**
+   * Request password reset link
+   * Calls: POST /api/auth/forgot-password
+   */
+  async forgotPassword(email: string): Promise<{ message: string }> {
+    const payload = JSON.stringify({ email: email.trim() });
+    try {
+      let response = await fetch(`${API_BASE_URL}/auth/forgot-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+      });
+
+      if (response.status === 404 && ROOT_URL !== API_BASE_URL) {
+        const altResponse = await fetch(`${ROOT_URL}/auth/forgot-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+        });
+        if (altResponse.status !== 404) {
+          response = altResponse;
+        }
+      }
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(extractErrorMessage(data, 'Failed to request password reset. Please try again.'));
+      }
+
+      return {
+        message: data.message || 'If an account exists with that email, a password reset link has been sent to your inbox.',
+      };
+    } catch (err: any) {
+      if (err.message?.includes('Failed to fetch') || err.message?.includes('NetworkError')) {
+        throw new Error(`Unable to connect to backend server at ${API_BASE_URL}/auth/forgot-password.`);
+      }
+      throw err;
+    }
+  },
+
+  /**
+   * Reset password with reset token
+   * Calls: POST /api/auth/reset-password
+   */
+  async resetPassword(token: string, newPassword: string): Promise<{ message: string }> {
+    const payload = JSON.stringify({ token: token.trim(), new_password: newPassword });
+    try {
+      let response = await fetch(`${API_BASE_URL}/auth/reset-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+      });
+
+      if (response.status === 404 && ROOT_URL !== API_BASE_URL) {
+        const altResponse = await fetch(`${ROOT_URL}/auth/reset-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+        });
+        if (altResponse.status !== 404) {
+          response = altResponse;
+        }
+      }
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(extractErrorMessage(data, 'Failed to reset password. The link may have expired or is invalid.'));
+      }
+
+      return { message: data.message || 'Your password has been reset successfully.' };
+    } catch (err: any) {
+      if (err.message?.includes('Failed to fetch') || err.message?.includes('NetworkError')) {
+        throw new Error(`Unable to connect to backend server at ${API_BASE_URL}/auth/reset-password.`);
+      }
+      throw err;
+    }
+  },
+
+  /**
    * Fetch current authenticated user's profile
    * Calls: GET /api/auth/me
    */

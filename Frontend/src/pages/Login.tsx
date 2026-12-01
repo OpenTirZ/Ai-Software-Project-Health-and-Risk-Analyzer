@@ -295,12 +295,21 @@ export const Login: React.FC<LoginProps> = ({
             </div>
 
             <div>
-              <label
-                htmlFor="login-password"
-                className="mb-2 block text-sm font-semibold text-slate-900"
-              >
-                Password
-              </label>
+              <div className="mb-2 flex items-center justify-between">
+                <label
+                  htmlFor="login-password"
+                  className="block text-sm font-semibold text-slate-900"
+                >
+                  Password
+                </label>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('forgot-password')}
+                  className="text-xs font-semibold text-[#0B6B63] hover:underline focus:outline-none focus:ring-2 focus:ring-[#0B6B63] rounded"
+                >
+                  Forgot password?
+                </button>
+              </div>
               <div
                 className={`flex items-center rounded-lg border bg-white focus-within:ring-2 focus-within:ring-[#0B6B63]/15 ${
                   errors.password

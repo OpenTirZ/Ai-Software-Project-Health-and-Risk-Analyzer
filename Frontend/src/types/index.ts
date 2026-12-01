@@ -1,6 +1,8 @@
 export type PageView =
   | 'login'
   | 'signup'
+  | 'forgot-password'
+  | 'reset-password'
   | 'projects'
   | 'create-project'
   | 'connect-repo'

@@ -94,6 +94,31 @@ class ResendVerificationRequest(BaseModel):
 
 
 # ---------------------------------------------------------------------------
+# Password Reset schemas
+# ---------------------------------------------------------------------------
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr = Field(..., description="User's registered email address")
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def normalize_email_input(cls, v: str) -> str:
+        if isinstance(v, str):
+            return normalize_email(v)
+        return v
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(..., min_length=1, description="Password reset JWT token")
+    new_password: str = Field(..., min_length=8, description="New password (min 8 characters)")
+
+    @field_validator("new_password")
+    @classmethod
+    def validate_password(cls, v: str) -> str:
+        return validate_new_password(v)
+
+
+# ---------------------------------------------------------------------------
 # OTP Authentication schemas
 # ---------------------------------------------------------------------------
 
