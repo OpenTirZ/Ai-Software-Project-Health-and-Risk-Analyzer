@@ -28,6 +28,7 @@ from Backend.database import (
     metric_snapshots_collection,
     report_schedules_collection,
     appeals_collection,
+    db,
 )
 
 logger = logging.getLogger(__name__)
@@ -1181,3 +1182,19 @@ def get_approved_appeal_flag_ids(project_id):
     except PyMongoError as exc:
         logger.error("Database error while retrieving approved appeal flags: %s", exc)
         raise DatabaseError("A database error occurred while retrieving approved appeal flags.") from exc
+
+# CI/CD workflow run persistence (delegated to persistence_ci)
+try:
+    from Backend.persistence_ci import (
+        upsert_ci_run,
+        bulk_upsert_ci_runs,
+        get_project_ci_runs,
+        get_project_workflow_runs,
+        get_ci_runs,
+        get_ci_runs_for_project,
+        get_workflow_runs,
+        list_project_ci_runs,
+    )
+except Exception:
+    pass
+

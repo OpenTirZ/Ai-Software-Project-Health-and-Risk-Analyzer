@@ -24,6 +24,18 @@ import math
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
+try:
+    from Backend.analysis.development_momentum_engine import compute_development_momentum_indicator
+except Exception:  # pragma: no cover
+    def compute_development_momentum_indicator(*args, **kwargs):
+        return {"score": None, "status": STATUS_INSUFFICIENT, "data_status": "insufficient_data", "weight": 0.25, "details": {}, "flags": []}
+
+try:
+    from Backend.analysis.ci_health_engine import compute_ci_health_indicator
+except Exception:  # pragma: no cover
+    def compute_ci_health_indicator(*args, **kwargs):
+        return {"score": None, "status": STATUS_INSUFFICIENT, "data_status": "insufficient_data", "weight": 0.25, "details": {}, "flags": []}
+
 logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
@@ -623,22 +635,36 @@ def compute_schedule_risk_indicator(
 # ---------------------------------------------------------------------------
 
 def aggregate_health_score(
-    bottlenecks: Dict[str, Any],
-    workload: Dict[str, Any],
-    stale_issues: Dict[str, Any],
-    schedule_risk: Dict[str, Any],
+    bottlenecks: Dict[str, Any] = None,
+    workload: Dict[str, Any] = None,
+    stale_issues: Dict[str, Any] = None,
+    schedule_risk: Dict[str, Any] = None,
+    development_momentum: Dict[str, Any] = None,
+    ci_cd_health: Dict[str, Any] = None,
+    *args, **kwargs,
 ) -> Dict[str, Any]:
     """
     Combines individual indicators into a composite 0-100 Health Index.
     Gracefully re-weights available indicators when optional/missing data
-    (such as milestones or PRs) reports 'insufficient_data'.
+    reports 'insufficient_data'.
     """
+    def _norm(ind):
+        if not isinstance(ind, dict):
+            return {"score": None, "status": STATUS_INSUFFICIENT, "data_status": "insufficient_data", "weight": 0.25, "details": {}, "flags": []}
+        return ind
+
     indicators = {
-        "bottlenecks": bottlenecks,
-        "workload": workload,
-        "stale_issues": stale_issues,
-        "schedule_risk": schedule_risk,
+        "bottlenecks": _norm(bottlenecks),
+        "workload": _norm(workload),
+        "stale_issues": _norm(stale_issues),
+        "schedule_risk": _norm(schedule_risk),
+        "development_momentum": _norm(development_momentum),
+        "ci_cd_health": _norm(ci_cd_health),
     }
+
+    # Allow passing additional indicators via kwargs (e.g. ci_health=...)
+    for k, v in kwargs.items():
+        indicators[k] = _norm(v)
 
     # Find indicators with valid scores
     valid_indicators = {
@@ -709,6 +735,9 @@ def build_health_summary(
     pull_requests: Optional[List[Dict[str, Any]]] = None,
     issues: Optional[List[Dict[str, Any]]] = None,
     sprints: Optional[List[Dict[str, Any]]] = None,
+    ci_runs: Optional[List[Dict[str, Any]]] = None,
+    workflow_runs: Optional[List[Dict[str, Any]]] = None,
+    default_branch: Optional[str] = None,
     thresholds: Optional[Dict[str, Any]] = None,
     now: Optional[datetime] = None,
 ) -> Dict[str, Any]:
@@ -718,6 +747,9 @@ def build_health_summary(
     """
     current_time = _parse_datetime(now) or datetime.now(timezone.utc)
 
+    if ci_runs is None:
+        ci_runs = workflow_runs
+
     # Extract project settings thresholds if available
     merged_thresholds = {
         **DEFAULT_THRESHOLDS,
@@ -725,12 +757,17 @@ def build_health_summary(
         **(thresholds or {}),
     }
 
+    if default_branch is None:
+        default_branch = project.get("default_branch") or project.get("defaultBranch")
+
     bottlenecks = compute_bottlenecks_indicator(pull_requests, merged_thresholds, now=current_time)
     workload = compute_workload_indicator(commits, contributors, merged_thresholds)
     stale_issues = compute_stale_issues_indicator(issues, merged_thresholds, now=current_time)
     schedule_risk = compute_schedule_risk_indicator(sprints=sprints, issues=issues, thresholds=merged_thresholds, now=current_time)
+    development_momentum = compute_development_momentum_indicator(commits, contributors, now=current_time)
+    ci_cd_health = compute_ci_health_indicator(ci_runs, default_branch=default_branch, project=project, now=current_time)
 
-    composite = aggregate_health_score(bottlenecks, workload, stale_issues, schedule_risk)
+    composite = aggregate_health_score(bottlenecks, workload, stale_issues, schedule_risk, development_momentum, ci_cd_health)
 
     # Determine data freshness
     last_synced_at = (
@@ -760,6 +797,8 @@ def build_health_summary(
         "pull_requests": bottlenecks["data_status"],
         "issues": stale_issues["data_status"],
         "schedule_risk": schedule_risk["data_status"],
+        "development_momentum": development_momentum["data_status"],
+        "ci_cd_health": ci_cd_health["data_status"],
     }
 
     project_id = str(project.get("_id") or project.get("id") or "")
@@ -786,24 +825,35 @@ def build_metrics_breakdown(
     pull_requests: Optional[List[Dict[str, Any]]] = None,
     issues: Optional[List[Dict[str, Any]]] = None,
     sprints: Optional[List[Dict[str, Any]]] = None,
+    ci_runs: Optional[List[Dict[str, Any]]] = None,
+    workflow_runs: Optional[List[Dict[str, Any]]] = None,
+    default_branch: Optional[str] = None,
     thresholds: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
     Construct granular indicator breakdown response for a project.
     Matches GET /api/projects/{id}/metrics/breakdown specification.
     """
+    if ci_runs is None:
+        ci_runs = workflow_runs
+
     merged_thresholds = {
         **DEFAULT_THRESHOLDS,
         **(project.get("settings", {}).get("thresholds", {}) if isinstance(project.get("settings"), dict) else {}),
         **(thresholds or {}),
     }
 
+    if default_branch is None:
+        default_branch = project.get("default_branch") or project.get("defaultBranch")
+
     bottlenecks = compute_bottlenecks_indicator(pull_requests, merged_thresholds)
     workload = compute_workload_indicator(commits, contributors, merged_thresholds)
     stale_issues = compute_stale_issues_indicator(issues, merged_thresholds)
     schedule_risk = compute_schedule_risk_indicator(sprints=sprints, issues=issues, thresholds=merged_thresholds)
+    development_momentum = compute_development_momentum_indicator(commits, contributors)
+    ci_cd_health = compute_ci_health_indicator(ci_runs, default_branch=default_branch, project=project)
 
-    composite = aggregate_health_score(bottlenecks, workload, stale_issues, schedule_risk)
+    composite = aggregate_health_score(bottlenecks, workload, stale_issues, schedule_risk, development_momentum, ci_cd_health)
     project_id = str(project.get("_id") or project.get("id") or "")
 
     return {
@@ -818,6 +868,8 @@ def build_metrics_breakdown(
             "workload": workload,
             "stale_issues": stale_issues,
             "schedule_risk": schedule_risk,
+            "development_momentum": development_momentum,
+            "ci_cd_health": ci_cd_health,
         },
     }
 
