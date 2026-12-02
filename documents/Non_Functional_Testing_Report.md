@@ -1,10 +1,10 @@
-# Non-Functional Testing Report: Security Verification & Penetration Audit
+# Non-Functional Testing Report: Security, Performance & Stress Audit
 
 **System:** KAVACH — Software Project Health & Risk Analyzer  
 **Document Classification:** Technical Audit & Verification Record  
-**Evaluation Date:** December 2, 2026  
-**Test Suite:** `Backend/tests/test_security_penetration.py`  
-**Overall Security Verdict:** PASS (31 / 31 Test Cases Passed, 0 Failed, 0 Skipped)
+**Evaluation Date:** December 3, 2026  
+**Test Suites:** `Backend/tests/test_security_penetration.py`, `Backend/tests/test_performance_and_stress.py`  
+**Overall Non-Functional Verdict:** PASS (40 / 40 Test Cases Passed, 0 Failed, 0 Skipped)
 
 ---
 
@@ -12,11 +12,11 @@
 
 | Parameter | Specification |
 | :--- | :--- |
-| **Target Application** | KAVACH FastAPI Backend (`Backend.main:app`) |
-| **Test Framework** | `pytest` 9.1.1 with `FastAPI TestClient` and isolated `mongomock` persistence |
-| **Security Domains Audited** | 1. Log Secret Masking, 2. JWT Cryptographic & Header Enforcement, 3. RBAC Privilege Escalation |
-| **Verification Command** | `uv run --with-requirements requirements.txt --with mongomock pytest Backend/tests/test_security_penetration.py -v` |
-| **Execution Time** | 40.34s |
+| **Target Application** | KAVACH FastAPI Backend (`Backend.main:app`), Analysis Engine & Report Scheduler |
+| **Test Framework** | `pytest` 9.1.1 with `FastAPI TestClient`, `ThreadPoolExecutor`, and isolated `mongomock` |
+| **NFR Domains Audited** | 1. Security Testing, 2. Performance & Latency (`< 500ms` SLA), 3. Stress & Concurrency |
+| **Verification Command** | `uv run --with-requirements requirements.txt --with mongomock pytest Backend/tests/test_security_penetration.py Backend/tests/test_performance_and_stress.py -v -s` |
+| **Execution Time** | 34.09s (40 / 40 Passed) |
 
 ---
 
@@ -24,17 +24,11 @@
 
 ### 1.1 Executive Summary
 
-Security penetration and hardening tests were executed against the KAVACH backend application to verify two primary non-functional security guarantees:
-1. **Credential Confidentiality:** Sensitive environment secrets (`GITHUB_TOKEN`, `JWT_SECRET_KEY`, `MONGO_URI`), passwords, and `Authorization` headers are redacted from all emitted application logs.
-2. **Access Control Integrity:** Authentication (JWT) and Role-Based Access Control (RBAC) cannot be bypassed via expired tokens, tampered signatures, `alg=none` headers, forged JWT role claims, mass-assignment payloads, or horizontal/vertical privilege escalation.
-
-All **31 test cases** passed without skipped or relaxed assertions.
-
----
+Security penetration and hardening tests were executed against the KAVACH backend application to verify credential confidentiality and access control integrity. All **31 security test cases** passed.
 
 ### 1.2 Secret Masking Verification
 
-Audited `_SecretMaskingFilter` in `Backend/main.py`, which is attached to the root Python logger during application initialization (`_configure_logging()`). The filter intercepts both `record.msg` and string arguments in `record.args` matching `(token|password|secret|key|authorization|mongo_uri)` and replaces sensitive values with `<REDACTED>`.
+Audited `_SecretMaskingFilter` in `Backend/main.py` attached to the root Python logger. Sensitive values matching `(token|password|secret|key|authorization|mongo_uri)` are masked with `<REDACTED>` in both `record.msg` and `record.args`.
 
 | Test Identifier | Target Verified | Expected Behavior | Result |
 | :--- | :--- | :--- | :---: |
@@ -46,11 +40,7 @@ Audited `_SecretMaskingFilter` in `Backend/main.py`, which is attached to the ro
 | `test_authorization_header_and_password_masked` | `Authorization:` and `password=` | Bearer credential and password replaced with `<REDACTED>` | PASS |
 | `test_non_secret_log_messages_preserved` | Standard operational logs | Non-sensitive telemetry logs remain unaltered | PASS |
 
----
-
 ### 1.3 JWT Security Penetration Testing
-
-Tested protected endpoints (`/auth/me`, `/api/projects`, `/api/admin/users`, `/api/admin/audit-logs`) against expired, forged, tampered, unsigned, and missing Bearer credentials.
 
 | Attack Vector | Endpoints Tested | Expected HTTP Status | Result |
 | :--- | :--- | :---: | :---: |
@@ -60,11 +50,7 @@ Tested protected endpoints (`/auth/me`, `/api/projects`, `/api/admin/users`, `/a
 | **`alg=none` Unsigned JWT Bypass** | `/api/admin/users` | `401 Unauthorized` | PASS |
 | **Missing / Malformed `Authorization` Header** | `/auth/me`, `/api/projects`, `/api/admin/users`, `/api/admin/audit-logs` | `401` / `403` (Rejected) | PASS (4/4) |
 
----
-
 ### 1.4 RBAC Privilege Escalation Testing
-
-Verified `require_role(Role.ADMIN)` in `Backend/auth/roles.py`, `Backend/routers/admin_router.py`, `Backend/auth/dependencies.py`, and project ownership/membership checks in `Backend/routers/project_router.py`.
 
 | Escalation / Authorization Scenario | Actor Role | Expected Outcome | Result |
 | :--- | :--- | :--- | :---: |
@@ -76,3 +62,30 @@ Verified `require_role(Role.ADMIN)` in `Backend/auth/roles.py`, `Backend/routers
 | `POST /auth/signup` with `"role": "admin"` mass assignment | Unauthenticated | Assigned `developer` role only (`201 Created`) | PASS |
 | `GET` & `PATCH /api/projects/{id}` on unowned project | `developer` (non-member) | `403 Forbidden` | PASS |
 | `GET /api/admin/users` & `GET /api/admin/audit-logs` (baseline) | `admin` | `200 OK` | PASS |
+
+---
+
+## 2. Performance & Latency Testing (`< 500ms` SLA)
+
+Response latency was measured across **15–20 sequential iterations** per endpoint/computation using mocked database and external API boundaries to isolate KAVACH application overhead against the `< 500ms` P95 SLA.
+
+| Endpoint / Engine Operation | Iterations | Min (ms) | Avg (ms) | P95 (ms) | Max (ms) | SLA (`< 500ms`) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `GET /api/health` | 20 | 8.36 | 13.80 | 41.37 | 41.37 | PASS |
+| `GET /api/projects` | 15 | 9.47 | 12.34 | 15.74 | 15.74 | PASS |
+| `GET /api/projects/{id}/health-summary` | 15 | 10.78 | 15.15 | 40.91 | 40.91 | PASS |
+| `GET /api/projects/{id}/metrics/breakdown` | 15 | 11.45 | 13.59 | 16.49 | 16.49 | PASS |
+| `POST /api/projects/{id}/sync-commits` | 15 | 14.93 | 21.47 | 50.62 | 50.62 | PASS |
+| `build_health_summary` (500 commits, 100 PRs, 150 issues) | 15 | 1.00 | 1.17 | 1.37 | 1.37 | PASS |
+
+---
+
+## 3. Stress & Concurrency Testing
+
+Multi-threaded concurrency and background daemon stability were verified under parallel load.
+
+| Stress Scenario | Concurrency / Load | Measured Outcome | Result |
+| :--- | :--- | :--- | :---: |
+| `test_concurrent_pdf_report_generations` | 10 parallel threads (`ThreadPoolExecutor`) generating branded `xhtml2pdf` reports | 10/10 valid `%PDF` files (`337,762` bytes each) completed in `13,120.13ms`; 0 errors | PASS |
+| `test_concurrent_api_health_summary_requests` | 20 concurrent requests across `/health-summary` & `/metrics/breakdown` (10 workers) | 20/20 HTTP `200 OK` responses completed in `216.73ms`; 0 race conditions | PASS |
+| `test_background_scheduler_stability_under_rapid_ticks` | 5 rapid `ReportScheduler.run_pending()` polling cycles | 5/5 due schedules dispatched cleanly with 0 unhandled exceptions | PASS |
