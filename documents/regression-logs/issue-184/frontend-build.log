@@ -1,0 +1,26 @@
+﻿
+> kavach@0.0.0 build
+> tsc -b && vite build
+
+[36mvite v8.3.8 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 2725 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                     0.97 kB │ gzip:   0.55 kB
+dist/assets/index-bnlrnfeV.css     69.77 kB │ gzip:  13.57 kB
+dist/assets/index-BjqlLuA7.js   1,034.41 kB │ gzip: 278.96 kB
+
+node.exe : [33m[plugin builtin:vite-reporter] 
+At line:1 char:1
++ & "C:\Users\GAURAV RATHOD\AppData\Local\Microsoft\WinGet\Packages\Ope ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([33m[plugin builtin:vite-reporter] :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: 
+https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 8.68s[39m
