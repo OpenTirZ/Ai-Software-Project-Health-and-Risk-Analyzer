@@ -93,7 +93,7 @@ def stub_chat_model(monkeypatch):
     for package in ("langgraph", "langchain_core", "langchain_openai"):
         if find_spec(package) is None:
             pytest.skip(f"The report pipeline requires the optional package {package}")
-    pipeline = report_router._load_pipeline_v2()
+    pipeline = report_router._load_pipeline()
     model = Mock()
     model.invoke.return_value.content = json.dumps({
         "executive_summary": SUMMARY,
@@ -159,11 +159,12 @@ def test_registered_owner_syncs_telemetry_generates_pdf_and_archives(client, git
 
     health = response_json(client.get(f"{path}/health-summary"))
     assert health["project_id"] == project_id
-    # One aging PR (85), one contributor (65), and one stale issue (27)
-    # contribute equally because this project has no schedule data.
-    assert health["health_score"] == 59.0
-    assert health["status"] == "Caution"
-    for source in ("commits", "pull_requests", "issues"):
+    # One aging PR (85), one contributor (65), one stale issue (27), and
+    # stalled development momentum (0) contribute equally because this project
+    # has no schedule or CI/CD data.
+    assert health["health_score"] == 44.2
+    assert health["status"] == "At Risk"
+    for source in ("commits", "pull_requests", "issues", "development_momentum"):
         assert health["data_availability"][source] == "available"
     stale = next(flag for flag in health["active_flags"] if flag["type"] == "stale_issues")
     assert stale["evidence"]["stale_issues"][0]["number"] == issue["number"]
