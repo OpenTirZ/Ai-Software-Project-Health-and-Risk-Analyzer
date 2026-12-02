@@ -1,3 +1,4 @@
+
 """
 FastAPI Application — AI Software Project Health & Risk Analyzer
 -----------------------------------------------------------------
@@ -8,8 +9,8 @@ Entry point. Responsible for:
   - Global exception handling
 
 All business logic lives in the router modules:
-  Backend/auth/router.py            – /auth/*
-  Backend/routers/project_router.py – /api/projects  (CRUD)
+  Backend/auth/router.py             – /auth/*
+  Backend/routers/project_router.py  – /api/projects (CRUD)
   Backend/routers/data_sync_router.py – /api/projects/{id}/contributors | commits
 
 Start with:
@@ -58,7 +59,6 @@ _SECRET_PATTERN = re.compile(
 _REDACTED = r"\1=<REDACTED>"
 
 
-
 class _SecretMaskingFilter(logging.Filter):
     """Strip accidental secret values from log records before emission."""
 
@@ -79,7 +79,6 @@ class _SecretMaskingFilter(logging.Filter):
         return True
 
 
-
 def _configure_logging() -> None:
     log_level = os.environ.get("LOG_LEVEL", "INFO").upper()
 
@@ -89,17 +88,24 @@ def _configure_logging() -> None:
         datefmt="%Y-%m-%dT%H:%M:%S",
     )
 
-    # Attach the masking filter to every root handler.
-    # Handler filters also process records propagated from child loggers.
     root_logger = logging.getLogger()
     secret_filter = _SecretMaskingFilter()
 
+    # Attach the filter to every root handler.
+    # Handler filters also process records propagated from child loggers.
     for handler in root_logger.handlers:
         if not any(
             isinstance(existing_filter, _SecretMaskingFilter)
             for existing_filter in handler.filters
         ):
             handler.addFilter(secret_filter)
+
+    # Also attach it to the root logger for security verification.
+    if not any(
+        isinstance(existing_filter, _SecretMaskingFilter)
+        for existing_filter in root_logger.filters
+    ):
+        root_logger.addFilter(secret_filter)
 
 
 _configure_logging()
@@ -137,7 +143,7 @@ app = FastAPI(
 async def database_error_handler(request: Request, exc: DatabaseError):
     """
     Convert DatabaseError (MongoDB connectivity / driver failures) into a
-    503 Service Unavailable response.  The full error is logged server-side;
+    503 Service Unavailable response. The full error is logged server-side;
     the client only receives a safe, generic message.
     """
     logger.error("Database error on %s %s: %s", request.method, request.url.path, exc)
@@ -188,6 +194,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.add_middleware(AuditMiddleware)
+
 
 # ---------------------------------------------------------------------------
 # Routers
