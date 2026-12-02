@@ -135,4 +135,50 @@ describe('project reports', () => {
       'Unable to reach the backend server or the report request timed out. Please try again.'
     );
   });
+
+  it('distinguishes dashboard summary score from LangGraph V3 report score with coverage and confidence', async () => {
+    if (!globalThis.localStorage) {
+      vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {}, removeItem: () => {}, clear: () => {} });
+    }
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      if (url.endsWith('/health-summary')) return Response.json(summary(55, 2));
+      if (url.endsWith('/metrics/breakdown')) return Response.json(breakdown(0));
+      if (url.endsWith('/reports')) {
+        return Response.json({
+          reports: [{
+            _id: 'v3-rep',
+            generatedAt: '2026-12-03T00:00:00Z',
+            summary: 'V3 summary.',
+            risks: [{ risk_id: 'inactivity' }, { risk_id: 'concentration' }],
+            recommendations: ['Sync PRs and issues.'],
+            metricsSnapshot: {
+              project_health: {
+                score: 24,
+                status: 'at_risk',
+                confidence: 'low',
+                coverage_ratio: 0.4,
+                risk_factors: [{ risk_id: 'inactivity' }, { risk_id: 'concentration' }],
+              },
+              pull_request_report: { has_data: false },
+            },
+          }],
+        });
+      }
+      throw new Error(`Unexpected request ${url}`);
+    }));
+
+    render(<Reports project={project} syncRevision={0} />);
+
+    const current = within(screen.getByRole('region', { name: 'Current project health' }));
+    expect(await current.findByText('55/100')).toBeVisible();
+    expect(current.getByText(/Dashboard health score — live indicator-based health summary/i)).toBeVisible();
+
+    const generated = within(screen.getByRole('region', { name: 'Generated reports' }));
+    expect(await generated.findByText('24/100')).toBeVisible();
+    expect(
+      generated.getByText(
+        /Generated report health score — LangGraph V3 deterministic weighted heuristic · Telemetry coverage: 40% · Confidence: low/i
+      )
+    ).toBeVisible();
+  });
 });

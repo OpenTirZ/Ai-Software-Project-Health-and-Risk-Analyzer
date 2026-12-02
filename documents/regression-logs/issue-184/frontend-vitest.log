@@ -1,0 +1,2395 @@
+﻿
+> kavach@0.0.0 test
+> vitest run
+
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mC:/Users/GAURAV RATHOD/OneDrive/Desktop/Ai-Software-Project-Health-and-Risk-Analyzer/Frontend[39m
+
+ [32m✓[39m src/tests/ProtectedRoute.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[90m 92[2mms[22m[39m
+node.exe : (node:28560) ExperimentalWarning: localStorage is not available because --localstorage-file was not 
+provided.
+At line:1 char:1
++ & "C:\Users\GAURAV RATHOD\AppData\Local\Microsoft\WinGet\Packages\Ope ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:28560) Ex...s not provided.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m src/tests/MobileResponsiveAndErrors.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 374[2mms[22m[39m
+ [32m✓[39m src/tests/SignUp.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 748[2mms[22m[39m
+(node:14592) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstderr[2m | src/tests/UserProfile.test.tsx[2m > [22m[2mUserProfile Component[2m > [22m[2mrenders 
+repository count as 0 when projects list is empty
+[22m[39mAn update to UserProfile inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at 
+https://react.dev/link/wrap-tests-with-act
+An update to UserProfile inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at 
+https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/tests/UserProfile.test.tsx[2m > [22m[2mUserProfile Component[2m > [22m[2mrenders live 
+count of connected repositories having repo_url
+[22m[39mAn update to UserProfile inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at 
+https://react.dev/link/wrap-tests-with-act
+An update to UserProfile inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at 
+https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/tests/UserProfile.test.tsx[2m > [22m[2mUserProfile Component[2m > [22m[2mrenders dash 
+placeholder when loadingProjects is true
+[22m[39mAn update to UserProfile inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at 
+https://react.dev/link/wrap-tests-with-act
+An update to UserProfile inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at 
+https://react.dev/link/wrap-tests-with-act
+
+(node:11392) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m src/tests/NotificationPanel.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 921[2mms[22m[39m
+ [31m❯[39m src/tests/ActivityTelemetry.test.ts [2m([22m[2m14 tests[22m[2m | [22m[31m12 failed[39m[2m)[22m[33m 980[2mms[22m[39m
+[31m   [31m×[31m Activity Telemetry API Contract & State Filtering[2m > [22m1. getPRs(projectId) sends no state query[90m 20[2mms[22m[31m[39m
+[31m     → Cannot read properties of undefined (reading 'getItem')[39m
+[31m   [31m×[31m Activity Telemetry API Contract & State Filtering[2m > [22m2. getPRs(projectId, "open") sends state=open[90m 1[2mms[22m[31m[39m
+[31m     → Cannot read properties of undefined (reading 'getItem')[39m
+[31m   [31m×[31m Activity Telemetry API Contract & State Filtering[2m > [22m3. getPRs(projectId, "closed") sends state=closed[90m 1[2mms[22m[31m[39m
+[31m     → Cannot read properties of undefined (reading 'getItem')[39m
+[31m   [31m×[31m Activity Telemetry API Contract & State Filtering[2m > [22m4. getPRs(projectId, "merged") sends state=merged[90m 1[2mms[22m[31m[39m
+[31m     → Cannot read properties of undefined (reading 'getItem')[39m
+[31m   [31m×[31m Activity Telemetry API Contract & State Filtering[2m > [22m5. getPRs(projectId, "all") must omit state query (never send state=all)[90m 1[2mms[22m[31m[39m
+[31m     → Cannot read properties of undefined (reading 'getItem')[39m
+[31m   [31m×[31m Activity Telemetry API Contract & State Filtering[2m > [22m6. getIssues(projectId) sends no state query[90m 1[2mms[22m[31m[39m
+[31m     → Cannot read properties of undefined (reading 'getItem')[39m
+[31m   [31m×[31m Activity Telemetry API Contract & State Filtering[2m > [22m7. getIssues(projectId, "open") sends state=open[90m 1[2mms[22m[31m[39m
+[31m     → Cannot read properties of undefined (reading 'getItem')[39m
+[31m   [31m×[31m Activity Telemetry API Contract & State Filtering[2m > [22m8. getIssues(projectId, "closed") sends state=closed[90m 0[2mms[22m[31m[39m
+[31m     → Cannot read properties of undefined (reading 'getItem')[39m
+[31m   [31m×[31m Activity Telemetry API Contract & State Filtering[2m > [22m9. getIssues(projectId, "all") must omit state query (never send state=all)[90m 0[2mms[22m[31m[39m
+[31m     → Cannot read properties of undefined (reading 'getItem')[39m
+[31m   [31m×[31m Activity Telemetry API Contract & State Filtering[2m > [22m10. syncPRs succeeds on 200 OK[90m 1[2mms[22m[31m[39m
+[31m     → Cannot read properties of undefined (reading 'getItem')[39m
+[31m   [31m×[31m Activity Telemetry API Contract & State Filtering[2m > [22m11. syncPRs aborts and throws timeout error when request exceeds timeoutMs[90m 6[2mms[22m[31m[39m
+[31m     → expected [Function] to throw error including 'Synchronization timed out. Please try…' but got 'Cannot read properties of undefined (…'[39m
+[31m   [31m×[31m Activity Telemetry API Contract & State Filtering[2m > [22m12. syncIssues aborts and throws timeout error when request exceeds timeoutMs[90m 2[2mms[22m[31m[39m
+[31m     → expected [Function] to throw error including 'Synchronization timed out. Please try…' but got 'Cannot read properties of undefined (…'[39m
+   [33m[2m✓[22m[39m Activity status filters[2m > [22mfilters issues by status and searches within the selected status [33m536[2mms[22m[39m
+   [33m[2m✓[22m[39m Activity status filters[2m > [22mfilters open, merged and unmerged closed PRs and combines status with search [33m409[2mms[22m[39m
+ [32m✓[39m src/tests/UserProfile.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 1875[2mms[22m[39m
+   [33m[2m✓[22m[39m UserProfile Component[2m > [22mconfirms the new password and clears the fields after a successful change [33m1267[2mms[22m[39m
+ [31m❯[39m src/tests/Reports.test.tsx [2m([22m[2m4 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[33m 4141[2mms[22m[39m
+[31m   [31m×[31m project reports[2m > [22mrefreshes current telemetry and keeps generated and reloaded snapshots consistent[33m 1101[2mms[22m[31m[39m
+[31m     → Unable to find an element with the text: 91/100. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<section[31m
+  [33maria-label[31m=[32m"Current project health"[31m
+  [33mclass[31m=[32m"space-y-4 rounded-xl border border-[#9ED4C8] bg-white p-5 md:p-7"[31m
+[36m>[31m
+  [36m<div>[31m
+    [36m<h2[31m
+      [33mclass[31m=[32m"text-lg font-bold text-[#0E2A2A]"[31m
+    [36m>[31m
+      [0mCurrent project health[0m
+    [36m</h2>[31m
+  [36m</div>[31m
+  [36m<p[31m
+    [33mclass[31m=[32m"text-sm text-[#CC1F2E]"[31m
+    [33mrole[31m=[32m"alert"[31m
+  [36m>[31m
+    [0mCannot read properties of undefined (reading 'getItem')[0m
+  [36m</p>[31m
+[36m</section>[31m
+
+Ignored nodes: comments, script, style
+[36m<section[31m
+  [33maria-label[31m=[32m"Current project health"[31m
+  [33mclass[31m=[32m"space-y-4 rounded-xl border border-[#9ED4C8] bg-white p-5 md:p-7"[31m
+[36m>[31m
+  [36m<div>[31m
+    [36m<h2[31m
+      [33mclass[31m=[32m"text-lg font-bold text-[#0E2A2A]"[31m
+    [36m>[31m
+      [0mCurrent project health[0m
+    [36m</h2>[31m
+  [36m</div>[31m
+  [36m<p[31m
+    [33mclass[31m=[32m"text-sm text-[#CC1F2E]"[31m
+    [33mrole[31m=[32m"alert"[31m
+  [36m>[31m
+    [0mCannot read properties of undefined (reading 'getItem')[0m
+  [36m</p>[31m
+[36m</section>[31m[39m
+[31m   [31m×[31m project reports[2m > [22mignores a previous project response and distinguishes missing telemetry from a zero score[33m 1011[2mms[22m[31m[39m
+[31m     → Unable to find an element with the text: Insufficient telemetry.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<div[31m
+      [33mclass[31m=[32m"mx-auto max-w-7xl space-y-6 p-5 md:p-8"[31m
+    [36m>[31m
+      [36m<div[31m
+        [33mclass[31m=[32m"flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"[31m
+      [36m>[31m
+        [36m<div>[31m
+          [36m<h1[31m
+            [33mclass[31m=[32m"text-2xl font-bold tracking-tight text-[#0E2A2A] md:text-3xl"[31m
+          [36m>[31m
+            [0mReports[0m
+          [36m</h1>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"mt-1 text-sm text-[#3F5F5C]"[31m
+          [36m>[31m
+            [0mProject health reports for [0m
+            [36m<strong>[31m
+              [0mBilling[0m
+            [36m</strong>[31m
+          [36m</p>[31m
+        [36m</div>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"inline-flex items-center gap-2 rounded-lg bg-[#0B6B63] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#084F49] disabled:opacity-60"[31m
+        [36m>[31m
+          [36m<svg[31m
+            [33maria-hidden[31m=[32m"true"[31m
+            [33mclass[31m=[32m"lucide lucide-plus h-4 w-4"[31m
+            [33mfill[31m=[32m"none"[31m
+            [33mheight[31m=[32m"24"[31m
+            [33mstroke[31m=[32m"currentColor"[31m
+            [33mstroke-linecap[31m=[32m"round"[31m
+            [33mstroke-linejoin[31m=[32m"round"[31m
+            [33mstroke-width[31m=[32m"2"[31m
+            [33mviewBox[31m=[32m"0 0 24 24"[31m
+            [33mwidth[31m=[32m"24"[31m
+            [33mxmlns[31m=[32m"http://www.w3.org/2000/svg"[31m
+          [36m>[31m
+            [36m<path[31m
+              [33md[31m=[32m"M5 12h14"[31m
+            [36m/>[31m
+            [36m<path[31m
+              [33md[31m=[32m"M12 5v14"[31m
+            [36m/>[31m
+          [36m</svg>[31m
+          [0mGenerate Status Report[0m
+        [36m</button>[31m
+      [36m</div>[31m
+      [36m<section[31m
+        [33maria-label[31m=[32m"Current project health"[31m
+        [33mclass[31m=[32m"space-y-4 rounded-xl border border-[#9ED4C8] bg-white p-5 md:p-7"[31m
+      [36m>[31m
+        [36m<div>[31m
+          [36m<h2[31m
+            [33mclass[31m=[32m"text-lg font-bold text-[#0E2A2A]"[31m
+          [36m>[31m
+            [0mCurrent project health[0m
+          [36m</h2>[31m
+        [36m</div>[31m
+        [36m<p[31m
+          [33mclass[31m=[32m"text-sm text-[#CC1F2E]"[31m
+          [33mrole[31m=[32m"alert"[31m
+        [36m>[31m
+          [0mCannot read properties of undefined (reading 'getItem')[0m
+        [36m</p>[31m
+      [36m</section>[31m
+      [36m<section[31m
+        [33mclass[31m=[32m"rounded-xl border border-[#9ED4C8] bg-white p-5"[31m
+      [36m>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"rounded-xl border border-red-200 bg-red-50 p-5"[31m
+        [36m>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"flex items-center gap-2 text-red-700"[31m
+          [36m>[31m
+            [36m<svg[31m
+              [33maria-hidden[31m=[32m"true"[31m
+              [33mclass[31m=[32m"lucide lucide-circle-exclamation-point lucide-alert-circle lucide-circle-alert h-5 w-5"[31m
+              [33mfill[31m=[32m"none"[31m
+              [33mheight[31m=[32m"24"[31m
+              [33mstroke[31m=[32m"currentColor"[31m
+              [33mstroke-linecap[31m=[32m"round"[31m
+              [33mstroke-linejoin[31m=[32m"round"[31m
+              [33mstroke-width[31m=[32m"2"[31m
+              [33mviewBox[31m=[32m"0 0 24 24"[31m
+              [33mwidth[31m=[32m"24"[31m
+              [33mxmlns[31m=[32m"http://www.w3.org/2000/svg"[31m
+            [36m>[31m
+              [36m<circle[31m
+                [33mcx[31m=[32m"12"[31m
+                [33mcy[31m=[32m"12"[31m
+                [33mr[31m=[32m"10"[31m
+              [36m/>[31m
+              [36m<line[31m
+                [33mx1[31m=[32m"12"[31m
+                [33mx2[31m=[32m"12"[31m
+                [33my1[31m=[32m"8"[31m
+                [33my2[31m=[32m"12"[31m
+              [36m/>[31m
+              [36m<line[31m
+                [33mx1[31m=[32m"12"[31m
+                [33mx2[31m=[32m"12.01"[31m
+                [33my1[31m=[32m"16"[31m
+                [33my2[31m=[32m"16"[31m
+              [36m/>[31m
+            [36m</svg>[31m
+            [36m<span[31m
+              [33mclass[31m=[32m"text-sm font-medium"[31m
+            [36m>[31m
+              [0mFailed to load recommendations[0m
+            [36m</span>[31m
+          [36m</div>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"mt-1 text-xs text-red-600"[31m
+          [36m>[31m
+            [0mCannot read properties of undefined (reading 'getItem')[0m
+          [36m</p>[31m
+        [36m</div>[31m
+      [36m</section>[31m
+      [36m<section[31m
+        [33maria-label[31m=[32m"Generated reports"[31m
+        [33mclass[31m=[32m"space-y-5"[31m
+      [36m>[31m
+        [36m<h2[31m
+          [33mclass[31m=[32m"text-lg font-bold text-[#0E2A2A]"[31m
+        [36m>[31m
+          [0mGenerated reports[0m
+        [36m</h2>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"flex items-center gap-3 text-sm text-[#CC1F2E]"[31m
+          [33mrole[31m=[32m"alert"[31m
+        [36m>[31m
+          [0mCannot read properties of undefined (reading 'getItem')[0m
+          [36m<button[31m
+            [33mclass[31m=[32m"font-semibold underline"[31m
+          [36m>[31m
+            [0mRetry history[0m
+          [36m</button>[31m
+        [36m</div>[31m
+      [36m</section>[31m
+    [36m</div>[31m
+  [36m</div>[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<div[31m
+      [33mclass[31m=[32m"mx-auto max-w-7xl space-y-6 p-5 md:p-8"[31m
+    [36m>[31m
+      [36m<div[31m
+        [33mclass[31m=[32m"flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"[31m
+      [36m>[31m
+        [36m<div>[31m
+          [36m<h1[31m
+            [33mclass[31m=[32m"text-2xl font-bold tracking-tight text-[#0E2A2A] md:text-3xl"[31m
+          [36m>[31m
+            [0mReports[0m
+          [36m</h1>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"mt-1 text-sm text-[#3F5F5C]"[31m
+          [36m>[31m
+            [0mProject health reports for [0m
+            [36m<strong>[31m
+              [0mBilling[0m
+            [36m</strong>[31m
+          [36m</p>[31m
+        [36m</div>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"inline-flex items-center gap-2 rounded-lg bg-[#0B6B63] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#084F49] disabled:opacity-60"[31m
+        [36m>[31m
+          [36m<svg[31m
+            [33maria-hidden[31m=[32m"true"[31m
+            [33mclass[31m=[32m"lucide lucide-plus h-4 w-4"[31m
+            [33mfill[31m=[32m"none"[31m
+            [33mheight[31m=[32m"24"[31m
+            [33mstroke[31m=[32m"currentColor"[31m
+            [33mstroke-linecap[31m=[32m"round"[31m
+            [33mstroke-linejoin[31m=[32m"round"[31m
+            [33mstroke-width[31m=[32m"2"[31m
+            [33mviewBox[31m=[32m"0 0 24 24"[31m
+            [33mwidth[31m=[32m"24"[31m
+            [33mxmlns[31m=[32m"http://www.w3.org/2000/svg"[31m
+          [36m>[31m
+            [36m<path[31m
+              [33md[31m=[32m"M5 12h14"[31m
+            [36m/>[31m
+            [36m<path[31m
+              [33md[31m=[32m"M12 5v14"[31m
+            [36m/>[31m
+          [36m</svg>[31m
+          [0mGenerate Status Report[0m
+        [36m</button>[31m
+      [36m</div>[31m
+      [36m<section[31m
+        [33maria-label[31m=[32m"Current project health"[31m
+        [33mclass[31m=[32m"space-y-4 rounded-xl border border-[#9ED4C8] bg-white p-5 md:p-7"[31m
+      [36m>[31m
+        [36m<div>[31m
+          [36m<h2[31m
+            [33mclass[31m=[32m"text-lg font-bold text-[#0E2A2A]"[31m
+          [36m>[31m
+            [0mCurrent project health[0m
+          [36m</h2>[31m
+        [36m</div>[31m
+        [36m<p[31m
+          [33mclass[31m=[32m"text-sm text-[#CC1F2E]"[31m
+          [33mrole[31m=[32m"alert"[31m
+        [36m>[31m
+          [0mCannot read properties of undefined (reading 'getItem')[0m
+        [36m</p>[31m
+      [36m</section>[31m
+      [36m<section[31m
+        [33mclass[31m=[32m"rounded-xl border border-[#9ED4C8] bg-white p-5"[31m
+      [36m>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"rounded-xl border border-red-200 bg-red-50 p-5"[31m
+        [36m>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"flex items-center gap-2 text-red-700"[31m
+          [36m>[31m
+            [36m<svg[31m
+              [33maria-hidden[31m=[32m"true"[31m
+              [33mclass[31m=[32m"lucide lucide-circle-exclamation-point lucide-alert-circle lucide-circle-alert h-5 w-5"[31m
+              [33mfill[31m=[32m"none"[31m
+              [33mheight[31m=[32m"24"[31m
+              [33mstroke[31m=[32m"currentColor"[31m
+              [33mstroke-linecap[31m=[32m"round"[31m
+              [33mstroke-linejoin[31m=[32m"round"[31m
+              [33mstroke-width[31m=[32m"2"[31m
+              [33mviewBox[31m=[32m"0 0 24 24"[31m
+              [33mwidth[31m=[32m"24"[31m
+              [33mxmlns[31m=[32m"http://www.w3.org/2000/svg"[31m
+            [36m>[31m
+              [36m<circle[31m
+                [33mcx[31m=[32m"12"[31m
+                [33mcy[31m=[32m"12"[31m
+                [33mr[31m=[32m"10"[31m
+              [36m/>[31m
+              [36m<line[31m
+                [33mx1[31m=[32m"12"[31m
+                [33mx2[31m=[32m"12"[31m
+                [33my1[31m=[32m"8"[31m
+                [33my2[31m=[32m"12"[31m
+              [36m/>[31m
+              [36m<line[31m
+                [33mx1[31m=[32m"12"[31m
+                [33mx2[31m=[32m"12.01"[31m
+                [33my1[31m=[32m"16"[31m
+                [33my2[31m=[32m"16"[31m
+              [36m/>[31m
+            [36m</svg>[31m
+            [36m<span[31m
+              [33mclass[31m=[32m"text-sm font-medium"[31m
+            [36m>[31m
+              [0mFailed to load recommendations[0m
+            [36m</span>[31m
+          [36m</div>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"mt-1 text-xs text-red-600"[31m
+          [36m>[31m
+            [0mCannot read properties of undefined (reading 'getItem')[0m
+          [36m</p>[31m
+        [36m</div>[31m
+      [36m</section>[31m
+      [36m<section[31m
+        [33maria-label[31m=[32m"Generated reports"[31m
+        [33mclass[31m=[32m"space-y-5"[31m
+      [36m>[31m
+        [36m<h2[31m
+          [33mclass[31m=[32m"text-lg font-bold text-[#0E2A2A]"[31m
+        [36m>[31m
+          [0mGenerated reports[0m
+        [36m</h2>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"flex items-center gap-3 text-sm text-[#CC1F2E]"[31m
+          [33mrole[31m=[32m"alert"[31m
+        [36m>[31m
+          [0mCannot read properties of undefined (reading 'getItem')[0m
+          [36m<button[31m
+            [33mclass[31m=[32m"font-semibold underline"[31m
+          [36m>[31m
+            [0mRetry history[0m
+          [36m</button>[31m
+        [36m</div>[31m
+      [36m</section>[31m
+    [36m</div>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[31m   [31m×[31m project reports[2m > [22mretries a failed history read without generating a report[33m 1011[2mms[22m[31m[39m
+[31m     → Found multiple elements with the role "alert"
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+[36m<p[31m
+  [33mclass[31m=[32m"text-sm text-[#CC1F2E]"[31m
+  [33mrole[31m=[32m"alert"[31m
+[36m>[31m
+  [0mCannot read properties of undefined (reading 'getItem')[0m
+[36m</p>[31m
+
+Ignored nodes: comments, script, style
+[36m<div[31m
+  [33mclass[31m=[32m"flex items-center gap-3 text-sm text-[#CC1F2E]"[31m
+  [33mrole[31m=[32m"alert"[31m
+[36m>[31m
+  [0mCannot read properties of undefined (reading 'getItem')[0m
+  [36m<button[31m
+    [33mclass[31m=[32m"font-semibold underline"[31m
+  [36m>[31m
+    [0mRetry history[0m
+  [36m</button>[31m
+[36m</div>[31m
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<div[31m
+      [33mclass[31m=[32m"mx-auto max-w-7xl space-y-6 p-5 md:p-8"[31m
+    [36m>[31m
+      [36m<div[31m
+        [33mclass[31m=[32m"flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"[31m
+      [36m>[31m
+        [36m<div>[31m
+          [36m<h1[31m
+            [33mclass[31m=[32m"text-2xl font-bold tracking-tight text-[#0E2A2A] md:text-3xl"[31m
+          [36m>[31m
+            [0mReports[0m
+          [36m</h1>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"mt-1 text-sm text-[#3F5F5C]"[31m
+          [36m>[31m
+            [0mProject health reports for [0m
+            [36m<strong>[31m
+              [0mAPI health[0m
+            [36m</strong>[31m
+          [36m</p>[31m
+        [36m</div>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"inline-flex items-center gap-2 rounded-lg bg-[#0B6B63] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#084F49] disabled:opacity-60"[31m
+        [36m>[31m
+          [36m<svg[31m
+            [33maria-hidden[31m=[32m"true"[31m
+            [33mclass[31m=[32m"lucide lucide-plus h-4 w-4"[31m
+            [33mfill[31m=[32m"none"[31m
+            [33mheight[31m=[32m"24"[31m
+            [33mstroke[31m=[32m"currentColor"[31m
+            [33mstroke-linecap[31m=[32m"round"[31m
+            [33mstroke-linejoin[31m=[32m"round"[31m
+            [33mstroke-width[31m=[32m"2"[31m
+            [33mviewBox[31m=[32m"0 0 24 24"[31m
+            [33mwidth[31m=[32m"24"[31m
+            [33mxmlns[31m=[32m"http://www.w3.org/2000/svg"[31m
+          [36m>[31m
+            [36m<path[31m
+              [33md[31m=[32m"M5 12h14"[31m
+            [36m/>[31m
+            [36m<path[31m
+              [33md[31m=[32m"M12 5v14"[31m
+            [36m/>[31m
+          [36m</svg>[31m
+          [0mGenerate Status Report[0m
+        [36m</button>[31m
+      [36m</div>[31m
+      [36m<section[31m
+        [33maria-label[31m=[32m"Current project health"[31m
+        [33mclass[31m=[32m"space-y-4 rounded-xl border border-[#9ED4C8] bg-white p-5 md:p-7"[31m
+      [36m>[31m
+        [36m<div>[31m
+          [36m<h2[31m
+            [33mclass[31m=[32m"text-lg font-bold text-[#0E2A2A]"[31m
+          [36m>[31m
+            [0mCurrent project health[0m
+          [36m</h2>[31m
+        [36m</div>[31m
+        [36m<p[31m
+          [33mclass[31m=[32m"text-sm text-[#CC1F2E]"[31m
+          [33mrole[31m=[32m"alert"[31m
+        [36m>[31m
+          [0mCannot read properties of undefined (reading 'getItem')[0m
+        [36m</p>[31m
+      [36m</section>[31m
+      [36m<section[31m
+        [33mclass[31m=[32m"rounded-xl border border-[#9ED4C8] bg-white p-5"[31m
+      [36m>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"rounded-xl border border-red-200 bg-red-50 p-5"[31m
+        [36m>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"flex items-center gap-2 text-red-700"[31m
+          [36m>[31m
+            [36m<svg[31m
+              [33maria-hidden[31m=[32m"true"[31m
+              [33mclass[31m=[32m"lucide lucide-circle-exclamation-point lucide-alert-circle lucide-circle-alert h-5 w-5"[31m
+              [33mfill[31m=[32m"none"[31m
+              [33mheight[31m=[32m"24"[31m
+              [33mstroke[31m=[32m"currentColor"[31m
+              [33mstroke-linecap[31m=[32m"round"[31m
+              [33mstroke-linejoin[31m=[32m"round"[31m
+              [33mstroke-width[31m=[32m"2"[31m
+              [33mviewBox[31m=[32m"0 0 24 24"[31m
+              [33mwidth[31m=[32m"24"[31m
+              [33mxmlns[31m=[32m"http://www.w3.org/2000/svg"[31m
+            [36m>[31m
+              [36m<circle[31m
+                [33mcx[31m=[32m"12"[31m
+                [33mcy[31m=[32m"12"[31m
+                [33mr[31m=[32m"10"[31m
+              [36m/>[31m
+              [36m<line[31m
+                [33mx1[31m=[32m"12"[31m
+                [33mx2[31m=[32m"12"[31m
+                [33my1[31m=[32m"8"[31m
+                [33my2[31m=[32m"12"[31m
+              [36m/>[31m
+              [36m<line[31m
+                [33mx1[31m=[32m"12"[31m
+                [33mx2[31m=[32m"12.01"[31m
+                [33my1[31m=[32m"16"[31m
+                [33my2[31m=[32m"16"[31m
+              [36m/>[31m
+            [36m</svg>[31m
+            [36m<span[31m
+              [33mclass[31m=[32m"text-sm font-medium"[31m
+            [36m>[31m
+              [0mFailed to load recommendations[0m
+            [36m</span>[31m
+          [36m</div>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"mt-1 text-xs text-red-600"[31m
+          [36m>[31m
+            [0mCannot read properties of undefined (reading 'getItem')[0m
+          [36m</p>[31m
+        [36m</div>[31m
+      [36m</section>[31m
+      [36m<section[31m
+        [33maria-label[31m=[32m"Generated reports"[31m
+        [33mclass[31m=[32m"space-y-5"[31m
+      [36m>[31m
+        [36m<h2[31m
+          [33mclass[31m=[32m"text-lg font-bold text-[#0E2A2A]"[31m
+        [36m>[31m
+          [0mGenerated reports[0m
+        [36m</h2>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"flex items-center gap-3 text-sm text-[#CC1F2E]"[31m
+          [33mrole[31m=[32m"alert"[31m
+        [36m>[31m
+          [0mCannot read properties of undefined (reading 'getItem')[0m
+          [36m<button[31m
+            [33mclass[31m=[32m"font-semibold underline"[31m
+          [36m>[31m
+            [0mRetry history[0m
+          [36m</button>[31m
+        [36m</div>[31m
+      [36m</section>[31m
+    [36m</div>[31m
+  [36m</div>[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<div[31m
+      [33mclass[31m=[32m"mx-auto max-w-7xl space-y-6 p-5 md:p-8"[31m
+    [36m>[31m
+      [36m<div[31m
+        [33mclass[31m=[32m"flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"[31m
+      [36m>[31m
+        [36m<div>[31m
+          [36m<h1[31m
+            [33mclass[31m=[32m"text-2xl font-bold tracking-tight text-[#0E2A2A] md:text-3xl"[31m
+          [36m>[31m
+            [0mReports[0m
+          [36m</h1>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"mt-1 text-sm text-[#3F5F5C]"[31m
+          [36m>[31m
+            [0mProject health reports for [0m
+            [36m<strong>[31m
+              [0mAPI health[0m
+            [36m</strong>[31m
+          [36m</p>[31m
+        [36m</div>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"inline-flex items-center gap-2 rounded-lg bg-[#0B6B63] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#084F49] disabled:opacity-60"[31m
+        [36m>[31m
+          [36m<svg[31m
+            [33maria-hidden[31m=[32m"true"[31m
+            [33mclass[31m=[32m"lucide lucide-plus h-4 w-4"[31m
+            [33mfill[31m=[32m"none"[31m
+            [33mheight[31m=[32m"24"[31m
+            [33mstroke[31m=[32m"currentColor"[31m
+            [33mstroke-linecap[31m=[32m"round"[31m
+            [33mstroke-linejoin[31m=[32m"round"[31m
+            [33mstroke-width[31m=[32m"2"[31m
+            [33mviewBox[31m=[32m"0 0 24 24"[31m
+            [33mwidth[31m=[32m"24"[31m
+            [33mxmlns[31m=[32m"http://www.w3.org/2000/svg"[31m
+          [36m>[31m
+            [36m<path[31m
+              [33md[31m=[32m"M5 12h14"[31m
+            [36m/>[31m
+            [36m<path[31m
+              [33md[31m=[32m"M12 5v14"[31m
+            [36m/>[31m
+          [36m</svg>[31m
+          [0mGenerate Status Report[0m
+        [36m</button>[31m
+      [36m</div>[31m
+      [36m<section[31m
+        [33maria-label[31m=[32m"Current project health"[31m
+        [33mclass[31m=[32m"space-y-4 rounded-xl border border-[#9ED4C8] bg-white p-5 md:p-7"[31m
+      [36m>[31m
+        [36m<div>[31m
+          [36m<h2[31m
+            [33mclass[31m=[32m"text-lg font-bold text-[#0E2A2A]"[31m
+          [36m>[31m
+            [0mCurrent project health[0m
+          [36m</h2>[31m
+        [36m</div>[31m
+        [36m<p[31m
+          [33mclass[31m=[32m"text-sm text-[#CC1F2E]"[31m
+          [33mrole[31m=[32m"alert"[31m
+        [36m>[31m
+          [0mCannot read properties of undefined (reading 'getItem')[0m
+        [36m</p>[31m
+      [36m</section>[31m
+      [36m<section[31m
+        [33mclass[31m=[32m"rounded-xl border border-[#9ED4C8] bg-white p-5"[31m
+      [36m>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"rounded-xl border border-red-200 bg-red-50 p-5"[31m
+        [36m>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"flex items-center gap-2 text-red-700"[31m
+          [36m>[31m
+            [36m<svg[31m
+              [33maria-hidden[31m=[32m"true"[31m
+              [33mclass[31m=[32m"lucide lucide-circle-exclamation-point lucide-alert-circle lucide-circle-alert h-5 w-5"[31m
+              [33mfill[31m=[32m"none"[31m
+              [33mheight[31m=[32m"24"[31m
+              [33mstroke[31m=[32m"currentColor"[31m
+              [33mstroke-linecap[31m=[32m"round"[31m
+              [33mstroke-linejoin[31m=[32m"round"[31m
+              [33mstroke-width[31m=[32m"2"[31m
+              [33mviewBox[31m=[32m"0 0 24 24"[31m
+              [33mwidth[31m=[32m"24"[31m
+              [33mxmlns[31m=[32m"http://www.w3.org/2000/svg"[31m
+            [36m>[31m
+              [36m<circle[31m
+                [33mcx[31m=[32m"12"[31m
+                [33mcy[31m=[32m"12"[31m
+                [33mr[31m=[32m"10"[31m
+              [36m/>[31m
+              [36m<line[31m
+                [33mx1[31m=[32m"12"[31m
+                [33mx2[31m=[32m"12"[31m
+                [33my1[31m=[32m"8"[31m
+                [33my2[31m=[32m"12"[31m
+              [36m/>[31m
+              [36m<line[31m
+                [33mx1[31m=[32m"12"[31m
+                [33mx2[31m=[32m"12.01"[31m
+                [33my1[31m=[32m"16"[31m
+                [33my2[31m=[32m"16"[31m
+              [36m/>[31m
+            [36m</svg>[31m
+            [36m<span[31m
+              [33mclass[31m=[32m"text-sm font-medium"[31m
+            [36m>[31m
+              [0mFailed to load recommendations[0m
+            [36m</span>[31m
+          [36m</div>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"mt-1 text-xs text-red-600"[31m
+          [36m>[31m
+            [0mCannot read properties of undefined (reading 'getItem')[0m
+          [36m</p>[31m
+        [36m</div>[31m
+      [36m</section>[31m
+      [36m<section[31m
+        [33maria-label[31m=[32m"Generated reports"[31m
+        [33mclass[31m=[32m"space-y-5"[31m
+      [36m>[31m
+        [36m<h2[31m
+          [33mclass[31m=[32m"text-lg font-bold text-[#0E2A2A]"[31m
+        [36m>[31m
+          [0mGenerated reports[0m
+        [36m</h2>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"flex items-center gap-3 text-sm text-[#CC1F2E]"[31m
+          [33mrole[31m=[32m"alert"[31m
+        [36m>[31m
+          [0mCannot read properties of undefined (reading 'getItem')[0m
+          [36m<button[31m
+            [33mclass[31m=[32m"font-semibold underline"[31m
+          [36m>[31m
+            [0mRetry history[0m
+          [36m</button>[31m
+        [36m</div>[31m
+      [36m</section>[31m
+    [36m</div>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[31m   [31m×[31m project reports[2m > [22mshows a descriptive timeout/network error if generating a report fails with Failed to fetch[33m 1017[2mms[22m[31m[39m
+[31m     → Unable to find an element with the text: No reports have been generated for API health.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<div[31m
+      [33mclass[31m=[32m"mx-auto max-w-7xl space-y-6 p-5 md:p-8"[31m
+    [36m>[31m
+      [36m<div[31m
+        [33mclass[31m=[32m"flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"[31m
+      [36m>[31m
+        [36m<div>[31m
+          [36m<h1[31m
+            [33mclass[31m=[32m"text-2xl font-bold tracking-tight text-[#0E2A2A] md:text-3xl"[31m
+          [36m>[31m
+            [0mReports[0m
+          [36m</h1>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"mt-1 text-sm text-[#3F5F5C]"[31m
+          [36m>[31m
+            [0mProject health reports for [0m
+            [36m<strong>[31m
+              [0mAPI health[0m
+            [36m</strong>[31m
+          [36m</p>[31m
+        [36m</div>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"inline-flex items-center gap-2 rounded-lg bg-[#0B6B63] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#084F49] disabled:opacity-60"[31m
+        [36m>[31m
+          [36m<svg[31m
+            [33maria-hidden[31m=[32m"true"[31m
+            [33mclass[31m=[32m"lucide lucide-plus h-4 w-4"[31m
+            [33mfill[31m=[32m"none"[31m
+            [33mheight[31m=[32m"24"[31m
+            [33mstroke[31m=[32m"currentColor"[31m
+            [33mstroke-linecap[31m=[32m"round"[31m
+            [33mstroke-linejoin[31m=[32m"round"[31m
+            [33mstroke-width[31m=[32m"2"[31m
+            [33mviewBox[31m=[32m"0 0 24 24"[31m
+            [33mwidth[31m=[32m"24"[31m
+            [33mxmlns[31m=[32m"http://www.w3.org/2000/svg"[31m
+          [36m>[31m
+            [36m<path[31m
+              [33md[31m=[32m"M5 12h14"[31m
+            [36m/>[31m
+            [36m<path[31m
+              [33md[31m=[32m"M12 5v14"[31m
+            [36m/>[31m
+          [36m</svg>[31m
+          [0mGenerate Status Report[0m
+        [36m</button>[31m
+      [36m</div>[31m
+      [36m<section[31m
+        [33maria-label[31m=[32m"Current project health"[31m
+        [33mclass[31m=[32m"space-y-4 rounded-xl border border-[#9ED4C8] bg-white p-5 md:p-7"[31m
+      [36m>[31m
+        [36m<div>[31m
+          [36m<h2[31m
+            [33mclass[31m=[32m"text-lg font-bold text-[#0E2A2A]"[31m
+          [36m>[31m
+            [0mCurrent project health[0m
+          [36m</h2>[31m
+        [36m</div>[31m
+        [36m<p[31m
+          [33mclass[31m=[32m"text-sm text-[#CC1F2E]"[31m
+          [33mrole[31m=[32m"alert"[31m
+        [36m>[31m
+          [0mCannot read properties of undefined (reading 'getItem')[0m
+        [36m</p>[31m
+      [36m</section>[31m
+      [36m<section[31m
+        [33mclass[31m=[32m"rounded-xl border border-[#9ED4C8] bg-white p-5"[31m
+      [36m>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"rounded-xl border border-red-200 bg-red-50 p-5"[31m
+        [36m>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"flex items-center gap-2 text-red-700"[31m
+          [36m>[31m
+            [36m<svg[31m
+              [33maria-hidden[31m=[32m"true"[31m
+              [33mclass[31m=[32m"lucide lucide-circle-exclamation-point lucide-alert-circle lucide-circle-alert h-5 w-5"[31m
+              [33mfill[31m=[32m"none"[31m
+              [33mheight[31m=[32m"24"[31m
+              [33mstroke[31m=[32m"currentColor"[31m
+              [33mstroke-linecap[31m=[32m"round"[31m
+              [33mstroke-linejoin[31m=[32m"round"[31m
+              [33mstroke-width[31m=[32m"2"[31m
+              [33mviewBox[31m=[32m"0 0 24 24"[31m
+              [33mwidth[31m=[32m"24"[31m
+              [33mxmlns[31m=[32m"http://www.w3.org/2000/svg"[31m
+            [36m>[31m
+              [36m<circle[31m
+                [33mcx[31m=[32m"12"[31m
+                [33mcy[31m=[32m"12"[31m
+                [33mr[31m=[32m"10"[31m
+              [36m/>[31m
+              [36m<line[31m
+                [33mx1[31m=[32m"12"[31m
+                [33mx2[31m=[32m"12"[31m
+                [33my1[31m=[32m"8"[31m
+                [33my2[31m=[32m"12"[31m
+              [36m/>[31m
+              [36m<line[31m
+                [33mx1[31m=[32m"12"[31m
+                [33mx2[31m=[32m"12.01"[31m
+                [33my1[31m=[32m"16"[31m
+                [33my2[31m=[32m"16"[31m
+              [36m/>[31m
+            [36m</svg>[31m
+            [36m<span[31m
+              [33mclass[31m=[32m"text-sm font-medium"[31m
+            [36m>[31m
+              [0mFailed to load recommendations[0m
+            [36m</span>[31m
+          [36m</div>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"mt-1 text-xs text-red-600"[31m
+          [36m>[31m
+            [0mCannot read properties of undefined (reading 'getItem')[0m
+          [36m</p>[31m
+        [36m</div>[31m
+      [36m</section>[31m
+      [36m<section[31m
+        [33maria-label[31m=[32m"Generated reports"[31m
+        [33mclass[31m=[32m"space-y-5"[31m
+      [36m>[31m
+        [36m<h2[31m
+          [33mclass[31m=[32m"text-lg font-bold text-[#0E2A2A]"[31m
+        [36m>[31m
+          [0mGenerated reports[0m
+        [36m</h2>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"flex items-center gap-3 text-sm text-[#CC1F2E]"[31m
+          [33mrole[31m=[32m"alert"[31m
+        [36m>[31m
+          [0mCannot read properties of undefined (reading 'getItem')[0m
+          [36m<button[31m
+            [33mclass[31m=[32m"font-semibold underline"[31m
+          [36m>[31m
+            [0mRetry history[0m
+          [36m</button>[31m
+        [36m</div>[31m
+      [36m</section>[31m
+    [36m</div>[31m
+  [36m</div>[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<div[31m
+      [33mclass[31m=[32m"mx-auto max-w-7xl space-y-6 p-5 md:p-8"[31m
+    [36m>[31m
+      [36m<div[31m
+        [33mclass[31m=[32m"flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"[31m
+      [36m>[31m
+        [36m<div>[31m
+          [36m<h1[31m
+            [33mclass[31m=[32m"text-2xl font-bold tracking-tight text-[#0E2A2A] md:text-3xl"[31m
+          [36m>[31m
+            [0mReports[0m
+          [36m</h1>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"mt-1 text-sm text-[#3F5F5C]"[31m
+          [36m>[31m
+            [0mProject health reports for [0m
+            [36m<strong>[31m
+              [0mAPI health[0m
+            [36m</strong>[31m
+          [36m</p>[31m
+        [36m</div>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"inline-flex items-center gap-2 rounded-lg bg-[#0B6B63] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#084F49] disabled:opacity-60"[31m
+        [36m>[31m
+          [36m<svg[31m
+            [33maria-hidden[31m=[32m"true"[31m
+            [33mclass[31m=[32m"lucide lucide-plus h-4 w-4"[31m
+            [33mfill[31m=[32m"none"[31m
+            [33mheight[31m=[32m"24"[31m
+            [33mstroke[31m=[32m"currentColor"[31m
+            [33mstroke-linecap[31m=[32m"round"[31m
+            [33mstroke-linejoin[31m=[32m"round"[31m
+            [33mstroke-width[31m=[32m"2"[31m
+            [33mviewBox[31m=[32m"0 0 24 24"[31m
+            [33mwidth[31m=[32m"24"[31m
+            [33mxmlns[31m=[32m"http://www.w3.org/2000/svg"[31m
+          [36m>[31m
+            [36m<path[31m
+              [33md[31m=[32m"M5 12h14"[31m
+            [36m/>[31m
+            [36m<path[31m
+              [33md[31m=[32m"M12 5v14"[31m
+            [36m/>[31m
+          [36m</svg>[31m
+          [0mGenerate Status Report[0m
+        [36m</button>[31m
+      [36m</div>[31m
+      [36m<section[31m
+        [33maria-label[31m=[32m"Current project health"[31m
+        [33mclass[31m=[32m"space-y-4 rounded-xl border border-[#9ED4C8] bg-white p-5 md:p-7"[31m
+      [36m>[31m
+        [36m<div>[31m
+          [36m<h2[31m
+            [33mclass[31m=[32m"text-lg font-bold text-[#0E2A2A]"[31m
+          [36m>[31m
+            [0mCurrent project health[0m
+          [36m</h2>[31m
+        [36m</div>[31m
+        [36m<p[31m
+          [33mclass[31m=[32m"text-sm text-[#CC1F2E]"[31m
+          [33mrole[31m=[32m"alert"[31m
+        [36m>[31m
+          [0mCannot read properties of undefined (reading 'getItem')[0m
+        [36m</p>[31m
+      [36m</section>[31m
+      [36m<section[31m
+        [33mclass[31m=[32m"rounded-xl border border-[#9ED4C8] bg-white p-5"[31m
+      [36m>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"rounded-xl border border-red-200 bg-red-50 p-5"[31m
+        [36m>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"flex items-center gap-2 text-red-700"[31m
+          [36m>[31m
+            [36m<svg[31m
+              [33maria-hidden[31m=[32m"true"[31m
+              [33mclass[31m=[32m"lucide lucide-circle-exclamation-point lucide-alert-circle lucide-circle-alert h-5 w-5"[31m
+              [33mfill[31m=[32m"none"[31m
+              [33mheight[31m=[32m"24"[31m
+              [33mstroke[31m=[32m"currentColor"[31m
+              [33mstroke-linecap[31m=[32m"round"[31m
+              [33mstroke-linejoin[31m=[32m"round"[31m
+              [33mstroke-width[31m=[32m"2"[31m
+              [33mviewBox[31m=[32m"0 0 24 24"[31m
+              [33mwidth[31m=[32m"24"[31m
+              [33mxmlns[31m=[32m"http://www.w3.org/2000/svg"[31m
+            [36m>[31m
+              [36m<circle[31m
+                [33mcx[31m=[32m"12"[31m
+                [33mcy[31m=[32m"12"[31m
+                [33mr[31m=[32m"10"[31m
+              [36m/>[31m
+              [36m<line[31m
+                [33mx1[31m=[32m"12"[31m
+                [33mx2[31m=[32m"12"[31m
+                [33my1[31m=[32m"8"[31m
+                [33my2[31m=[32m"12"[31m
+              [36m/>[31m
+              [36m<line[31m
+                [33mx1[31m=[32m"12"[31m
+                [33mx2[31m=[32m"12.01"[31m
+                [33my1[31m=[32m"16"[31m
+                [33my2[31m=[32m"16"[31m
+              [36m/>[31m
+            [36m</svg>[31m
+            [36m<span[31m
+              [33mclass[31m=[32m"text-sm font-medium"[31m
+            [36m>[31m
+              [0mFailed to load recommendations[0m
+            [36m</span>[31m
+          [36m</div>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"mt-1 text-xs text-red-600"[31m
+          [36m>[31m
+            [0mCannot read properties of undefined (reading 'getItem')[0m
+          [36m</p>[31m
+        [36m</div>[31m
+      [36m</section>[31m
+      [36m<section[31m
+        [33maria-label[31m=[32m"Generated reports"[31m
+        [33mclass[31m=[32m"space-y-5"[31m
+      [36m>[31m
+        [36m<h2[31m
+          [33mclass[31m=[32m"text-lg font-bold text-[#0E2A2A]"[31m
+        [36m>[31m
+          [0mGenerated reports[0m
+        [36m</h2>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"flex items-center gap-3 text-sm text-[#CC1F2E]"[31m
+          [33mrole[31m=[32m"alert"[31m
+        [36m>[31m
+          [0mCannot read properties of undefined (reading 'getItem')[0m
+          [36m<button[31m
+            [33mclass[31m=[32m"font-semibold underline"[31m
+          [36m>[31m
+            [0mRetry history[0m
+          [36m</button>[31m
+        [36m</div>[31m
+      [36m</section>[31m
+    [36m</div>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+(node:4896) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [31m❯[39m src/tests/MobileNavigation.test.tsx [2m([22m[2m13 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 358[2mms[22m[39m
+[31m   [31m×[31m Scroll position on page navigation[2m > [22mresets the shared main on project page changes and return navigation[90m 4[2mms[22m[31m[39m
+[31m     → Cannot read properties of undefined (reading 'setItem')[39m
+[31m     → Cannot read properties of undefined (reading 'clear')[39m
+[31m   [31m×[31m Scroll position on page navigation[2m > [22mresets document scroll when navigating from login to signup[90m 11[2mms[22m[31m[39m
+[31m     → Cannot read properties of undefined (reading 'getItem')[39m
+[31m     → Cannot read properties of undefined (reading 'clear')[39m
+ [32m✓[39m src/tests/HealthScoreCard.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[90m 87[2mms[22m[39m
+ [32m✓[39m src/tests/AdminAccess.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 1619[2mms[22m[39m
+   [33m[2m✓[22m[39m admin access[2m > [22muses the new login role after an admin logs out [33m831[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯[1m[7m Failed Tests 18 [27m[22m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/tests/ActivityTelemetry.test.ts[2m > [22mActivity Telemetry API Contract & 
+State Filtering[2m > [22m1. getPRs(projectId) sends no state query
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'getItem')[39m
+[36m [2m❯[22m Object.getPRs src/services/api.ts:[2m1050:32[22m[39m
+    [90m1048| [39m
+    [90m1049| [39m  [35masync[39m [34mgetPRs[39m(projectId[33m:[39m string[33m,[39m 
+state[33m?[39m[33m:[39m string)[33m:[39m [33mPromise[39m[33m<[39many[][33m>[39m {
+    [90m1050| [39m    [35mconst[39m token [33m=[39m 
+localStorage[33m.[39m[34mgetItem[39m([32m'aegis_token'[39m)[33m;[39m
+    [90m   | [39m                               [31m^[39m
+    [90m1051| [39m    [35mconst[39m query [33m=[39m state [33m&&[39m state[33m.[39m[34mtoLowerCase[39m() 
+[33m!==[39m [32m'all'[39m [33m?[39m [32m`?state=[39m[36m${[39m[34me[39m…
+    [90m1052| [39m    [35mconst[39m res [33m=[39m [35mawait[39m [34mfetch[39m([32m`[39m[36m${[39m[33mAPI
+_BASE_URL[39m[36m}[39m[32m/projects/[39m[36m${[39mprojectId[36m}[39m[32m/prs[39m…
+[90m [2m❯[22m src/tests/ActivityTelemetry.test.ts:[2m26:35[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/20]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/tests/ActivityTelemetry.test.ts[2m > [22mActivity Telemetry API Contract & 
+State Filtering[2m > [22m2. getPRs(projectId, "open") sends state=open
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'getItem')[39m
+[36m [2m❯[22m Object.getPRs src/services/api.ts:[2m1050:32[22m[39m
+    [90m1048| [39m
+    [90m1049| [39m  [35masync[39m [34mgetPRs[39m(projectId[33m:[39m string[33m,[39m 
+state[33m?[39m[33m:[39m string)[33m:[39m [33mPromise[39m[33m<[39many[][33m>[39m {
+    [90m1050| [39m    [35mconst[39m token [33m=[39m 
+localStorage[33m.[39m[34mgetItem[39m([32m'aegis_token'[39m)[33m;[39m
+    [90m   | [39m                               [31m^[39m
+    [90m1051| [39m    [35mconst[39m query [33m=[39m state [33m&&[39m state[33m.[39m[34mtoLowerCase[39m() 
+[33m!==[39m [32m'all'[39m [33m?[39m [32m`?state=[39m[36m${[39m[34me[39m…
+    [90m1052| [39m    [35mconst[39m res [33m=[39m [35mawait[39m [34mfetch[39m([32m`[39m[36m${[39m[33mAPI
+_BASE_URL[39m[36m}[39m[32m/projects/[39m[36m${[39mprojectId[36m}[39m[32m/prs[39m…
+[90m [2m❯[22m src/tests/ActivityTelemetry.test.ts:[2m41:23[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/20]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/tests/ActivityTelemetry.test.ts[2m > [22mActivity Telemetry API Contract & 
+State Filtering[2m > [22m3. getPRs(projectId, "closed") sends state=closed
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'getItem')[39m
+[36m [2m❯[22m Object.getPRs src/services/api.ts:[2m1050:32[22m[39m
+    [90m1048| [39m
+    [90m1049| [39m  [35masync[39m [34mgetPRs[39m(projectId[33m:[39m string[33m,[39m 
+state[33m?[39m[33m:[39m string)[33m:[39m [33mPromise[39m[33m<[39many[][33m>[39m {
+    [90m1050| [39m    [35mconst[39m token [33m=[39m 
+localStorage[33m.[39m[34mgetItem[39m([32m'aegis_token'[39m)[33m;[39m
+    [90m   | [39m                               [31m^[39m
+    [90m1051| [39m    [35mconst[39m query [33m=[39m state [33m&&[39m state[33m.[39m[34mtoLowerCase[39m() 
+[33m!==[39m [32m'all'[39m [33m?[39m [32m`?state=[39m[36m${[39m[34me[39m…
+    [90m1052| [39m    [35mconst[39m res [33m=[39m [35mawait[39m [34mfetch[39m([32m`[39m[36m${[39m[33mAPI
+_BASE_URL[39m[36m}[39m[32m/projects/[39m[36m${[39mprojectId[36m}[39m[32m/prs[39m…
+[90m [2m❯[22m src/tests/ActivityTelemetry.test.ts:[2m53:23[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/20]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/tests/ActivityTelemetry.test.ts[2m > [22mActivity Telemetry API Contract & 
+State Filtering[2m > [22m4. getPRs(projectId, "merged") sends state=merged
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'getItem')[39m
+[36m [2m❯[22m Object.getPRs src/services/api.ts:[2m1050:32[22m[39m
+    [90m1048| [39m
+    [90m1049| [39m  [35masync[39m [34mgetPRs[39m(projectId[33m:[39m string[33m,[39m 
+state[33m?[39m[33m:[39m string)[33m:[39m [33mPromise[39m[33m<[39many[][33m>[39m {
+    [90m1050| [39m    [35mconst[39m token [33m=[39m 
+localStorage[33m.[39m[34mgetItem[39m([32m'aegis_token'[39m)[33m;[39m
+    [90m   | [39m                               [31m^[39m
+    [90m1051| [39m    [35mconst[39m query [33m=[39m state [33m&&[39m state[33m.[39m[34mtoLowerCase[39m() 
+[33m!==[39m [32m'all'[39m [33m?[39m [32m`?state=[39m[36m${[39m[34me[39m…
+    [90m1052| [39m    [35mconst[39m res [33m=[39m [35mawait[39m [34mfetch[39m([32m`[39m[36m${[39m[33mAPI
+_BASE_URL[39m[36m}[39m[32m/projects/[39m[36m${[39mprojectId[36m}[39m[32m/prs[39m…
+[90m [2m❯[22m src/tests/ActivityTelemetry.test.ts:[2m65:23[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/20]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/tests/ActivityTelemetry.test.ts[2m > [22mActivity Telemetry API Contract & 
+State Filtering[2m > [22m5. getPRs(projectId, "all") must omit state query (never send state=all)
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'getItem')[39m
+[36m [2m❯[22m Object.getPRs src/services/api.ts:[2m1050:32[22m[39m
+    [90m1048| [39m
+    [90m1049| [39m  [35masync[39m [34mgetPRs[39m(projectId[33m:[39m string[33m,[39m 
+state[33m?[39m[33m:[39m string)[33m:[39m [33mPromise[39m[33m<[39many[][33m>[39m {
+    [90m1050| [39m    [35mconst[39m token [33m=[39m 
+localStorage[33m.[39m[34mgetItem[39m([32m'aegis_token'[39m)[33m;[39m
+    [90m   | [39m                               [31m^[39m
+    [90m1051| [39m    [35mconst[39m query [33m=[39m state [33m&&[39m state[33m.[39m[34mtoLowerCase[39m() 
+[33m!==[39m [32m'all'[39m [33m?[39m [32m`?state=[39m[36m${[39m[34me[39m…
+    [90m1052| [39m    [35mconst[39m res [33m=[39m [35mawait[39m [34mfetch[39m([32m`[39m[36m${[39m[33mAPI
+_BASE_URL[39m[36m}[39m[32m/projects/[39m[36m${[39mprojectId[36m}[39m[32m/prs[39m…
+[90m [2m❯[22m src/tests/ActivityTelemetry.test.ts:[2m77:23[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/20]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/tests/ActivityTelemetry.test.ts[2m > [22mActivity Telemetry API Contract & 
+State Filtering[2m > [22m6. getIssues(projectId) sends no state query
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'getItem')[39m
+[36m [2m❯[22m Object.getIssues src/services/api.ts:[2m1087:32[22m[39m
+    [90m1085| [39m
+    [90m1086| [39m  [35masync[39m [34mgetIssues[39m(projectId[33m:[39m string[33m,[39m 
+state[33m?[39m[33m:[39m string)[33m:[39m [33mPromise[39m[33m<[39many[][33m>[39m {
+    [90m1087| [39m    [35mconst[39m token [33m=[39m 
+localStorage[33m.[39m[34mgetItem[39m([32m'aegis_token'[39m)[33m;[39m
+    [90m   | [39m                               [31m^[39m
+    [90m1088| [39m    [35mconst[39m query [33m=[39m state [33m&&[39m state[33m.[39m[34mtoLowerCase[39m() 
+[33m!==[39m [32m'all'[39m [33m?[39m [32m`?state=[39m[36m${[39m[34me[39m…
+    [90m1089| [39m    [35mconst[39m res [33m=[39m [35mawait[39m [34mfetch[39m([32m`[39m[36m${[39m[33mAPI
+_BASE_URL[39m[36m}[39m[32m/projects/[39m[36m${[39mprojectId[36m}[39m[32m/iss[39m…
+[90m [2m❯[22m src/tests/ActivityTelemetry.test.ts:[2m91:35[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/20]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/tests/ActivityTelemetry.test.ts[2m > [22mActivity Telemetry API Contract & 
+State Filtering[2m > [22m7. getIssues(projectId, "open") sends state=open
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'getItem')[39m
+[36m [2m❯[22m Object.getIssues src/services/api.ts:[2m1087:32[22m[39m
+    [90m1085| [39m
+    [90m1086| [39m  [35masync[39m [34mgetIssues[39m(projectId[33m:[39m string[33m,[39m 
+state[33m?[39m[33m:[39m string)[33m:[39m [33mPromise[39m[33m<[39many[][33m>[39m {
+    [90m1087| [39m    [35mconst[39m token [33m=[39m 
+localStorage[33m.[39m[34mgetItem[39m([32m'aegis_token'[39m)[33m;[39m
+    [90m   | [39m                               [31m^[39m
+    [90m1088| [39m    [35mconst[39m query [33m=[39m state [33m&&[39m state[33m.[39m[34mtoLowerCase[39m() 
+[33m!==[39m [32m'all'[39m [33m?[39m [32m`?state=[39m[36m${[39m[34me[39m…
+    [90m1089| [39m    [35mconst[39m res [33m=[39m [35mawait[39m [34mfetch[39m([32m`[39m[36m${[39m[33mAPI
+_BASE_URL[39m[36m}[39m[32m/projects/[39m[36m${[39mprojectId[36m}[39m[32m/iss[39m…
+[90m [2m❯[22m src/tests/ActivityTelemetry.test.ts:[2m105:23[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/20]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/tests/ActivityTelemetry.test.ts[2m > [22mActivity Telemetry API Contract & 
+State Filtering[2m > [22m8. getIssues(projectId, "closed") sends state=closed
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'getItem')[39m
+[36m [2m❯[22m Object.getIssues src/services/api.ts:[2m1087:32[22m[39m
+    [90m1085| [39m
+    [90m1086| [39m  [35masync[39m [34mgetIssues[39m(projectId[33m:[39m string[33m,[39m 
+state[33m?[39m[33m:[39m string)[33m:[39m [33mPromise[39m[33m<[39many[][33m>[39m {
+    [90m1087| [39m    [35mconst[39m token [33m=[39m 
+localStorage[33m.[39m[34mgetItem[39m([32m'aegis_token'[39m)[33m;[39m
+    [90m   | [39m                               [31m^[39m
+    [90m1088| [39m    [35mconst[39m query [33m=[39m state [33m&&[39m state[33m.[39m[34mtoLowerCase[39m() 
+[33m!==[39m [32m'all'[39m [33m?[39m [32m`?state=[39m[36m${[39m[34me[39m…
+    [90m1089| [39m    [35mconst[39m res [33m=[39m [35mawait[39m [34mfetch[39m([32m`[39m[36m${[39m[33mAPI
+_BASE_URL[39m[36m}[39m[32m/projects/[39m[36m${[39mprojectId[36m}[39m[32m/iss[39m…
+[90m [2m❯[22m src/tests/ActivityTelemetry.test.ts:[2m117:23[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/20]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/tests/ActivityTelemetry.test.ts[2m > [22mActivity Telemetry API Contract & 
+State Filtering[2m > [22m9. getIssues(projectId, "all") must omit state query (never send state=all)
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'getItem')[39m
+[36m [2m❯[22m Object.getIssues src/services/api.ts:[2m1087:32[22m[39m
+    [90m1085| [39m
+    [90m1086| [39m  [35masync[39m [34mgetIssues[39m(projectId[33m:[39m string[33m,[39m 
+state[33m?[39m[33m:[39m string)[33m:[39m [33mPromise[39m[33m<[39many[][33m>[39m {
+    [90m1087| [39m    [35mconst[39m token [33m=[39m 
+localStorage[33m.[39m[34mgetItem[39m([32m'aegis_token'[39m)[33m;[39m
+    [90m   | [39m                               [31m^[39m
+    [90m1088| [39m    [35mconst[39m query [33m=[39m state [33m&&[39m state[33m.[39m[34mtoLowerCase[39m() 
+[33m!==[39m [32m'all'[39m [33m?[39m [32m`?state=[39m[36m${[39m[34me[39m…
+    [90m1089| [39m    [35mconst[39m res [33m=[39m [35mawait[39m [34mfetch[39m([32m`[39m[36m${[39m[33mAPI
+_BASE_URL[39m[36m}[39m[32m/projects/[39m[36m${[39mprojectId[36m}[39m[32m/iss[39m…
+[90m [2m❯[22m src/tests/ActivityTelemetry.test.ts:[2m129:23[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/20]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/tests/ActivityTelemetry.test.ts[2m > [22mActivity Telemetry API Contract & 
+State Filtering[2m > [22m10. syncPRs succeeds on 200 OK
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'getItem')[39m
+[36m [2m❯[22m Object.syncPRs src/services/api.ts:[2m1060:32[22m[39m
+    [90m1058| [39m
+    [90m1059| [39m  [35masync[39m [34msyncPRs[39m(projectId[33m:[39m string[33m,[39m timeoutMs [33m=[39m 
+[34m60000[39m)[33m:[39m [33mPromise[39m[33m<[39many[33m>[39m {
+    [90m1060| [39m    [35mconst[39m token [33m=[39m 
+localStorage[33m.[39m[34mgetItem[39m([32m'aegis_token'[39m)[33m;[39m
+    [90m   | [39m                               [31m^[39m
+    [90m1061| [39m    [35mconst[39m controller [33m=[39m [35mnew[39m [33mAbortController[39m()[33m;[39m
+    [90m1062| [39m    [35mconst[39m timer [33m=[39m [34msetTimeout[39m(() [33m=>[39m 
+controller[33m.[39m[34mabort[39m()[33m,[39m timeoutMs)[33m;[39m
+[90m [2m❯[22m src/tests/ActivityTelemetry.test.ts:[2m143:35[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/20]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/tests/ActivityTelemetry.test.ts[2m > [22mActivity Telemetry API Contract & 
+State Filtering[2m > [22m11. syncPRs aborts and throws timeout error when request exceeds timeoutMs
+[31m[1m[7m FAIL [27m[22m[39m src/tests/ActivityTelemetry.test.ts[2m > [22mActivity Telemetry API Contract & 
+State Filtering[2m > [22m12. syncIssues aborts and throws timeout error when request exceeds timeoutMs
+[31m[1mAssertionError[22m: expected [Function] to throw error including 'Synchronization timed out. Please try…' 
+but got 'Cannot read properties of undefined (…'[39m
+
+Expected: [32m"Synchronization timed out. Please try again."[39m
+Received: [31m"Cannot read properties of undefined (reading 'getItem')"[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/20]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/tests/MobileNavigation.test.tsx[2m > [22mScroll position on page 
+navigation[2m > [22mresets the shared main on project page changes and return navigation
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'setItem')[39m
+[36m [2m❯[22m src/tests/MobileNavigation.test.tsx:[2m298:18[22m[39m
+    [90m296| [39m
+    [90m297| [39m  [34mit[39m([32m'resets the shared main on project page changes and return naviga[39m…
+    [90m298| [39m    localStorage[33m.[39m[34msetItem[39m([32m'aegis_token'[39m[33m,[39m 
+[32m'test-token'[39m)[33m;[39m
+    [90m   | [39m                 [31m^[39m
+    [90m299| [39m    vi[33m.[39m[34mspyOn[39m(authApi[33m,[39m 
+[32m'getMe'[39m)[33m.[39m[34mmockResolvedValue[39m({ id[33m:[39m [32m'1'[39m[33m,[39m name[33m:[39m 
+[32m'Dev[39m…
+    [90m300| [39m    vi[33m.[39m[34mspyOn[39m(projectApi[33m,[39m 
+[32m'getProjects'[39m)[33m.[39m[34mmockResolvedValue[39m([])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/20]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/tests/MobileNavigation.test.tsx[2m > [22mScroll position on page 
+navigation[2m > [22mresets the shared main on project page changes and return navigation
+[31m[1m[7m FAIL [27m[22m[39m src/tests/MobileNavigation.test.tsx[2m > [22mScroll position on page 
+navigation[2m > [22mresets document scroll when navigating from login to signup
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'clear')[39m
+[36m [2m❯[22m src/tests/MobileNavigation.test.tsx:[2m292:18[22m[39m
+    [90m290| [39m[34mdescribe[39m([32m'Scroll position on page navigation'[39m[33m,[39m () [33m=>[39m {
+    [90m291| [39m  [34mafterEach[39m(() [33m=>[39m {
+    [90m292| [39m    localStorage[33m.[39m[34mclear[39m()[33m;[39m
+    [90m   | [39m                 [31m^[39m
+    [90m293| [39m    window[33m.[39mhistory[33m.[39m[34mreplaceState[39m([35mnull[39m[33m,[39m 
+[32m''[39m[33m,[39m [32m'/'[39m)[33m;[39m
+    [90m294| [39m    vi[33m.[39m[34mrestoreAllMocks[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/20]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/tests/MobileNavigation.test.tsx[2m > [22mScroll position on page 
+navigation[2m > [22mresets document scroll when navigating from login to signup
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'getItem')[39m
+[36m [2m❯[22m AppRoutes src/App.tsx:[2m207:88[22m[39m
+    [90m205| [39m  }[33m,[39m [location[33m.[39mpathname])[33m;[39m
+    [90m206| [39m
+    [90m207| [39m  [35mconst[39m [isAuthenticated[33m,[39m setIsAuthenticated] [33m=[39m 
+useState[33m<[39mboolean[33m>[39m([33mBool[39m…
+    [90m   | [39m                                                                                       [31m^[39m
+    [90m208| [39m  [35mconst[39m [isAuthLoading[33m,[39m setIsAuthLoading] [33m=[39m 
+useState[33m<[39mboolean[33m>[39m([33mBoolean[39m(…
+    [90m209| [39m  [35mconst[39m [projects[33m,[39m setProjects] [33m=[39m 
+useState[33m<[39m[33mProjectResponse[39m[][33m>[39m([])[33m;[39m
+[90m [2m❯[22m Object.react_stack_bottom_frame 
+node_modules/react-dom/cjs/react-dom-client.development.js:[2m28571:20[22m[39m
+[90m [2m❯[22m renderWithHooks node_modules/react-dom/cjs/react-dom-client.development.js:[2m8030:22[22m[39m
+[90m [2m❯[22m updateFunctionComponent 
+node_modules/react-dom/cjs/react-dom-client.development.js:[2m10569:19[22m[39m
+[90m [2m❯[22m beginWork node_modules/react-dom/cjs/react-dom-client.development.js:[2m12205:18[22m[39m
+[90m [2m❯[22m runWithFiberInDEV node_modules/react-dom/cjs/react-dom-client.development.js:[2m1048:13[22m[39m
+[90m [2m❯[22m performUnitOfWork node_modules/react-dom/cjs/react-dom-client.development.js:[2m19176:22[22m[39m
+[90m [2m❯[22m workLoopSync node_modules/react-dom/cjs/react-dom-client.development.js:[2m19004:41[22m[39m
+[90m [2m❯[22m renderRootSync node_modules/react-dom/cjs/react-dom-client.development.js:[2m18985:11[22m[39m
+[90m [2m❯[22m performWorkOnRoot node_modules/react-dom/cjs/react-dom-client.development.js:[2m18094:35[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/20]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/tests/Reports.test.tsx[2m > [22mproject reports[2m > [22mrefreshes current 
+telemetry and keeps generated and reloaded snapshots consistent
+[31m[1mTestingLibraryElementError[22m: Unable to find an element with the text: 91/100. This could be because the 
+text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your 
+matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<section[31m
+  [33maria-label[31m=[32m"Current project health"[31m
+  [33mclass[31m=[32m"space-y-4 rounded-xl border border-[#9ED4C8] bg-white p-5 md:p-7"[31m
+[36m>[31m
+  [36m<div>[31m
+    [36m<h2[31m
+      [33mclass[31m=[32m"text-lg font-bold text-[#0E2A2A]"[31m
+    [36m>[31m
+      [0mCurrent project health[0m
+    [36m</h2>[31m
+  [36m</div>[31m
+  [36m<p[31m
+    [33mclass[31m=[32m"text-sm text-[#CC1F2E]"[31m
+    [33mrole[31m=[32m"alert"[31m
+  [36m>[31m
+    [0mCannot read properties of undefined (reading 'getItem')[0m
+  [36m</p>[31m
+[36m</section>[31m
+
+Ignored nodes: comments, script, style
+[36m<section[31m
+  [33maria-label[31m=[32m"Current project health"[31m
+  [33mclass[31m=[32m"space-y-4 rounded-xl border border-[#9ED4C8] bg-white p-5 md:p-7"[31m
+[36m>[31m
+  [36m<div>[31m
+    [36m<h2[31m
+      [33mclass[31m=[32m"text-lg font-bold text-[#0E2A2A]"[31m
+    [36m>[31m
+      [0mCurrent project health[0m
+    [36m</h2>[31m
+  [36m</div>[31m
+  [36m<p[31m
+    [33mclass[31m=[32m"text-sm text-[#CC1F2E]"[31m
+    [33mrole[31m=[32m"alert"[31m
+  [36m>[31m
+    [0mCannot read properties of undefined (reading 'getItem')[0m
+  [36m</p>[31m
+[36m</section>[31m[39m
+[90m [2m❯[22m waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m src/tests/Reports.test.tsx:[2m56:26[22m[39m
+    [90m 54| [39m    [35mconst[39m view [33m=[39m [34mrender[39m([33m<[39m[33mReports[39m 
+[33mproject[39m[33m=[39m[33m{[39mproject[33m}[39m 
+[33msyncRevision[39m[33m=[39m[33m{[39m[34m0[39m[33m}[39m [33m/[39m[33m>[39m…
+    [90m 55| [39m    [35mconst[39m current [33m=[39m 
+[34mwithin[39m(screen[33m.[39m[34mgetByRole[39m([32m'region'[39m[33m,[39m { name[33m:[39m 
+[32m'Current[39m…
+    [90m 56| [39m    [34mexpect[39m([35mawait[39m 
+current[33m.[39m[34mfindByText[39m([32m'91/100'[39m))[33m.[39m[34mtoBeVisible[39m()[33m;[39m
+    [90m   | [39m                         [31m^[39m
+    [90m 57| [39m    [34mexpect[39m(current[33m.[39m[34mgetAllByText[39m([32m'0'[39m))[33m.[39m[34mtoHaveL
+ength[39m([34m2[39m)[33m;[39m
+    [90m 58| [39m    [34mexpect[39m([35mawait[39m screen[33m.[39m[34mfindByText[39m([32m'No reports have 
+been generated for[39m…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/20]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/tests/Reports.test.tsx[2m > [22mproject reports[2m > [22mignores a previous 
+project response and distinguishes missing telemetry from a zero score
+[31m[1mTestingLibraryElementError[22m[39m: Unable to find an element with the text: Insufficient telemetry.. This 
+could be because the text is broken up by multiple elements. In this case, you can provide a function for your text 
+matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"mx-auto max-w-7xl space-y-6 p-5 md:p-8"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"text-2xl font-bold tracking-tight text-[#0E2A2A] md:text-3xl"[39m
+          [36m>[39m
+            [0mReports[0m
+          [36m</h1>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"mt-1 text-sm text-[#3F5F5C]"[39m
+          [36m>[39m
+            [0mProject health reports for [0m
+            [36m<strong>[39m
+              [0mBilling[0m
+            [36m</strong>[39m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"inline-flex items-center gap-2 rounded-lg bg-[#0B6B63] px-5 py-2.5 text-sm 
+font-semibold text-white hover:bg-[#084F49] disabled:opacity-60"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-plus h-4 w-4"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M12 5v14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [0mGenerate Status Report[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Current project health"[39m
+        [33mclass[39m=[32m"space-y-4 rounded-xl border border-[#9ED4C8] bg-white p-5 md:p-7"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<h2[39m
+            [33mclass[39m=[32m"text-lg font-bold text-[#0E2A2A]"[39m
+          [36m>[39m
+            [0mCurrent project health[0m
+          [36m</h2>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-sm text-[#CC1F2E]"[39m
+          [33mrole[39m=[32m"alert"[39m
+        [36m>[39m
+          [0mCannot read properties of undefined (reading 'getItem')[0m
+        [36m</p>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33mclass[39m=[32m"rounded-xl border border-[#9ED4C8] bg-white p-5"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"rounded-xl border border-red-200 bg-red-50 p-5"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-red-700"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-circle-exclamation-point lucide-alert-circle lucide-circle-alert h-5 
+w-5"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<circle[39m
+                [33mcx[39m=[32m"12"[39m
+                [33mcy[39m=[32m"12"[39m
+                [33mr[39m=[32m"10"[39m
+              [36m/>[39m
+              [36m<line[39m
+                [33mx1[39m=[32m"12"[39m
+                [33mx2[39m=[32m"12"[39m
+                [33my1[39m=[32m"8"[39m
+                [33my2[39m=[32m"12"[39m
+              [36m/>[39m
+              [36m<line[39m
+                [33mx1[39m=[32m"12"[39m
+                [33mx2[39m=[32m"12.01"[39m
+                [33my1[39m=[32m"16"[39m
+                [33my2[39m=[32m"16"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"text-sm font-medium"[39m
+            [36m>[39m
+              [0mFailed to load recommendations[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"mt-1 text-xs text-red-600"[39m
+          [36m>[39m
+            [0mCannot read properties of undefined (reading 'getItem')[0m
+          [36m</p>[39m
+        [36m</div>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Generated reports"[39m
+        [33mclass[39m=[32m"space-y-5"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mclass[39m=[32m"text-lg font-bold text-[#0E2A2A]"[39m
+        [36m>[39m
+          [0mGenerated reports[0m
+        [36m</h2>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-3 text-sm text-[#CC1F2E]"[39m
+          [33mrole[39m=[32m"alert"[39m
+        [36m>[39m
+          [0mCannot read properties of undefined (reading 'getItem')[0m
+          [36m<button[39m
+            [33mclass[39m=[32m"font-semibold underline"[39m
+          [36m>[39m
+            [0mRetry history[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</section>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"mx-auto max-w-7xl space-y-6 p-5 md:p-8"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"text-2xl font-bold tracking-tight text-[#0E2A2A] md:text-3xl"[39m
+          [36m>[39m
+            [0mReports[0m
+          [36m</h1>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"mt-1 text-sm text-[#3F5F5C]"[39m
+          [36m>[39m
+            [0mProject health reports for [0m
+            [36m<strong>[39m
+              [0mBilling[0m
+            [36m</strong>[39m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"inline-flex items-center gap-2 rounded-lg bg-[#0B6B63] px-5 py-2.5 text-sm 
+font-semibold text-white hover:bg-[#084F49] disabled:opacity-60"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-plus h-4 w-4"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M12 5v14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [0mGenerate Status Report[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Current project health"[39m
+        [33mclass[39m=[32m"space-y-4 rounded-xl border border-[#9ED4C8] bg-white p-5 md:p-7"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<h2[39m
+            [33mclass[39m=[32m"text-lg font-bold text-[#0E2A2A]"[39m
+          [36m>[39m
+            [0mCurrent project health[0m
+          [36m</h2>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-sm text-[#CC1F2E]"[39m
+          [33mrole[39m=[32m"alert"[39m
+        [36m>[39m
+          [0mCannot read properties of undefined (reading 'getItem')[0m
+        [36m</p>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33mclass[39m=[32m"rounded-xl border border-[#9ED4C8] bg-white p-5"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"rounded-xl border border-red-200 bg-red-50 p-5"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-red-700"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-circle-exclamation-point lucide-alert-circle lucide-circle-alert h-5 
+w-5"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<circle[39m
+                [33mcx[39m=[32m"12"[39m
+                [33mcy[39m=[32m"12"[39m
+                [33mr[39m=[32m"10"[39m
+              [36m/>[39m
+              [36m<line[39m
+                [33mx1[39m=[32m"12"[39m
+                [33mx2[39m=[32m"12"[39m
+                [33my1[39m=[32m"8"[39m
+                [33my2[39m=[32m"12"[39m
+              [36m/>[39m
+              [36m<line[39m
+                [33mx1[39m=[32m"12"[39m
+                [33mx2[39m=[32m"12.01"[39m
+                [33my1[39m=[32m"16"[39m
+                [33my2[39m=[32m"16"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"text-sm font-medium"[39m
+            [36m>[39m
+              [0mFailed to load recommendations[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"mt-1 text-xs text-red-600"[39m
+          [36m>[39m
+            [0mCannot read properties of undefined (reading 'getItem')[0m
+          [36m</p>[39m
+        [36m</div>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Generated reports"[39m
+        [33mclass[39m=[32m"space-y-5"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mclass[39m=[32m"text-lg font-bold text-[#0E2A2A]"[39m
+        [36m>[39m
+          [0mGenerated reports[0m
+        [36m</h2>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-3 text-sm text-[#CC1F2E]"[39m
+          [33mrole[39m=[32m"alert"[39m
+        [36m>[39m
+          [0mCannot read properties of undefined (reading 'getItem')[0m
+          [36m<button[39m
+            [33mclass[39m=[32m"font-semibold underline"[39m
+          [36m>[39m
+            [0mRetry history[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</section>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+[90m [2m❯[22m waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m src/tests/Reports.test.tsx:[2m99:25[22m[39m
+    [90m 97| [39m    view[33m.[39m[34mrerender[39m([33m<[39m[33mReports[39m 
+[33mkey[39m[33m=[39m[33m{[39motherProject[33m.[39mid[33m}[39m 
+[33mproject[39m[33m=[39m[33m{[39motherProject…
+    [90m 98| [39m    
+[34mfinish[39m([33mResponse[39m[33m.[39m[34mjson[39m([34msummary[39m([34m91[39m[33m,[39m 
+[34m0[39m)))[33m;[39m
+    [90m 99| [39m    [34mexpect[39m([35mawait[39m screen[33m.[39m[34mfindByText[39m([32m'Insufficient 
+telemetry.'[39m))[33m.[39m[34mtoBeVis[39m…
+    [90m   | [39m                        [31m^[39m
+    [90m100| [39m    [34mexpect[39m(screen[33m.[39m[34mgetAllByText[39m([32m'Unavailable'[39m))[33m.[39m[3
+4mtoHaveLength[39m([34m3[39m)[33m;[39m
+    [90m101| [39m    
+[34mexpect[39m(screen[33m.[39m[34mqueryByText[39m([32m'91/100'[39m))[33m.[39m[34mtoBeNull[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/20]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/tests/Reports.test.tsx[2m > [22mproject reports[2m > [22mretries a failed 
+history read without generating a report
+[31m[1mTestingLibraryElementError[22m[39m: Found multiple elements with the role "alert"
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+[36m<p[39m
+  [33mclass[39m=[32m"text-sm text-[#CC1F2E]"[39m
+  [33mrole[39m=[32m"alert"[39m
+[36m>[39m
+  [0mCannot read properties of undefined (reading 'getItem')[0m
+[36m</p>[39m
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33mclass[39m=[32m"flex items-center gap-3 text-sm text-[#CC1F2E]"[39m
+  [33mrole[39m=[32m"alert"[39m
+[36m>[39m
+  [0mCannot read properties of undefined (reading 'getItem')[0m
+  [36m<button[39m
+    [33mclass[39m=[32m"font-semibold underline"[39m
+  [36m>[39m
+    [0mRetry history[0m
+  [36m</button>[39m
+[36m</div>[39m
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or 
+`findAllByText`)).
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"mx-auto max-w-7xl space-y-6 p-5 md:p-8"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"text-2xl font-bold tracking-tight text-[#0E2A2A] md:text-3xl"[39m
+          [36m>[39m
+            [0mReports[0m
+          [36m</h1>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"mt-1 text-sm text-[#3F5F5C]"[39m
+          [36m>[39m
+            [0mProject health reports for [0m
+            [36m<strong>[39m
+              [0mAPI health[0m
+            [36m</strong>[39m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"inline-flex items-center gap-2 rounded-lg bg-[#0B6B63] px-5 py-2.5 text-sm 
+font-semibold text-white hover:bg-[#084F49] disabled:opacity-60"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-plus h-4 w-4"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M12 5v14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [0mGenerate Status Report[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Current project health"[39m
+        [33mclass[39m=[32m"space-y-4 rounded-xl border border-[#9ED4C8] bg-white p-5 md:p-7"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<h2[39m
+            [33mclass[39m=[32m"text-lg font-bold text-[#0E2A2A]"[39m
+          [36m>[39m
+            [0mCurrent project health[0m
+          [36m</h2>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-sm text-[#CC1F2E]"[39m
+          [33mrole[39m=[32m"alert"[39m
+        [36m>[39m
+          [0mCannot read properties of undefined (reading 'getItem')[0m
+        [36m</p>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33mclass[39m=[32m"rounded-xl border border-[#9ED4C8] bg-white p-5"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"rounded-xl border border-red-200 bg-red-50 p-5"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-red-700"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-circle-exclamation-point lucide-alert-circle lucide-circle-alert h-5 
+w-5"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<circle[39m
+                [33mcx[39m=[32m"12"[39m
+                [33mcy[39m=[32m"12"[39m
+                [33mr[39m=[32m"10"[39m
+              [36m/>[39m
+              [36m<line[39m
+                [33mx1[39m=[32m"12"[39m
+                [33mx2[39m=[32m"12"[39m
+                [33my1[39m=[32m"8"[39m
+                [33my2[39m=[32m"12"[39m
+              [36m/>[39m
+              [36m<line[39m
+                [33mx1[39m=[32m"12"[39m
+                [33mx2[39m=[32m"12.01"[39m
+                [33my1[39m=[32m"16"[39m
+                [33my2[39m=[32m"16"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"text-sm font-medium"[39m
+            [36m>[39m
+              [0mFailed to load recommendations[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"mt-1 text-xs text-red-600"[39m
+          [36m>[39m
+            [0mCannot read properties of undefined (reading 'getItem')[0m
+          [36m</p>[39m
+        [36m</div>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Generated reports"[39m
+        [33mclass[39m=[32m"space-y-5"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mclass[39m=[32m"text-lg font-bold text-[#0E2A2A]"[39m
+        [36m>[39m
+          [0mGenerated reports[0m
+        [36m</h2>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-3 text-sm text-[#CC1F2E]"[39m
+          [33mrole[39m=[32m"alert"[39m
+        [36m>[39m
+          [0mCannot read properties of undefined (reading 'getItem')[0m
+          [36m<button[39m
+            [33mclass[39m=[32m"font-semibold underline"[39m
+          [36m>[39m
+            [0mRetry history[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</section>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"mx-auto max-w-7xl space-y-6 p-5 md:p-8"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"text-2xl font-bold tracking-tight text-[#0E2A2A] md:text-3xl"[39m
+          [36m>[39m
+            [0mReports[0m
+          [36m</h1>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"mt-1 text-sm text-[#3F5F5C]"[39m
+          [36m>[39m
+            [0mProject health reports for [0m
+            [36m<strong>[39m
+              [0mAPI health[0m
+            [36m</strong>[39m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"inline-flex items-center gap-2 rounded-lg bg-[#0B6B63] px-5 py-2.5 text-sm 
+font-semibold text-white hover:bg-[#084F49] disabled:opacity-60"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-plus h-4 w-4"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M12 5v14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [0mGenerate Status Report[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Current project health"[39m
+        [33mclass[39m=[32m"space-y-4 rounded-xl border border-[#9ED4C8] bg-white p-5 md:p-7"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<h2[39m
+            [33mclass[39m=[32m"text-lg font-bold text-[#0E2A2A]"[39m
+          [36m>[39m
+            [0mCurrent project health[0m
+          [36m</h2>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-sm text-[#CC1F2E]"[39m
+          [33mrole[39m=[32m"alert"[39m
+        [36m>[39m
+          [0mCannot read properties of undefined (reading 'getItem')[0m
+        [36m</p>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33mclass[39m=[32m"rounded-xl border border-[#9ED4C8] bg-white p-5"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"rounded-xl border border-red-200 bg-red-50 p-5"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-red-700"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-circle-exclamation-point lucide-alert-circle lucide-circle-alert h-5 
+w-5"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<circle[39m
+                [33mcx[39m=[32m"12"[39m
+                [33mcy[39m=[32m"12"[39m
+                [33mr[39m=[32m"10"[39m
+              [36m/>[39m
+              [36m<line[39m
+                [33mx1[39m=[32m"12"[39m
+                [33mx2[39m=[32m"12"[39m
+                [33my1[39m=[32m"8"[39m
+                [33my2[39m=[32m"12"[39m
+              [36m/>[39m
+              [36m<line[39m
+                [33mx1[39m=[32m"12"[39m
+                [33mx2[39m=[32m"12.01"[39m
+                [33my1[39m=[32m"16"[39m
+                [33my2[39m=[32m"16"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"text-sm font-medium"[39m
+            [36m>[39m
+              [0mFailed to load recommendations[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"mt-1 text-xs text-red-600"[39m
+          [36m>[39m
+            [0mCannot read properties of undefined (reading 'getItem')[0m
+          [36m</p>[39m
+        [36m</div>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Generated reports"[39m
+        [33mclass[39m=[32m"space-y-5"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mclass[39m=[32m"text-lg font-bold text-[#0E2A2A]"[39m
+        [36m>[39m
+          [0mGenerated reports[0m
+        [36m</h2>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-3 text-sm text-[#CC1F2E]"[39m
+          [33mrole[39m=[32m"alert"[39m
+        [36m>[39m
+          [0mCannot read properties of undefined (reading 'getItem')[0m
+          [36m<button[39m
+            [33mclass[39m=[32m"font-semibold underline"[39m
+          [36m>[39m
+            [0mRetry history[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</section>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+[90m [2m❯[22m waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m src/tests/Reports.test.tsx:[2m118:25[22m[39m
+    [90m116| [39m    vi[33m.[39m[34mstubGlobal[39m([32m'fetch'[39m[33m,[39m fetcher)[33m;[39m
+    [90m117| [39m    [34mrender[39m([33m<[39m[33mReports[39m 
+[33mproject[39m[33m=[39m[33m{[39mproject[33m}[39m 
+[33msyncRevision[39m[33m=[39m[33m{[39m[34m0[39m[33m}[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m118| [39m    [34mexpect[39m([35mawait[39m 
+screen[33m.[39m[34mfindByRole[39m([32m'alert'[39m))[33m.[39m[34mtoHaveTextContent[39m([32m'Histor[39m…
+    [90m   | [39m                        [31m^[39m
+    [90m119| [39m    [35mawait[39m 
+userEvent[33m.[39m[34mclick[39m(screen[33m.[39m[34mgetByRole[39m([32m'button'[39m[33m,[39m { 
+name[33m:[39m [32m'Retry hi[39m…
+    [90m120| [39m    [34mexpect[39m([35mawait[39m screen[33m.[39m[34mfindByText[39m([32m'No reports have 
+been generated for[39m…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/20]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/tests/Reports.test.tsx[2m > [22mproject reports[2m > [22mshows a 
+descriptive timeout/network error if generating a report fails with Failed to fetch
+[31m[1mTestingLibraryElementError[22m[39m: Unable to find an element with the text: No reports have been generated 
+for API health.. This could be because the text is broken up by multiple elements. In this case, you can provide a 
+function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"mx-auto max-w-7xl space-y-6 p-5 md:p-8"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"text-2xl font-bold tracking-tight text-[#0E2A2A] md:text-3xl"[39m
+          [36m>[39m
+            [0mReports[0m
+          [36m</h1>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"mt-1 text-sm text-[#3F5F5C]"[39m
+          [36m>[39m
+            [0mProject health reports for [0m
+            [36m<strong>[39m
+              [0mAPI health[0m
+            [36m</strong>[39m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"inline-flex items-center gap-2 rounded-lg bg-[#0B6B63] px-5 py-2.5 text-sm 
+font-semibold text-white hover:bg-[#084F49] disabled:opacity-60"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-plus h-4 w-4"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M12 5v14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [0mGenerate Status Report[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Current project health"[39m
+        [33mclass[39m=[32m"space-y-4 rounded-xl border border-[#9ED4C8] bg-white p-5 md:p-7"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<h2[39m
+            [33mclass[39m=[32m"text-lg font-bold text-[#0E2A2A]"[39m
+          [36m>[39m
+            [0mCurrent project health[0m
+          [36m</h2>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-sm text-[#CC1F2E]"[39m
+          [33mrole[39m=[32m"alert"[39m
+        [36m>[39m
+          [0mCannot read properties of undefined (reading 'getItem')[0m
+        [36m</p>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33mclass[39m=[32m"rounded-xl border border-[#9ED4C8] bg-white p-5"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"rounded-xl border border-red-200 bg-red-50 p-5"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-red-700"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-circle-exclamation-point lucide-alert-circle lucide-circle-alert h-5 
+w-5"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<circle[39m
+                [33mcx[39m=[32m"12"[39m
+                [33mcy[39m=[32m"12"[39m
+                [33mr[39m=[32m"10"[39m
+              [36m/>[39m
+              [36m<line[39m
+                [33mx1[39m=[32m"12"[39m
+                [33mx2[39m=[32m"12"[39m
+                [33my1[39m=[32m"8"[39m
+                [33my2[39m=[32m"12"[39m
+              [36m/>[39m
+              [36m<line[39m
+                [33mx1[39m=[32m"12"[39m
+                [33mx2[39m=[32m"12.01"[39m
+                [33my1[39m=[32m"16"[39m
+                [33my2[39m=[32m"16"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"text-sm font-medium"[39m
+            [36m>[39m
+              [0mFailed to load recommendations[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"mt-1 text-xs text-red-600"[39m
+          [36m>[39m
+            [0mCannot read properties of undefined (reading 'getItem')[0m
+          [36m</p>[39m
+        [36m</div>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Generated reports"[39m
+        [33mclass[39m=[32m"space-y-5"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mclass[39m=[32m"text-lg font-bold text-[#0E2A2A]"[39m
+        [36m>[39m
+          [0mGenerated reports[0m
+        [36m</h2>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-3 text-sm text-[#CC1F2E]"[39m
+          [33mrole[39m=[32m"alert"[39m
+        [36m>[39m
+          [0mCannot read properties of undefined (reading 'getItem')[0m
+          [36m<button[39m
+            [33mclass[39m=[32m"font-semibold underline"[39m
+          [36m>[39m
+            [0mRetry history[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</section>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"mx-auto max-w-7xl space-y-6 p-5 md:p-8"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"[39m
+      [36m>[39m
+[2m Test Files [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m7 passed[39m[22m[90m (10)[39m
+[2m      Tests [22m [1m[31m18 failed[39m[22m[2m | [22m[1m[32m61 passed[39m[22m[90m (79)[39m
+[2m   Start at [22m 21:41:26
+[2m   Duration [22m 39.00s[2m (transform 1.90s, setup 31.32s, collect 107.59s, tests 11.20s, environment 154.83s, prepare 10.58s)[22m
+
+        [36m<div>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"text-2xl font-bold tracking-tight text-[#0E2A2A] md:text-3xl"[39m
+          [36m>[39m
+            [0mReports[0m
+          [36m</h1>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"mt-1 text-sm text-[#3F5F5C]"[39m
+          [36m>[39m
+            [0mProject health reports for [0m
+            [36m<strong>[39m
+              [0mAPI health[0m
+            [36m</strong>[39m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"inline-flex items-center gap-2 rounded-lg bg-[#0B6B63] px-5 py-2.5 text-sm 
+font-semibold text-white hover:bg-[#084F49] disabled:opacity-60"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-plus h-4 w-4"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M12 5v14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [0mGenerate Status Report[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Current project health"[39m
+        [33mclass[39m=[32m"space-y-4 rounded-xl border border-[#9ED4C8] bg-white p-5 md:p-7"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<h2[39m
+            [33mclass[39m=[32m"text-lg font-bold text-[#0E2A2A]"[39m
+          [36m>[39m
+            [0mCurrent project health[0m
+          [36m</h2>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-sm text-[#CC1F2E]"[39m
+          [33mrole[39m=[32m"alert"[39m
+        [36m>[39m
+          [0mCannot read properties of undefined (reading 'getItem')[0m
+        [36m</p>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33mclass[39m=[32m"rounded-xl border border-[#9ED4C8] bg-white p-5"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"rounded-xl border border-red-200 bg-red-50 p-5"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-red-700"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-circle-exclamation-point lucide-alert-circle lucide-circle-alert h-5 
+w-5"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<circle[39m
+                [33mcx[39m=[32m"12"[39m
+                [33mcy[39m=[32m"12"[39m
+                [33mr[39m=[32m"10"[39m
+              [36m/>[39m
+              [36m<line[39m
+                [33mx1[39m=[32m"12"[39m
+                [33mx2[39m=[32m"12"[39m
+                [33my1[39m=[32m"8"[39m
+                [33my2[39m=[32m"12"[39m
+              [36m/>[39m
+              [36m<line[39m
+                [33mx1[39m=[32m"12"[39m
+                [33mx2[39m=[32m"12.01"[39m
+                [33my1[39m=[32m"16"[39m
+                [33my2[39m=[32m"16"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"text-sm font-medium"[39m
+            [36m>[39m
+              [0mFailed to load recommendations[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"mt-1 text-xs text-red-600"[39m
+          [36m>[39m
+            [0mCannot read properties of undefined (reading 'getItem')[0m
+          [36m</p>[39m
+        [36m</div>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Generated reports"[39m
+        [33mclass[39m=[32m"space-y-5"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mclass[39m=[32m"text-lg font-bold text-[#0E2A2A]"[39m
+        [36m>[39m
+          [0mGenerated reports[0m
+        [36m</h2>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-3 text-sm text-[#CC1F2E]"[39m
+          [33mrole[39m=[32m"alert"[39m
+        [36m>[39m
+          [0mCannot read properties of undefined (reading 'getItem')[0m
+          [36m<button[39m
+            [33mclass[39m=[32m"font-semibold underline"[39m
+          [36m>[39m
+            [0mRetry history[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</section>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+[90m [2m❯[22m waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m src/tests/Reports.test.tsx:[2m132:18[22m[39m
+    [90m130| [39m    }))[33m;[39m
+    [90m131| [39m    [34mrender[39m([33m<[39m[33mReports[39m 
+[33mproject[39m[33m=[39m[33m{[39mproject[33m}[39m 
+[33msyncRevision[39m[33m=[39m[33m{[39m[34m0[39m[33m}[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m132| [39m    [35mawait[39m screen[33m.[39m[34mfindByText[39m([32m'No reports have been generated for 
+API he[39m…
+    [90m   | [39m                 [31m^[39m
+    [90m133| [39m    [35mawait[39m 
+userEvent[33m.[39m[34mclick[39m(screen[33m.[39m[34mgetByRole[39m([32m'button'[39m[33m,[39m { 
+name[33m:[39m [32m'Generate[39m…
+    [90m134| [39m    [34mexpect[39m([35mawait[39m 
+screen[33m.[39m[34mfindByRole[39m([32m'alert'[39m))[33m.[39m[34mtoHaveTextContent[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/20]⎯[22m[39m
+

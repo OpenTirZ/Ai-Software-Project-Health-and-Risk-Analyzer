@@ -1,0 +1,53 @@
+﻿node.exe : npm warn exec The following package was not found and will be installed: playwright@1.65.2
+At line:1 char:1
++ & "C:\Users\GAURAV RATHOD\AppData\Local\Microsoft\WinGet\Packages\Ope ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm warn exec T...aywright@1.65.2:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Error: Cannot find package '@playwright/test' imported from C:\Users\GAURAV 
+RATHOD\OneDrive\Desktop\Ai-Software-Project-Health-and-Risk-Analyzer\Frontend\playwright.config.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:301:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at ModuleLoader.#cachedDefaultResolve (node:internal/modules/esm/loader:704:20)
+    at ModuleLoader.#resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:724:38)
+    at nextStep (node:internal/modules/customization_hooks:189:26)
+    at resolve (C:\Users\GAURAV 
+RATHOD\AppData\Local\npm-cache\_npx\e41f203b7505f1fb\node_modules\playwright\lib\common\index.js:870:19)
+    at nextStep (node:internal/modules/customization_hooks:189:26)
+    at resolveWithHooks (node:internal/modules/customization_hooks:417:10)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:750:16)
+    at ModuleLoader.#resolve (node:internal/modules/esm/loader:686:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:606:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:164:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:261:17)
+    at new ModuleJob (node:internal/modules/esm/module_job:240:26)
+    at ModuleLoader.#getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:575:11)
+    at afterResolve (node:internal/modules/esm/loader:610:52)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:616:12)
+    at node:internal/modules/esm/loader:635:32
+    at TracingChannel.tracePromise (node:diagnostics_channel:539:22)
+    at ModuleLoader.import (node:internal/modules/esm/loader:631:21)
+    at defaultImportModuleDynamicallyForScript (node:internal/modules/esm/utils:228:31)
+    at importModuleDynamicallyCallback (node:internal/modules/esm/utils:274:12)
+    at eval (eval at esmImport (C:\Users\GAURAV 
+RATHOD\AppData\Local\npm-cache\_npx\e41f203b7505f1fb\node_modules\playwright\lib\common\index.js:1151:29), 
+<anonymous>:1:1)
+    at esmImport (C:\Users\GAURAV 
+RATHOD\AppData\Local\npm-cache\_npx\e41f203b7505f1fb\node_modules\playwright\lib\common\index.js:1151:29)
+    at requireOrImport (C:\Users\GAURAV 
+RATHOD\AppData\Local\npm-cache\_npx\e41f203b7505f1fb\node_modules\playwright\lib\common\index.js:1155:18)
+    at loadUserConfig (C:\Users\GAURAV 
+RATHOD\AppData\Local\npm-cache\_npx\e41f203b7505f1fb\node_modules\playwright\lib\common\index.js:1361:52)
+    at loadConfig (C:\Users\GAURAV 
+RATHOD\AppData\Local\npm-cache\_npx\e41f203b7505f1fb\node_modules\playwright\lib\common\index.js:1368:28)
+    at Object.loadConfigFromFile (C:\Users\GAURAV 
+RATHOD\AppData\Local\npm-cache\_npx\e41f203b7505f1fb\node_modules\playwright\lib\common\index.js:1586:10)
+    at runTests (C:\Users\GAURAV 
+RATHOD\AppData\Local\npm-cache\_npx\e41f203b7505f1fb\node_modules\playwright\lib\cli\testActions.js:44:18)
+    at _Command.<anonymous> (C:\Users\GAURAV 
+RATHOD\AppData\Local\npm-cache\_npx\e41f203b7505f1fb\node_modules\playwright\lib\program.js:55:7) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}

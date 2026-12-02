@@ -1232,6 +1232,8 @@ export interface GeneratedReport {
   generatedDate: string;
   healthScore: number | null;
   healthStatus?: string;
+  confidence?: string;
+  coverageRatio?: number | null;
   risksCount: number | null;
   bottlenecksCount: number | null;
   executiveSummary: string;
@@ -1241,6 +1243,8 @@ export interface GeneratedReport {
 interface ReportHealth {
   score?: number;
   status?: string;
+  confidence?: string;
+  coverage_ratio?: number;
   risk_factors?: unknown[];
 }
 
@@ -1299,6 +1303,10 @@ function toReport(record: ReportRecord, project: string): GeneratedReport {
       : 'Date unavailable',
     healthScore: health?.score ?? record.health_score ?? record.score ?? null,
     healthStatus: health?.status ?? record.health_status,
+    confidence: typeof health?.confidence === 'string' && health.confidence.trim() ? health.confidence.trim() : undefined,
+    coverageRatio: typeof health?.coverage_ratio === 'number' && Number.isFinite(health.coverage_ratio)
+      ? health.coverage_ratio
+      : null,
     risksCount: record.risks?.length ?? health?.risk_factors?.length ?? record.risks_count ?? record.flags_count?.total ?? null,
     bottlenecksCount: prMetrics?.has_data === false ? null
       : prMetrics?.unreviewed_open_prs ?? prList?.length ?? record.bottlenecks_count ?? null,
