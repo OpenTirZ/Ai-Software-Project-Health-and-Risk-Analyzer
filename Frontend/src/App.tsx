@@ -146,7 +146,7 @@ function useRouteProject(): ProjectResponse {
 
 function ProjectOverviewRoute({ onNavigate, onRefreshProject }: { onNavigate: (view: PageView) => void; onRefreshProject: () => void }) {
   const project = useRouteProject();
-  return <ProjectOverview project={project} onNavigate={onNavigate} onRefreshProject={onRefreshProject} />;
+  return <ProjectOverview key={project.id} project={project} onNavigate={onNavigate} onRefreshProject={onRefreshProject} />;
 }
 
 function HealthAnalysisRoute({ onNavigate }: { onNavigate: (view: PageView) => void }) {
@@ -406,6 +406,7 @@ function AppRoutes() {
         dataSyncApi.syncIssues(activeProject.id),
         dataSyncApi.syncContributors(activeProject.id),
         dataSyncApi.syncMilestones(activeProject.id),
+        dataSyncApi.syncCiRuns(activeProject.id),
       ]);
       setSyncRevision(revision => revision + 1);
       await loadProjects();
@@ -483,7 +484,7 @@ function AppRoutes() {
         <Route path="projects/:id" element={
           <ProjectSelection projects={projects} activeProject={activeProject} loadingProjects={loadingProjects} onSelectProject={onSelectProjectObject} />
         }>
-          <Route path="overview" element={<div className="page-enter"><ProjectOverviewRoute onNavigate={handleNavigate} onRefreshProject={loadProjects} /></div>} />
+          <Route path="overview" element={<div className="page-enter"><ProjectOverviewRoute key={syncRevision} onNavigate={handleNavigate} onRefreshProject={loadProjects} /></div>} />
           <Route path="health" element={<div className="page-enter"><HealthAnalysisRoute onNavigate={handleNavigate} /></div>} />
           <Route path="risk" element={<div className="page-enter"><RiskAnalysisRoute onNavigate={handleNavigate} /></div>} />
           <Route path="contributors" element={<div className="page-enter"><ContributorsRoute onNavigate={handleNavigate} /></div>} />

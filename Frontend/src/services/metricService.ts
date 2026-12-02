@@ -9,6 +9,7 @@ import {
   dataSyncApi,
   type HealthSummaryData,
   type MetricsBreakdownData,
+  type WorkflowRun,
 } from './api';
 
 // ---------------------------------------------------------------------------
@@ -82,7 +83,26 @@ export interface SprintVelocity {
 // Service object
 // ---------------------------------------------------------------------------
 
+export interface WorkflowActivity {
+  recentRuns: WorkflowRun[];
+  mainFailures: number;
+}
+
 export const metricService = {
+  async fetchWorkflowActivity(projectId: string): Promise<WorkflowActivity> {
+    const runs = await dataSyncApi.getCiRuns(projectId);
+    const newestFirst = [...runs].sort((a, b) =>
+      (Date.parse(b.created_at ?? '') || 0) - (Date.parse(a.created_at ?? '') || 0)
+    );
+    let mainFailures = 0;
+    for (const run of newestFirst) {
+      if ((run.head_branch || run.branch) !== 'main' || run.status !== 'completed') continue;
+      if (run.conclusion !== 'failure') break;
+      mainFailures++;
+    }
+    return { recentRuns: newestFirst.slice(0, 5), mainFailures };
+  },
+
   /**
    * Fetch the health gauge + contributing factors for a project.
    */

@@ -948,6 +948,35 @@ export interface IndicatorDetail {
   flags: Array<any>;
 }
 
+export interface DevelopmentMomentumData extends IndicatorDetail {
+  details: {
+    commits_last_14_days: number;
+    commits_prev_14_days: number;
+    active_commit_days_last_30: number;
+    days_since_last_commit: number | null;
+  };
+}
+
+export interface CiCdHealthData extends IndicatorDetail {
+  details: {
+    workflow_success_rate: number | null;
+    total_runs?: number;
+    consecutive_failures: number;
+    default_branch: string | null;
+    average_duration_seconds: number | null;
+  };
+}
+
+export interface WorkflowRun {
+  branch?: string | null;
+  head_branch?: string | null;
+  run_id: string;
+  workflow_name?: string | null;
+  created_at?: string | null;
+  status?: string | null;
+  conclusion?: string | null;
+}
+
 export interface MetricsBreakdownData {
   project_id: string;
   project_name: string;
@@ -960,6 +989,8 @@ export interface MetricsBreakdownData {
     workload: IndicatorDetail;
     stale_issues: IndicatorDetail;
     schedule_risk: IndicatorDetail;
+    development_momentum?: DevelopmentMomentumData;
+    ci_cd_health?: CiCdHealthData;
   };
 }
 
@@ -1119,6 +1150,24 @@ export const dataSyncApi = {
     } finally {
       clearTimeout(timer);
     }
+  },
+
+  async getCiRuns(projectId: string): Promise<WorkflowRun[]> {
+    const token = localStorage.getItem('aegis_token');
+    const response = await fetch(`${API_BASE_URL}/projects/${projectId}/ci-runs`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!response.ok) throw new Error(`Failed to fetch workflow runs (${response.status})`);
+    return response.json();
+  },
+
+  async syncCiRuns(projectId: string): Promise<void> {
+    const token = localStorage.getItem('aegis_token');
+    const response = await fetch(`${API_BASE_URL}/projects/${projectId}/sync-ci-runs`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!response.ok) throw new Error(`Failed to sync workflow runs (${response.status})`);
   },
 
   async getMilestones(projectId: string): Promise<any[]> {
