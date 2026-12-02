@@ -29,7 +29,9 @@ report_schedules document shape:
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta, timezone
+import math
+import re
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Union
 
 from bson import ObjectId
@@ -100,6 +102,101 @@ def _schedule_to_document(schedule_data: Dict[str, Any]) -> Dict[str, Any]:
 # ---------------------------------------------------------------------------
 # REPORTS DAO
 # ---------------------------------------------------------------------------
+
+
+_PERSISTENCE_SECRET_PATTERNS = (
+    re.compile(r"(Bearer\s+)[A-Za-z0-9._\-]+", re.IGNORECASE),
+    re.compile(r"\b(?:sk|pk)-[A-Za-z0-9_\-]{8,}"),
+    re.compile(r"\bAIza[0-9A-Za-z_\-]{12,}"),
+    re.compile(r"(mongodb(?:\+srv)?://[^\s:@]+:)[^\s@]+(@)", re.IGNORECASE),
+    re.compile(
+        r"((?:api_key|OPENROUTER_API_KEY|GOOGLE_API_KEY|GEMINI_API_KEY|MONGO_URI|token|secret|password)\s*[=:]\s*)['\"]?[^\s'\",;]+['\"]?",
+        re.IGNORECASE,
+    ),
+)
+
+
+def _redact_persistence_text(value: str) -> str:
+    masked = value
+    for idx, pattern in enumerate(_PERSISTENCE_SECRET_PATTERNS):
+        if idx in (0, 4):
+            masked = pattern.sub(r"\1[REDACTED]", masked)
+        elif idx == 3:
+            masked = pattern.sub(r"\1[REDACTED]\2", masked)
+        else:
+            masked = pattern.sub("[REDACTED]", masked)
+    return masked
+
+
+def _json_safe_persistence_value(value: Any) -> Any:
+    if isinstance(value, float):
+        return value if math.isfinite(value) else None
+    if value is None or isinstance(value, (bool, int)):
+        return value
+    if isinstance(value, str):
+        return _redact_persistence_text(value)
+    if isinstance(value, (datetime, date)):
+        return value.isoformat()
+    if isinstance(value, ObjectId):
+        return str(value)
+    if isinstance(value, dict):
+        return {str(k): _json_safe_persistence_value(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple, set)):
+        return [_json_safe_persistence_value(item) for item in value]
+    return _redact_persistence_text(str(value))
+
+
+def _sanitize_diagnostics_for_persistence(
+    raw_diagnostics: Dict[str, Any],
+    raw_llm: Any = None,
+) -> Dict[str, Any]:
+    """Build a bounded, strict-JSON-safe, secret-free V3 diagnostics subdocument."""
+    diag: Dict[str, Any] = {}
+    for key in (
+        "pipeline_version",
+        "step_count",
+        "execution_stats",
+        "compaction_info",
+        "math_verification",
+    ):
+        if key in raw_diagnostics:
+            diag[key] = _json_safe_persistence_value(raw_diagnostics[key])
+
+    raw_trace = raw_diagnostics.get("node_trace")
+    if isinstance(raw_trace, list):
+        diag["node_trace"] = [
+            {
+                "node": _json_safe_persistence_value(entry.get("node")),
+                "order": _json_safe_persistence_value(entry.get("order")),
+                "started_at": _json_safe_persistence_value(entry.get("started_at")),
+                "ended_at": _json_safe_persistence_value(entry.get("ended_at")),
+                "duration_ms": _json_safe_persistence_value(entry.get("duration_ms")),
+                "status": _json_safe_persistence_value(entry.get("status")),
+                "success": bool(entry.get("success", False)),
+                "error": _json_safe_persistence_value(entry.get("error")),
+            }
+            for entry in raw_trace[:60]
+            if isinstance(entry, dict)
+        ]
+
+    if isinstance(raw_llm, dict):
+        diag["llm"] = {
+            key: _json_safe_persistence_value(raw_llm.get(key))
+            for key in (
+                "used",
+                "status",
+                "provider",
+                "model",
+                "raw_prompt_tokens",
+                "attempts",
+                "max_attempts",
+                "retried",
+                "retry_errors",
+                "message",
+            )
+            if key in raw_llm
+        }
+    return diag
 
 
 def save_report(
@@ -215,6 +312,11 @@ def save_report(
         "rawPromptTokens": raw_prompt_tokens,
         "createdAt": datetime.now(timezone.utc),
     }
+    if isinstance(report.get("diagnostics"), dict):
+        document["diagnostics"] = _sanitize_diagnostics_for_persistence(
+            report["diagnostics"],
+            report.get("llm"),
+        )
 
     try:
         result = reports_collection.insert_one(document)

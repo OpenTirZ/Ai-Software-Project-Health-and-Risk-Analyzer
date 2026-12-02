@@ -42,6 +42,20 @@ from Backend.persistence import (
     get_project_sprints,
     get_approved_appeal_flag_ids,
 )
+try:
+    from Backend.persistence import get_project_ci_runs
+except Exception:
+    try:
+        from Backend.persistence_ci import get_project_ci_runs
+    except Exception:
+        def get_project_ci_runs(project_id):
+            return []
+# aliases
+get_project_workflow_runs = get_project_ci_runs
+get_ci_runs = get_project_ci_runs
+get_ci_runs_for_project = get_project_ci_runs
+get_workflow_runs = get_project_ci_runs
+list_project_ci_runs = get_project_ci_runs
 
 logger = logging.getLogger(__name__)
 
@@ -248,6 +262,12 @@ def get_health_summary_endpoint(
         id, current_user
     )
 
+    try:
+        ci_runs = get_project_ci_runs(id) or []
+    except Exception as e:
+        logger.warning("Could not fetch CI runs for %s: %s", id, e)
+        ci_runs = []
+
     summary = build_health_summary(
         project=project,
         commits=commits,
@@ -255,6 +275,7 @@ def get_health_summary_endpoint(
         pull_requests=pull_requests,
         issues=issues,
         sprints=sprints,
+        ci_runs=ci_runs,
     )
 
     # An approved appeal suppresses only the contested flag; source telemetry
@@ -292,6 +313,12 @@ def get_metrics_breakdown_endpoint(
         id, current_user
     )
 
+    try:
+        ci_runs = get_project_ci_runs(id) or []
+    except Exception as e:
+        logger.warning("Could not fetch CI runs for %s: %s", id, e)
+        ci_runs = []
+
     breakdown = build_metrics_breakdown(
         project=project,
         commits=commits,
@@ -299,6 +326,7 @@ def get_metrics_breakdown_endpoint(
         pull_requests=pull_requests,
         issues=issues,
         sprints=sprints,
+        ci_runs=ci_runs,
     )
 
     # Suppress flags whose appeals have been approved.

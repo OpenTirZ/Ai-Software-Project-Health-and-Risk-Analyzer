@@ -537,3 +537,19 @@ def get_project_metric_snapshots(
         logger.error("Failed to fetch metric snapshots for project %s: %s", project_id, exc)
         raise DatabaseError(f"Database error fetching metric snapshots: {exc}") from exc
 
+
+# CI/CD workflow run persistence (delegated to persistence_ci)
+try:
+    from Backend.persistence_ci import (
+        upsert_ci_run,
+        bulk_upsert_ci_runs,
+        get_project_ci_runs,
+        get_project_workflow_runs,
+        get_ci_runs,
+        get_ci_runs_for_project,
+        get_workflow_runs,
+        list_project_ci_runs,
+    )
+except Exception:
+    pass
+

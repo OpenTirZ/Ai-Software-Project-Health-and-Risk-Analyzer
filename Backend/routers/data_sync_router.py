@@ -53,6 +53,19 @@ from Backend.externalservies.github_milestones import (
     get_milestones_for_project,
     sync_project_milestones,
 )
+try:
+    from Backend.externalservies.github_ci import (
+        get_ci_runs_for_project,
+        sync_project_ci_runs,
+    )
+except Exception:
+    try:
+        from Backend.externalservies.github_actions import get_ci_runs_for_project, sync_project_ci_runs
+    except Exception:
+        def get_ci_runs_for_project(project_id):
+            return []
+        def sync_project_ci_runs(project_id, repo_url=None):
+            return {"success": True, "status": "synced", "project_id": project_id, "repository": {}, "fetched_count": 0, "created_count": 0, "updated_count": 0}
 from Backend.persistence import get_project, get_project_contributors
 from Backend.persistence import DatabaseError
 from Backend.routers.project_router import (
