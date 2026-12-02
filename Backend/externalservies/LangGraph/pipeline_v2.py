@@ -1123,6 +1123,19 @@ def _build_risk_factors(
 # AI narrative — OpenRouter / Gemini chat models with deterministic fallback
 # ---------------------------------------------------------------------------
 
+def _get_llm_timeout_seconds() -> int:
+    """Resolve bounded LLM request timeout so cloud proxies do not time out first."""
+    raw = os.getenv("LLM_TIMEOUT_SECONDS", "").strip()
+    if raw:
+        try:
+            parsed = int(raw)
+            if 5 <= parsed <= 60:
+                return parsed
+        except ValueError:
+            pass
+    return 15
+
+
 def _build_chat_model():
     """Return (provider_name, model_name, chat_model) or (None, model, None).
 
@@ -1131,6 +1144,8 @@ def _build_chat_model():
       2. OPENROUTER_API_KEY -> OpenRouter (OpenAI-compatible) chat model.
       3. Neither -> None; the node uses the local deterministic fallback.
     """
+    timeout_seconds = _get_llm_timeout_seconds()
+
     gemini_key = (os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY") or "").strip()
     if gemini_key:
         try:
@@ -1141,8 +1156,8 @@ def _build_chat_model():
                 model=model_name,
                 google_api_key=gemini_key,
                 temperature=0.7,
-                max_retries=1,
-                timeout=45,
+                max_retries=0,
+                timeout=timeout_seconds,
             )
         except ImportError:
             pass  # package not installed; fall through to OpenRouter
@@ -1156,8 +1171,8 @@ def _build_chat_model():
         base_url=OPENROUTER_BASE_URL,
         api_key=openrouter_key,
         temperature=0.7,
-        timeout=45,
-        max_retries=1,
+        timeout=timeout_seconds,
+        max_retries=0,
         # OpenRouter-compatible JSON mode. The pipeline still validates the
         # response and falls back if a provider ignores this option.
         model_kwargs={"response_format": {"type": "json_object"}},

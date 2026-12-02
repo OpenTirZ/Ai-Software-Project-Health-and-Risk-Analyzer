@@ -569,6 +569,14 @@ class TestGenerateAiReport:
         assert provider == "openrouter"
         assert model_name == "google/gemma-4-31b-it:free"
         assert chat_model.model_name == "google/gemma-4-31b-it:free"
+        assert chat_model.max_retries == 0
+        assert chat_model.request_timeout == 15
+
+    def test_llm_timeout_env_override_and_fallback(self, monkeypatch):
+        monkeypatch.setenv("LLM_TIMEOUT_SECONDS", "20")
+        assert pipeline_v2._get_llm_timeout_seconds() == 20
+        monkeypatch.setenv("LLM_TIMEOUT_SECONDS", "invalid")
+        assert pipeline_v2._get_llm_timeout_seconds() == 15
 
     def test_success_path_validates_and_captures_tokens(self, monkeypatch):
         state = health_state()
