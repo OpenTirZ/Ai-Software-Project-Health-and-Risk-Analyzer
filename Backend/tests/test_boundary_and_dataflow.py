@@ -79,12 +79,33 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 _PIPELINE_V2_PATH = (
     _REPO_ROOT / "Backend" / "externalservies" / "LangGraph" / "pipeline_v2.py"
 )
+_MISSING_ATTR = object()
+
+
+def _is_module_available(pkg: str) -> bool:
+    """
+    Safely check whether `pkg` is already loaded or importable without calling
+    `importlib.util.find_spec()` on a submodule whose parent in `sys.modules`
+    is a non-package stub (missing `__path__`).
+    """
+    if pkg in sys.modules:
+        return True
+    if "." in pkg:
+        parent_name = pkg.rsplit(".", 1)[0]
+        parent_mod = sys.modules.get(parent_name)
+        if parent_mod is not None and not hasattr(parent_mod, "__path__"):
+            return False
+    try:
+        return importlib.util.find_spec(pkg) is not None
+    except (ModuleNotFoundError, ValueError):
+        return False
 
 
 def _load_pipeline_v2_module():
     """
     Load pipeline_v2.py in isolation, stubbing only genuinely missing optional
-    LLM/LangGraph packages during module import and restoring sys.modules after.
+    LLM/LangGraph packages during module import and restoring sys.modules and
+    parent-module attributes after.
     """
     module_name = "_bva_pipeline_v2"
     existing = sys.modules.get(module_name)
@@ -100,12 +121,17 @@ def _load_pipeline_v2_module():
         "langchain_openai",
     )
     saved_modules: dict[str, Any] = {}
+    saved_parent_attrs: list[tuple[types.ModuleType, str, Any]] = []
     injected: list[str] = []
 
     try:
         for pkg in optional_packages:
-            if importlib.util.find_spec(pkg) is None and pkg not in sys.modules:
+            if not _is_module_available(pkg):
                 stub = types.ModuleType(pkg)
+                if "." not in pkg:
+                    stub.__path__ = []
+                    stub.__package__ = pkg
+
                 if pkg == "langgraph.graph":
                     stub.END = "END"
                     stub.START = "START"
@@ -140,6 +166,15 @@ def _load_pipeline_v2_module():
                 sys.modules[pkg] = stub
                 injected.append(pkg)
 
+                if "." in pkg:
+                    parent_name, child_attr = pkg.rsplit(".", 1)
+                    parent_mod = sys.modules.get(parent_name)
+                    if parent_mod is not None:
+                        saved_parent_attrs.append(
+                            (parent_mod, child_attr, getattr(parent_mod, child_attr, _MISSING_ATTR))
+                        )
+                        setattr(parent_mod, child_attr, stub)
+
         spec = importlib.util.spec_from_file_location(module_name, _PIPELINE_V2_PATH)
         if spec is None or spec.loader is None:
             raise ImportError(f"Unable to load pipeline_v2 from {_PIPELINE_V2_PATH}")
@@ -148,7 +183,13 @@ def _load_pipeline_v2_module():
         spec.loader.exec_module(module)
         return module
     finally:
-        for pkg in injected:
+        for parent_mod, child_attr, prev_attr in reversed(saved_parent_attrs):
+            if prev_attr is _MISSING_ATTR:
+                if hasattr(parent_mod, child_attr):
+                    delattr(parent_mod, child_attr)
+            else:
+                setattr(parent_mod, child_attr, prev_attr)
+        for pkg in reversed(injected):
             prev = saved_modules.get(pkg)
             if prev is None:
                 sys.modules.pop(pkg, None)
