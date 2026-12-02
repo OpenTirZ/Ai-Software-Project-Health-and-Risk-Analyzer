@@ -25,6 +25,7 @@ from Backend.database import (
     audit_logs_collection,
     contributors_collection,
     milestones_collection,
+    ci_runs_collection,
     metric_snapshots_collection,
     report_schedules_collection,
     appeals_collection,

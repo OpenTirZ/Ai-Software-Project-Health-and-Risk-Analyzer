@@ -13,6 +13,7 @@ STATUS_GOOD = "Good"
 STATUS_CAUTION = "Caution"
 STATUS_AT_RISK = "At Risk"
 STATUS_INSUFFICIENT = "Insufficient Data"
+ACTIVE_RUN_STATUSES = {"in_progress", "queued", "waiting", "pending", "requested"}
 
 
 def _parse_datetime(val: Any) -> Optional[datetime]:
@@ -144,12 +145,12 @@ def compute_ci_health_indicator(
 
     db_branch = _determine_default_branch(valid_runs, default_branch)
 
-    # completed runs for success rate
-    completed = [r for r in valid_runs if _run_status(r) == "completed" or _run_conclusion(r) != ""]
-    # if status missing but conclusion present, included above; if no status, treat as completed if conclusion present
-    # fallback: if no completed detected, treat all runs with conclusion as completed
-    if not completed:
-        completed = [r for r in valid_runs if _run_conclusion(r) != ""]
+    # Completed runs only: exclude in-progress/queued/waiting/pending/requested runs
+    completed = [
+        r for r in valid_runs
+        if _run_status(r) not in ACTIVE_RUN_STATUSES
+        and (_run_status(r) == "completed" or _run_conclusion(r) != "")
+    ]
 
     success_count = sum(1 for r in completed if _run_conclusion(r) == "success")
     total_completed = len(completed)
@@ -158,13 +159,19 @@ def compute_ci_health_indicator(
     else:
         success_rate = None
 
-    # consecutive failures on default branch
-    default_runs = [r for r in valid_runs if _run_branch(r) == db_branch]
-    # sort by created/updated
+    # Consecutive failures on default branch starting from the newest completed run
     def sort_key(r):
-        dt = _parse_datetime(r.get("created_at") or r.get("createdAt") or r.get("run_started_at") or r.get("updated_at"))
+        dt = _parse_datetime(
+            r.get("created_at")
+            or r.get("createdAt")
+            or r.get("run_started_at")
+            or r.get("started_at")
+            or r.get("updated_at")
+        )
         return dt or datetime.min.replace(tzinfo=timezone.utc)
-    default_runs_sorted = sorted(default_runs, key=sort_key)
+
+    default_completed_runs = [r for r in completed if _run_branch(r) == db_branch]
+    default_runs_sorted = sorted(default_completed_runs, key=sort_key)
     consecutive_failures = 0
     for r in reversed(default_runs_sorted):
         if _run_conclusion(r) == "failure":
@@ -172,31 +179,22 @@ def compute_ci_health_indicator(
         else:
             break
 
-    # durations
-    durations = []
-    for r in valid_runs:
-        d = _run_duration_seconds(r)
-        if d is not None:
-            durations.append(d)
+    # Durations & duration trend from completed runs only
+    ordered_completed = sorted(completed, key=sort_key)
+    durations = [x for x in (_run_duration_seconds(r) for r in ordered_completed) if x is not None]
     avg_duration = (sum(durations) / len(durations)) if durations else None
 
-    # duration trend
     duration_trend = "unknown"
     if len(durations) >= 4:
         half = len(durations) // 2
-        # chronological order by created
-        ordered = sorted(valid_runs, key=sort_key)
-        ordered_durs = [x for x in (_run_duration_seconds(r) for r in ordered) if x is not None]
-        if len(ordered_durs) >= 4:
-            h = len(ordered_durs) // 2
-            first_avg = sum(ordered_durs[:h]) / h
-            second_avg = sum(ordered_durs[h:]) / (len(ordered_durs) - h)
-            if second_avg > first_avg * 1.1:
-                duration_trend = "increasing"
-            elif second_avg < first_avg * 0.9:
-                duration_trend = "decreasing"
-            else:
-                duration_trend = "stable"
+        first_avg = sum(durations[:half]) / half
+        second_avg = sum(durations[half:]) / (len(durations) - half)
+        if second_avg > first_avg * 1.1:
+            duration_trend = "increasing"
+        elif second_avg < first_avg * 0.9:
+            duration_trend = "decreasing"
+        else:
+            duration_trend = "stable"
 
     flags = []
     if consecutive_failures >= 2:

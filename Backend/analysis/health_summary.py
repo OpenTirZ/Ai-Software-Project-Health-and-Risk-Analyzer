@@ -831,11 +831,13 @@ def build_metrics_breakdown(
     workflow_runs: Optional[List[Dict[str, Any]]] = None,
     default_branch: Optional[str] = None,
     thresholds: Optional[Dict[str, Any]] = None,
+    now: Optional[datetime] = None,
 ) -> Dict[str, Any]:
     """
     Construct granular indicator breakdown response for a project.
     Matches GET /api/projects/{id}/metrics/breakdown specification.
     """
+    current_time = _parse_datetime(now) or datetime.now(timezone.utc)
     if ci_runs is None:
         ci_runs = workflow_runs
 
@@ -848,12 +850,12 @@ def build_metrics_breakdown(
     if default_branch is None:
         default_branch = project.get("default_branch") or project.get("defaultBranch")
 
-    bottlenecks = compute_bottlenecks_indicator(pull_requests, merged_thresholds)
+    bottlenecks = compute_bottlenecks_indicator(pull_requests, merged_thresholds, now=current_time)
     workload = compute_workload_indicator(commits, contributors, merged_thresholds)
-    stale_issues = compute_stale_issues_indicator(issues, merged_thresholds)
-    schedule_risk = compute_schedule_risk_indicator(sprints=sprints, issues=issues, thresholds=merged_thresholds)
-    development_momentum = compute_development_momentum_indicator(commits, contributors)
-    ci_cd_health = compute_ci_health_indicator(ci_runs, default_branch=default_branch, project=project)
+    stale_issues = compute_stale_issues_indicator(issues, merged_thresholds, now=current_time)
+    schedule_risk = compute_schedule_risk_indicator(sprints=sprints, issues=issues, thresholds=merged_thresholds, now=current_time)
+    development_momentum = compute_development_momentum_indicator(commits, contributors, now=current_time)
+    ci_cd_health = compute_ci_health_indicator(ci_runs, default_branch=default_branch, project=project, now=current_time)
 
     composite = aggregate_health_score(bottlenecks, workload, stale_issues, schedule_risk, development_momentum, ci_cd_health)
     project_id = str(project.get("_id") or project.get("id") or "")
