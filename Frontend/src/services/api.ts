@@ -988,7 +988,6 @@ export interface MetricsBreakdownData {
     bottlenecks: IndicatorDetail;
     workload: IndicatorDetail;
     stale_issues: IndicatorDetail;
-    schedule_risk: IndicatorDetail;
     development_momentum?: DevelopmentMomentumData;
     ci_cd_health?: CiCdHealthData;
   };

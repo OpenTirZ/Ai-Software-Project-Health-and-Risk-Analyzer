@@ -518,127 +518,13 @@ def compute_stale_issues_indicator(
 
 
 # ---------------------------------------------------------------------------
-# 4. Schedule Risk Indicator (Milestones & Sprint Velocity)
-# ---------------------------------------------------------------------------
-
-def compute_schedule_risk_indicator(
-    sprints: Optional[List[Dict[str, Any]]] = None,
-    milestones: Optional[List[Dict[str, Any]]] = None,
-    issues: Optional[List[Dict[str, Any]]] = None,
-    thresholds: Optional[Dict[str, Any]] = None,
-    now: Optional[datetime] = None,
-) -> Dict[str, Any]:
-    """
-    Evaluate indicative schedule risk from sprints or milestones.
-    Gracefully handles 'Insufficient Data' states when milestone or sprint
-    tracking is not configured or data is missing.
-    """
-    current_time = _parse_datetime(now) or datetime.now(timezone.utc)
-    sprints_list = sprints or []
-    milestones_list = milestones or []
-
-    # If neither sprints nor milestones are configured, return Insufficient Data
-    if not sprints_list and not milestones_list:
-        return {
-            "score": None,
-            "status": STATUS_INSUFFICIENT,
-            "data_status": "insufficient_data",
-            "weight": 0.25,
-            "details": {
-                "message": "No milestone, sprint, or velocity tracking data configured for this repository.",
-                "milestones_count": 0,
-                "sprints_count": 0,
-            },
-            "flags": [],
-        }
-
-    overdue_milestones = []
-    total_planned = 0
-    total_completed = 0
-
-    for ms in milestones_list:
-        open_issues = int(ms.get("open_issues", 0))
-        closed_issues = int(ms.get("closed_issues", 0))
-        total_planned += (open_issues + closed_issues)
-        total_completed += closed_issues
-
-        due_on = _parse_datetime(ms.get("due_on") or ms.get("due_date"))
-        state = str(ms.get("state", "open")).lower()
-        if due_on and due_on < current_time and state == "open" and open_issues > 0:
-            overdue_milestones.append({
-                "title": ms.get("title", "Milestone"),
-                "due_on": due_on.isoformat(),
-                "open_issues": open_issues,
-            })
-
-    for sp in sprints_list:
-        total_planned += int(sp.get("total_points") or sp.get("planned_tasks") or 0)
-        total_completed += int(sp.get("completed_points") or sp.get("completed_tasks") or 0)
-        end_date = _parse_datetime(sp.get("end_date"))
-        if end_date and end_date < current_time and str(sp.get("status", "")).lower() == "active":
-            overdue_milestones.append({
-                "title": sp.get("name", "Sprint"),
-                "due_on": end_date.isoformat(),
-                "open_issues": total_planned - total_completed,
-            })
-
-    flags = []
-    score = 100.0
-
-    if overdue_milestones:
-        score = max(20.0, round(100.0 - (len(overdue_milestones) * 35.0), 1))
-        flags.append({
-            "id": "flag_schedule_slippage_overdue",
-            "type": "schedule_risk",
-            "severity": "high",
-            "message": f"{len(overdue_milestones)} active milestone(s) or sprint(s) are past their target delivery date with uncompleted work.",
-            "evidence": {"overdue_items": overdue_milestones},
-        })
-    elif total_planned > 0:
-        completion_ratio = total_completed / total_planned
-        score = round(completion_ratio * 100.0, 1)
-        if completion_ratio < 0.40:
-            flags.append({
-                "id": "flag_slow_sprint_velocity",
-                "type": "schedule_risk",
-                "severity": "medium",
-                "message": f"Milestone task completion velocity is currently low ({round(completion_ratio * 100, 1)}% complete).",
-                "evidence": {
-                    "completed_tasks": total_completed,
-                    "total_tasks": total_planned,
-                },
-            })
-    else:
-        # Milestones exist but contain no tasks
-        score = 80.0
-
-    score = max(0.0, min(100.0, round(score, 1)))
-
-    return {
-        "score": score,
-        "status": _classify_score(score),
-        "data_status": "available",
-        "weight": 0.25,
-        "details": {
-            "milestones_count": len(milestones_list),
-            "sprints_count": len(sprints_list),
-            "total_planned_items": total_planned,
-            "total_completed_items": total_completed,
-            "overdue_count": len(overdue_milestones),
-        },
-        "flags": flags,
-    }
-
-
-# ---------------------------------------------------------------------------
-# 5. Composite Health Aggregator (Dynamic Re-weighting Engine)
+# 4. Composite Health Aggregator (Dynamic Re-weighting Engine)
 # ---------------------------------------------------------------------------
 
 def aggregate_health_score(
     bottlenecks: Dict[str, Any] = None,
     workload: Dict[str, Any] = None,
     stale_issues: Dict[str, Any] = None,
-    schedule_risk: Dict[str, Any] = None,
     development_momentum: Dict[str, Any] = None,
     ci_cd_health: Dict[str, Any] = None,
     *args, **kwargs,
@@ -650,14 +536,13 @@ def aggregate_health_score(
     """
     def _norm(ind):
         if not isinstance(ind, dict):
-            return {"score": None, "status": STATUS_INSUFFICIENT, "data_status": "insufficient_data", "weight": 0.25, "details": {}, "flags": []}
+            return {"score": None, "status": STATUS_INSUFFICIENT, "data_status": "insufficient_data", "weight": 0.2, "details": {}, "flags": []}
         return ind
 
     indicators = {
         "bottlenecks": _norm(bottlenecks),
         "workload": _norm(workload),
         "stale_issues": _norm(stale_issues),
-        "schedule_risk": _norm(schedule_risk),
     }
     if development_momentum is not None:
         indicators["development_momentum"] = _norm(development_momentum)
@@ -765,11 +650,10 @@ def build_health_summary(
     bottlenecks = compute_bottlenecks_indicator(pull_requests, merged_thresholds, now=current_time)
     workload = compute_workload_indicator(commits, contributors, merged_thresholds)
     stale_issues = compute_stale_issues_indicator(issues, merged_thresholds, now=current_time)
-    schedule_risk = compute_schedule_risk_indicator(sprints=sprints, issues=issues, thresholds=merged_thresholds, now=current_time)
     development_momentum = compute_development_momentum_indicator(commits, contributors, now=current_time)
     ci_cd_health = compute_ci_health_indicator(ci_runs, default_branch=default_branch, project=project, now=current_time)
 
-    composite = aggregate_health_score(bottlenecks, workload, stale_issues, schedule_risk, development_momentum, ci_cd_health)
+    composite = aggregate_health_score(bottlenecks, workload, stale_issues, development_momentum, ci_cd_health)
 
     # Determine data freshness
     last_synced_at = (
@@ -798,7 +682,6 @@ def build_health_summary(
         "contributors": "available" if contributors else "insufficient_data",
         "pull_requests": bottlenecks["data_status"],
         "issues": stale_issues["data_status"],
-        "schedule_risk": schedule_risk["data_status"],
         "development_momentum": development_momentum["data_status"],
         "ci_cd_health": ci_cd_health["data_status"],
     }
@@ -854,11 +737,10 @@ def build_metrics_breakdown(
     bottlenecks = compute_bottlenecks_indicator(pull_requests, merged_thresholds, now=current_time)
     workload = compute_workload_indicator(commits, contributors, merged_thresholds)
     stale_issues = compute_stale_issues_indicator(issues, merged_thresholds, now=current_time)
-    schedule_risk = compute_schedule_risk_indicator(sprints=sprints, issues=issues, thresholds=merged_thresholds, now=current_time)
     development_momentum = compute_development_momentum_indicator(commits, contributors, now=current_time)
     ci_cd_health = compute_ci_health_indicator(ci_runs, default_branch=default_branch, project=project, now=current_time)
 
-    composite = aggregate_health_score(bottlenecks, workload, stale_issues, schedule_risk, development_momentum, ci_cd_health)
+    composite = aggregate_health_score(bottlenecks, workload, stale_issues, development_momentum, ci_cd_health)
     project_id = str(project.get("_id") or project.get("id") or "")
 
     return {
@@ -872,7 +754,6 @@ def build_metrics_breakdown(
             "bottlenecks": bottlenecks,
             "workload": workload,
             "stale_issues": stale_issues,
-            "schedule_risk": schedule_risk,
             "development_momentum": development_momentum,
             "ci_cd_health": ci_cd_health,
         },

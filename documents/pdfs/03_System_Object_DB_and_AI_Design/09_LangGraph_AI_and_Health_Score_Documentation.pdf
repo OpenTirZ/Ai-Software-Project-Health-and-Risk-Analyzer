@@ -1093,7 +1093,7 @@ endobj
 /Prev 104 0 R
 /Dest [ 51 0 R /Fit ]
 /Parent 90 0 R
-/Title (3\0562 Aggregation with dynamic re\055weighting \050aggregate\137health\137score\054 health\137summary\056py\072637\055726\051)
+/Title (3\0562 Aggregation with dynamic re\055weighting \050aggregate\137health\137score\054 health\137summary\056py\051)
 >>
 endobj
 106 0 obj
@@ -1133,7 +1133,7 @@ endobj
 110 0 obj
 <<
 /Next 111 0 R
-/Dest [ 57 0 R /Fit ]
+/Dest [ 55 0 R /Fit ]
 /Parent 91 0 R
 /Prev 109 0 R
 /Title (4\0563 Workload \057 bus\055factor engine \050Backend\057analysis\057workload\137engine\056py\051)
@@ -1168,10 +1168,10 @@ endobj
 114 0 obj
 <<
 /Author ()
-/CreationDate (D\07220261203035736\05305\04700\047)
+/CreationDate (D\07220261203044448\05305\04700\047)
 /Creator (\050unspecified\051)
 /Keywords ()
-/ModDate (D\07220261203035736\05305\04700\047)
+/ModDate (D\07220261203044448\05305\04700\047)
 /Producer (xhtml2pdf \074https\072\057\057github\056com\057xhtml2pdf\057xhtml2pdf\057\076)
 /Subject ()
 /Title (LangGraph AI Pipeline \046 Health Score Documentation)
@@ -14382,7 +14382,7 @@ endstream
 endobj
 152 0 obj
 <<
-/Length 17868
+/Length 18031
 >>
 stream
 q
@@ -14640,10 +14640,10 @@ n 189.036 4.04425 81.84 7.2 re f*
 Q
 q
 .972549 .980392 .988235 rg
-n 275.88 4.04425 93 7.2 re f*
+n 275.88 4.04425 63.24 7.2 re f*
 Q
 .84375 w
-BT 1 0 0 1 0 6.138 Tm 12.6 TL /F2 9 Tf .058824 .090196 .164706 rg (3.2 Aggregation with dynamic re-weighting \() Tj /F5 6.2 Tf (aggregate_health_score) Tj /F2 9 Tf (, ) Tj /F5 6.2 Tf (health_summary.py:637-726) Tj /F2 9 Tf (\)) Tj T* ET
+BT 1 0 0 1 0 6.138 Tm 12.6 TL /F2 9 Tf .058824 .090196 .164706 rg (3.2 Aggregation with dynamic re-weighting \() Tj /F5 6.2 Tf (aggregate_health_score) Tj /F2 9 Tf (, ) Tj /F5 6.2 Tf (health_summary.py) Tj /F2 9 Tf (\)) Tj T* ET
 Q
 Q
 q
@@ -14656,41 +14656,49 @@ q
 q
 q
 .972549 .980392 .988235 rg
-n 58.7776 38.03865 40.92 7.2 re f*
+n 86.5756 38.03865 40.92 7.2 re f*
 Q
 q
 .972549 .980392 .988235 rg
-n 104.2568 38.03865 29.76 7.2 re f*
+n 132.0548 38.03865 29.76 7.2 re f*
 Q
 q
 .972549 .980392 .988235 rg
-n 138.576 38.03865 44.64 7.2 re f*
+n 166.374 38.03865 44.64 7.2 re f*
 Q
 q
 .972549 .980392 .988235 rg
-n 187.7752 38.03865 48.36 7.2 re f*
+n 215.5732 38.03865 74.4 7.2 re f*
 Q
 q
 .972549 .980392 .988235 rg
-n 240.6944 38.03865 74.4 7.2 re f*
-Q
-q
-.972549 .980392 .988235 rg
-n 319.6536 38.03865 44.64 7.2 re f*
+n 310.4896 38.03865 44.64 7.2 re f*
 Q
 .76875 w
 q
 .972549 .980392 .988235 rg
-n 226.5086 26.55865 59.52 7.2 re f*
+n 0 26.55865 111.6 7.2 re f*
 Q
 q
 .972549 .980392 .988235 rg
-n 297.8776 26.55865 14.88 7.2 re f*
+n 129.8368 26.55865 70.68 7.2 re f*
+Q
+q
+.972549 .980392 .988235 rg
+n 231.0536 26.55865 48.36 7.2 re f*
+Q
+.76875 w
+q
+.972549 .980392 .988235 rg
+n 27.798 15.07865 59.52 7.2 re f*
+Q
+q
+.972549 .980392 .988235 rg
+n 99.167 15.07865 14.88 7.2 re f*
 Q
 .76875 w
 .76875 w
-.76875 w
-BT 1 0 0 1 0 40.0324 Tm 11.48 TL /F1 8.2 Tf .058824 .090196 .164706 rg (Six indicators -- ) Tj /F3 6.2 Tf (bottlenecks) Tj /F1 8.2 Tf (, ) Tj /F3 6.2 Tf (workload) Tj /F1 8.2 Tf (, ) Tj /F3 6.2 Tf (stale_issues) Tj /F1 8.2 Tf (, ) Tj /F3 6.2 Tf (schedule_risk) Tj /F1 8.2 Tf (, ) Tj /F3 6.2 Tf (development_momentum) Tj /F1 8.2 Tf (, ) Tj /F3 6.2 Tf (ci_cd_health) Tj /F1 8.2 Tf ( \(the last two included when their) Tj T* (engines are importable, lines 662-665\). Each indicator returns ) Tj /F3 6.2 Tf (score in [0,100]) Tj /F1 8.2 Tf ( or ) Tj /F3 6.2 Tf (None) Tj /F1 8.2 Tf ( \(= insufficient data\). Weights are ) Tj /F2 8.2 Tf (re-normalised) Tj T* (equally over valid indicators only) Tj /F1 8.2 Tf ( -- missing sources are excluded rather than scored as zero \(the module docstring, lines 16-17,) Tj T* (states this rationale explicitly\):) Tj T* ET
+BT 1 0 0 1 0 40.0324 Tm 11.48 TL /F1 8.2 Tf .058824 .090196 .164706 rg (Five active indicators -- ) Tj /F3 6.2 Tf (bottlenecks) Tj /F1 8.2 Tf (, ) Tj /F3 6.2 Tf (workload) Tj /F1 8.2 Tf (, ) Tj /F3 6.2 Tf (stale_issues) Tj /F1 8.2 Tf (, ) Tj /F3 6.2 Tf (development_momentum) Tj /F1 8.2 Tf (, and ) Tj /F3 6.2 Tf (ci_cd_health) Tj /F1 8.2 Tf ( \(the last two included via) Tj T* /F3 6.2 Tf (development_momentum_engine.py) Tj /F1 8.2 Tf ( and ) Tj /F3 6.2 Tf (ci_health_engine.py) Tj /F1 8.2 Tf (; legacy ) Tj /F3 6.2 Tf (schedule_risk) Tj /F1 8.2 Tf ( was removed from the active pipeline\). Each indicator) Tj T* (returns ) Tj /F3 6.2 Tf (score in [0,100]) Tj /F1 8.2 Tf ( or ) Tj /F3 6.2 Tf (None) Tj /F1 8.2 Tf ( \(= insufficient data\). Weights are ) Tj /F2 8.2 Tf (re-normalised equally over valid indicators only) Tj /F1 8.2 Tf ( -- missing) Tj T* (sources are excluded rather than scored as zero:) Tj T* ET
 Q
 Q
 q
@@ -14707,7 +14715,7 @@ q
 q
 q
 .972549 .980392 .988235 rg
-n 0 102.8365 100.44 7.2 re f*
+n 0 102.8365 70.68 7.2 re f*
 Q
 .58125 w
 q
@@ -14717,7 +14725,7 @@ Q
 .58125 w
 q
 .972549 .980392 .988235 rg
-n 0 85.47645 282.72 7.2 re f*
+n 0 85.47645 275.28 7.2 re f*
 Q
 .58125 w
 q
@@ -14760,7 +14768,7 @@ q
 n 0 16.03645 223.2 7.2 re f*
 Q
 .58125 w
-BT 1 0 0 1 0 104.5802 Tm 8.68 TL /F3 6.2 Tf .058824 .090196 .164706 rg (#) Tj ( ) Tj (health_summary.py:693-704) Tj  T* (num_valid) Tj ( ) Tj (=) Tj ( ) Tj (len\(valid_indicators\)) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj (#) Tj ( ) Tj (indicators) Tj ( ) Tj (whose) Tj ( ) Tj (score) Tj ( ) Tj (is) Tj ( ) Tj (not) Tj ( ) Tj (None) Tj  T* (normalized_weight) Tj ( ) Tj (=) Tj ( ) Tj (round\(1.0) Tj ( ) Tj (/) Tj ( ) Tj (num_valid,) Tj ( ) Tj (4\)) Tj ( ) Tj ( ) Tj (#) Tj ( ) Tj (e.g.) Tj ( ) Tj (6) Tj ( ) Tj (valid) Tj ( ) Tj (-) Tj (>) Tj ( ) Tj (0.1667) Tj ( ) Tj (each) Tj  T* (weighted_score) Tj ( ) Tj (=) Tj ( ) Tj (0.0) Tj  T* (for) Tj ( ) Tj (name) Tj ( ) Tj (in) Tj ( ) Tj (indicators:) Tj  T* ( ) Tj ( ) Tj ( ) Tj ( ) Tj (if) Tj ( ) Tj (name) Tj ( ) Tj (in) Tj ( ) Tj (valid_indicators:) Tj  T* ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj (weights_used[name]) Tj ( ) Tj (=) Tj ( ) Tj (normalized_weight) Tj  T* ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj (weighted_score) Tj ( ) Tj (+=) Tj ( ) Tj (valid_indicators[name][) Tj (") Tj (score) Tj (") Tj (]) Tj ( ) Tj (*) Tj ( ) Tj (normalized_weight) Tj  T* ( ) Tj ( ) Tj ( ) Tj ( ) Tj (else:) Tj  T* ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj (weights_used[name]) Tj ( ) Tj (=) Tj ( ) Tj (0.0) Tj  T* (final_score) Tj ( ) Tj (=) Tj ( ) Tj (max\(0.0,) Tj ( ) Tj (min\(100.0,) Tj ( ) Tj (round\(weighted_score,) Tj ( ) Tj (1\)\)\)) Tj  T* ET
+BT 1 0 0 1 0 104.5802 Tm 8.68 TL /F3 6.2 Tf .058824 .090196 .164706 rg (#) Tj ( ) Tj (health_summary.py) Tj  T* (num_valid) Tj ( ) Tj (=) Tj ( ) Tj (len\(valid_indicators\)) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj (#) Tj ( ) Tj (indicators) Tj ( ) Tj (whose) Tj ( ) Tj (score) Tj ( ) Tj (is) Tj ( ) Tj (not) Tj ( ) Tj (None) Tj  T* (normalized_weight) Tj ( ) Tj (=) Tj ( ) Tj (round\(1.0) Tj ( ) Tj (/) Tj ( ) Tj (num_valid,) Tj ( ) Tj (4\)) Tj ( ) Tj ( ) Tj (#) Tj ( ) Tj (e.g.) Tj ( ) Tj (5) Tj ( ) Tj (valid) Tj ( ) Tj (-) Tj (>) Tj ( ) Tj (0.20) Tj ( ) Tj (each) Tj  T* (weighted_score) Tj ( ) Tj (=) Tj ( ) Tj (0.0) Tj  T* (for) Tj ( ) Tj (name) Tj ( ) Tj (in) Tj ( ) Tj (indicators:) Tj  T* ( ) Tj ( ) Tj ( ) Tj ( ) Tj (if) Tj ( ) Tj (name) Tj ( ) Tj (in) Tj ( ) Tj (valid_indicators:) Tj  T* ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj (weights_used[name]) Tj ( ) Tj (=) Tj ( ) Tj (normalized_weight) Tj  T* ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj (weighted_score) Tj ( ) Tj (+=) Tj ( ) Tj (valid_indicators[name][) Tj (") Tj (score) Tj (") Tj (]) Tj ( ) Tj (*) Tj ( ) Tj (normalized_weight) Tj  T* ( ) Tj ( ) Tj ( ) Tj ( ) Tj (else:) Tj  T* ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj ( ) Tj (weights_used[name]) Tj ( ) Tj (=) Tj ( ) Tj (0.0) Tj  T* (final_score) Tj ( ) Tj (=) Tj ( ) Tj (max\(0.0,) Tj ( ) Tj (min\(100.0,) Tj ( ) Tj (round\(weighted_score,) Tj ( ) Tj (1\)\)\)) Tj  T* ET
 Q
 Q
 q
@@ -15209,7 +15217,7 @@ endstream
 endobj
 154 0 obj
 <<
-/Length 22551
+/Length 22652
 >>
 stream
 q
@@ -15652,274 +15660,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 553.5276 cm
-q
-1 0 0 1 0 0 cm
-q
-q
-.972549 .980392 .988235 rg
-n 58.3348 15.07865 115.32 7.2 re f*
-Q
-q
-.972549 .980392 .988235 rg
-n 371.693 15.07865 22.32 7.2 re f*
-Q
-q
-.972549 .980392 .988235 rg
-n 396.2926 15.07865 29.76 7.2 re f*
-Q
-.76875 w
-.76875 w
-BT 1 0 0 1 0 17.0724 Tm 11.48 TL /F2 8.2 Tf .058824 .090196 .164706 rg (Schedule risk) Tj /F1 8.2 Tf ( \() Tj /F3 6.2 Tf (compute_schedule_risk_indicator) Tj /F1 8.2 Tf (, lines 585-615\): overdue = open milestone/sprint past ) Tj /F3 6.2 Tf (due_on) Tj /F1 8.2 Tf (/) Tj /F3 6.2 Tf (end_date) Tj /F1 8.2 Tf ( with) Tj T* (uncompleted work \(lines 567-583\). Priority ladder:) Tj T* ET
-Q
-Q
-q
-Q
-Q
-q
-1 0 0 1 51.02362 473.8476 cm
-q
-0 .301961 .25098 rg
-n 0 71.48 164.4094 -16.52 re f*
-0 .301961 .25098 rg
-n 164.4094 71.48 164.4094 -16.52 re f*
-0 .301961 .25098 rg
-n 328.8189 71.48 164.4094 -16.52 re f*
-0 0 0 rg
-BT /F1 10 Tf 12 TL ET
-q
-1 0 0 1 4 58.46 cm
-q
-1 0 0 1 0 -0.000001 cm
-q
-1 0 0 1 0 0 cm
-q
-.6375 w
-BT 1 0 0 1 0 4.6376 Tm 9.52 TL /F2 6.8 Tf 1 1 1 rg (Condition) Tj T* ET
-Q
-Q
-q
-Q
-Q
-Q
-q
-1 0 0 1 168.4094 58.46 cm
-q
-1 0 0 1 0 -0.000001 cm
-q
-1 0 0 1 0 0 cm
-q
-.6375 w
-BT 1 0 0 1 0 4.6376 Tm 9.52 TL /F2 6.8 Tf 1 1 1 rg (Score) Tj T* ET
-Q
-Q
-q
-Q
-Q
-Q
-q
-1 0 0 1 332.8189 58.46 cm
-q
-1 0 0 1 0 -0.000001 cm
-q
-1 0 0 1 0 0 cm
-q
-.6375 w
-BT 1 0 0 1 0 4.6376 Tm 9.52 TL /F2 6.8 Tf 1 1 1 rg (Flag) Tj T* ET
-Q
-Q
-q
-Q
-Q
-Q
-q
-1 0 0 1 4 42.72 cm
-q
-1 0 0 1 0 0 cm
-q
-.61875 w
-BT 1 0 0 1 0 4.5012 Tm 9.24 TL /F1 6.6 Tf .058824 .090196 .164706 rg (>) Tj (= 1 overdue item) Tj T* ET
-Q
-Q
-q
-Q
-Q
-q
-1 0 0 1 168.4094 42.72 cm
-q
-1 0 0 1 0 0 cm
-q
-q
-.972549 .980392 .988235 rg
-n 0 3.59645 130.2 7.2 re f*
-Q
-.58125 w
-BT 1 0 0 1 0 5.3402 Tm 9.24 TL /F3 6.2 Tf .058824 .090196 .164706 rg (max\(20.0, 100 - overdue_count x 35\)) Tj T* ET
-Q
-Q
-q
-Q
-Q
-q
-1 0 0 1 332.8189 42.72 cm
-q
-1 0 0 1 0 0 cm
-q
-q
-.972549 .980392 .988235 rg
-n 0 2.70745 122.76 7.2 re f*
-Q
-.61875 w
-BT 1 0 0 1 0 4.5012 Tm 9.24 TL /F3 6.2 Tf .058824 .090196 .164706 rg (flag_ schedule_ slippage_ overdue) Tj /F1 6.6 Tf ( \(high\)) Tj T* ET
-Q
-Q
-q
-Q
-Q
-q
-1 0 0 1 4 27.48 cm
-q
-1 0 0 1 0 0 cm
-q
-q
-.972549 .980392 .988235 rg
-n 13.9392 2.70745 63.24 7.2 re f*
-Q
-.61875 w
-BT 1 0 0 1 0 4.5012 Tm 9.24 TL /F1 6.6 Tf .058824 .090196 .164706 rg (else ) Tj /F3 6.2 Tf (total_planned > 0) Tj T* ET
-Q
-Q
-q
-Q
-Q
-q
-1 0 0 1 168.4094 18.24 cm
-q
-1 0 0 1 0 0 cm
-q
-q
-.972549 .980392 .988235 rg
-n 0 11.94745 85.56 7.2 re f*
-Q
-q
-.972549 .980392 .988235 rg
-n 89.2296 11.94745 63.24 7.2 re f*
-Q
-.61875 w
-q
-.972549 .980392 .988235 rg
-n 0 2.70745 122.76 7.2 re f*
-Q
-.61875 w
-BT 1 0 0 1 0 13.7412 Tm 9.24 TL /F3 6.2 Tf .058824 .090196 .164706 rg (completion_ ratio x 100) Tj /F1 6.6 Tf (, ) Tj /F3 6.2 Tf (completion_ ratio) Tj T* (= total_completed / total_planned) Tj T* ET
-Q
-Q
-q
-Q
-Q
-q
-1 0 0 1 332.8189 18.24 cm
-q
-1 0 0 1 0 0 cm
-q
-q
-.972549 .980392 .988235 rg
-n 0 11.94745 104.16 7.2 re f*
-Q
-.61875 w
-.61875 w
-BT 1 0 0 1 0 13.7412 Tm 9.24 TL /F3 6.2 Tf .058824 .090196 .164706 rg (flag_ slow_ sprint_ velocity) Tj /F1 6.6 Tf ( \(medium\) if ratio) Tj T* (< 0.40) Tj T* ET
-Q
-Q
-q
-Q
-Q
-q
-1 0 0 1 4 2.999999 cm
-q
-1 0 0 1 0 0 cm
-q
-.61875 w
-BT 1 0 0 1 0 4.5012 Tm 9.24 TL /F1 6.6 Tf .058824 .090196 .164706 rg (else \(milestones without tasks\)) Tj T* ET
-Q
-Q
-q
-Q
-Q
-q
-1 0 0 1 168.4094 2.999999 cm
-q
-1 0 0 1 0 0 cm
-q
-q
-.972549 .980392 .988235 rg
-n 0 3.59645 14.88 7.2 re f*
-Q
-.58125 w
-BT 1 0 0 1 0 5.3402 Tm 9.24 TL /F3 6.2 Tf .058824 .090196 .164706 rg (80.0) Tj T* ET
-Q
-Q
-q
-Q
-Q
-q
-1 0 0 1 332.8189 2.999999 cm
-q
-1 0 0 1 0 0 cm
-q
-.61875 w
-BT 1 0 0 1 0 4.5012 Tm 9.24 TL /F1 6.6 Tf .058824 .090196 .164706 rg (--) Tj T* ET
-Q
-Q
-q
-Q
-Q
-q
-2 J
-1 j
-.796078 .835294 .882353 RG
-.5 w
-n 0 54.96 m 164.4094 54.96 l S
-n 0 39.72 m 0 54.96 l S
-n 164.4094 39.72 m 164.4094 54.96 l S
-n 0 39.72 m 164.4094 39.72 l S
-n 164.4094 54.96 m 328.8189 54.96 l S
-n 164.4094 39.72 m 164.4094 54.96 l S
-n 328.8189 39.72 m 328.8189 54.96 l S
-n 164.4094 39.72 m 328.8189 39.72 l S
-n 328.8189 54.96 m 493.2283 54.96 l S
-n 328.8189 39.72 m 328.8189 54.96 l S
-n 493.2283 39.72 m 493.2283 54.96 l S
-n 328.8189 39.72 m 493.2283 39.72 l S
-n 0 39.72 m 164.4094 39.72 l S
-n 0 15.24 m 0 39.72 l S
-n 164.4094 15.24 m 164.4094 39.72 l S
-n 0 15.24 m 164.4094 15.24 l S
-n 164.4094 39.72 m 328.8189 39.72 l S
-n 164.4094 15.24 m 164.4094 39.72 l S
-n 328.8189 15.24 m 328.8189 39.72 l S
-n 164.4094 15.24 m 328.8189 15.24 l S
-n 328.8189 39.72 m 493.2283 39.72 l S
-n 328.8189 15.24 m 328.8189 39.72 l S
-n 493.2283 15.24 m 493.2283 39.72 l S
-n 328.8189 15.24 m 493.2283 15.24 l S
-n 0 15.24 m 164.4094 15.24 l S
-n 0 0 m 0 15.24 l S
-n 164.4094 0 m 164.4094 15.24 l S
-n 0 0 m 164.4094 0 l S
-n 164.4094 15.24 m 328.8189 15.24 l S
-n 164.4094 0 m 164.4094 15.24 l S
-n 328.8189 0 m 328.8189 15.24 l S
-n 164.4094 0 m 328.8189 0 l S
-n 328.8189 15.24 m 493.2283 15.24 l S
-n 328.8189 0 m 328.8189 15.24 l S
-n 493.2283 0 m 493.2283 15.24 l S
-n 328.8189 0 m 493.2283 0 l S
-Q
-Q
-Q
-q
-1 0 0 1 51.02362 454.1676 cm
+1 0 0 1 51.02362 565.0076 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -15935,7 +15676,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 356.0076 cm
+1 0 0 1 51.02362 466.8476 cm
 q
 0 .301961 .25098 rg
 n 0 89.96 164.4094 -16.52 re f*
@@ -16150,7 +15891,7 @@ Q
 Q
 Q
 q
-1 0 0 1 51.02362 313.3676 cm
+1 0 0 1 51.02362 424.2076 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -16192,7 +15933,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 282.2076 cm
+1 0 0 1 51.02362 393.0476 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -16209,7 +15950,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 243.6476 cm
+1 0 0 1 51.02362 354.4876 cm
 q
 .972549 .980392 .988235 rg
 n 0 0 493.2283 30.36 re f*
@@ -16254,7 +15995,7 @@ Q
 Q
 Q
 q
-1 0 0 1 51.02362 189.5276 cm
+1 0 0 1 51.02362 300.3676 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -16293,7 +16034,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 180.3276 cm
+1 0 0 1 51.02362 291.1676 cm
 q
 1 w
 1 J
@@ -16302,7 +16043,7 @@ n 0 0 m 493.2283 0 l S
 Q
 Q
 q
-1 0 0 1 51.02362 152.8776 cm
+1 0 0 1 51.02362 263.7176 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -16319,7 +16060,7 @@ Q
 Q
 Q
 q
-1 0 0 1 51.02362 129.7776 cm
+1 0 0 1 51.02362 240.6176 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -16331,7 +16072,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 87.13757 cm
+1 0 0 1 51.02362 197.9776 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -16358,6 +16099,302 @@ BT 1 0 0 1 0 28.5524 Tm 11.48 TL /F3 6.2 Tf .058824 .090196 .164706 rg (_build_r
 Q
 Q
 q
+Q
+Q
+q
+1 0 0 1 51.02362 96.57757 cm
+q
+0 .301961 .25098 rg
+n 0 93.2 98.64567 -16.52 re f*
+0 .301961 .25098 rg
+n 98.64567 93.2 98.64567 -16.52 re f*
+0 .301961 .25098 rg
+n 197.2913 93.2 98.64567 -16.52 re f*
+0 .301961 .25098 rg
+n 295.937 93.2 98.64567 -16.52 re f*
+0 .301961 .25098 rg
+n 394.5827 93.2 98.64567 -16.52 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 4 80.18 cm
+q
+1 0 0 1 0 -0.000001 cm
+q
+1 0 0 1 0 0 cm
+q
+.6375 w
+BT 1 0 0 1 0 4.6376 Tm 9.52 TL /F2 6.8 Tf 1 1 1 rg (#) Tj T* ET
+Q
+Q
+q
+Q
+Q
+Q
+q
+1 0 0 1 102.6457 80.18 cm
+q
+1 0 0 1 0 -0.000001 cm
+q
+1 0 0 1 0 0 cm
+q
+q
+.972549 .980392 .988235 rg
+n 0 3.89505 26.04 7.2 re f*
+Q
+.58125 w
+BT 1 0 0 1 0 5.6388 Tm 9.52 TL /F5 6.2 Tf 1 1 1 rg (risk_id) Tj T* ET
+Q
+Q
+q
+Q
+Q
+Q
+q
+1 0 0 1 201.2913 80.18 cm
+q
+1 0 0 1 0 -0.000001 cm
+q
+1 0 0 1 0 0 cm
+q
+.6375 w
+BT 1 0 0 1 0 4.6376 Tm 9.52 TL /F2 6.8 Tf 1 1 1 rg (Severity) Tj T* ET
+Q
+Q
+q
+Q
+Q
+Q
+q
+1 0 0 1 299.937 80.18 cm
+q
+1 0 0 1 0 -0.000001 cm
+q
+1 0 0 1 0 0 cm
+q
+.6375 w
+BT 1 0 0 1 0 4.6376 Tm 9.52 TL /F2 6.8 Tf 1 1 1 rg (Trigger condition \(exact\)) Tj T* ET
+Q
+Q
+q
+Q
+Q
+Q
+q
+1 0 0 1 398.5827 80.18 cm
+q
+1 0 0 1 0 -0.000001 cm
+q
+1 0 0 1 0 0 cm
+q
+.6375 w
+BT 1 0 0 1 0 4.6376 Tm 9.52 TL /F2 6.8 Tf 1 1 1 rg (Source line) Tj T* ET
+Q
+Q
+q
+Q
+Q
+Q
+q
+1 0 0 1 4 64.44 cm
+q
+1 0 0 1 0 0 cm
+q
+.61875 w
+BT 1 0 0 1 0 4.5012 Tm 9.24 TL /F1 6.6 Tf .058824 .090196 .164706 rg (1) Tj T* ET
+Q
+Q
+q
+Q
+Q
+q
+1 0 0 1 102.6457 64.44 cm
+q
+1 0 0 1 0 0 cm
+q
+q
+.972549 .980392 .988235 rg
+n 0 3.59645 44.64 7.2 re f*
+Q
+.58125 w
+BT 1 0 0 1 0 5.3402 Tm 9.24 TL /F3 6.2 Tf .058824 .090196 .164706 rg (no_telemetry) Tj T* ET
+Q
+Q
+q
+Q
+Q
+q
+1 0 0 1 201.2913 64.44 cm
+q
+1 0 0 1 0 0 cm
+q
+.61875 w
+BT 1 0 0 1 0 4.5012 Tm 9.24 TL /F1 6.6 Tf .058824 .090196 .164706 rg (high) Tj T* ET
+Q
+Q
+q
+Q
+Q
+q
+1 0 0 1 299.937 27.48 cm
+q
+1 0 0 1 0 0 cm
+q
+q
+.972549 .980392 .988235 rg
+n 0 40.55645 78.12 7.2 re f*
+Q
+.58125 w
+q
+.972549 .980392 .988235 rg
+n 0 31.31645 74.4 7.2 re f*
+Q
+.58125 w
+q
+.972549 .980392 .988235 rg
+n 0 22.07645 14.88 7.2 re f*
+Q
+.58125 w
+.58125 w
+.58125 w
+BT 1 0 0 1 0 42.3002 Tm 9.24 TL /F3 6.2 Tf .058824 .090196 .164706 rg (commit_count == 0 and) Tj T* (not contributor.has_) Tj T* (data) Tj /F1 6.6 Tf ( -- ) Tj /F2 6.6 Tf (terminal) Tj /F1 6.6 Tf (: the list is) Tj T* (returned immediately with only) Tj T* (this risk) Tj T* ET
+Q
+Q
+q
+Q
+Q
+q
+1 0 0 1 398.5827 64.44 cm
+q
+1 0 0 1 0 0 cm
+q
+.61875 w
+BT 1 0 0 1 0 4.5012 Tm 9.24 TL /F1 6.6 Tf .058824 .090196 .164706 rg (1370-1377) Tj T* ET
+Q
+Q
+q
+Q
+Q
+q
+1 0 0 1 4 12.24 cm
+q
+1 0 0 1 0 0 cm
+q
+.61875 w
+BT 1 0 0 1 0 4.5012 Tm 9.24 TL /F1 6.6 Tf .058824 .090196 .164706 rg (2) Tj T* ET
+Q
+Q
+q
+Q
+Q
+q
+1 0 0 1 102.6457 12.24 cm
+q
+1 0 0 1 0 0 cm
+q
+q
+.972549 .980392 .988235 rg
+n 0 3.59645 78.12 7.2 re f*
+Q
+.58125 w
+BT 1 0 0 1 0 5.3402 Tm 9.24 TL /F3 6.2 Tf .058824 .090196 .164706 rg (no_ commit_ telemetry) Tj T* ET
+Q
+Q
+q
+Q
+Q
+q
+1 0 0 1 201.2913 12.24 cm
+q
+1 0 0 1 0 0 cm
+q
+.61875 w
+BT 1 0 0 1 0 4.5012 Tm 9.24 TL /F1 6.6 Tf .058824 .090196 .164706 rg (medium) Tj T* ET
+Q
+Q
+q
+Q
+Q
+q
+1 0 0 1 299.937 2.999999 cm
+q
+1 0 0 1 0 0 cm
+q
+q
+.972549 .980392 .988235 rg
+n 0 11.94745 63.24 7.2 re f*
+Q
+.61875 w
+.61875 w
+BT 1 0 0 1 0 13.7412 Tm 9.24 TL /F3 6.2 Tf .058824 .090196 .164706 rg (commit_count == 0) Tj /F1 6.6 Tf ( but) Tj T* (contributor data present) Tj T* ET
+Q
+Q
+q
+Q
+Q
+q
+1 0 0 1 398.5827 12.24 cm
+q
+1 0 0 1 0 0 cm
+q
+.61875 w
+BT 1 0 0 1 0 4.5012 Tm 9.24 TL /F1 6.6 Tf .058824 .090196 .164706 rg (1379-1385) Tj T* ET
+Q
+Q
+q
+Q
+Q
+q
+2 J
+1 j
+.796078 .835294 .882353 RG
+.5 w
+n 0 76.68 m 98.64567 76.68 l S
+n 0 24.48 m 0 76.68 l S
+n 98.64567 24.48 m 98.64567 76.68 l S
+n 0 24.48 m 98.64567 24.48 l S
+n 98.64567 76.68 m 197.2913 76.68 l S
+n 98.64567 24.48 m 98.64567 76.68 l S
+n 197.2913 24.48 m 197.2913 76.68 l S
+n 98.64567 24.48 m 197.2913 24.48 l S
+n 197.2913 76.68 m 295.937 76.68 l S
+n 197.2913 24.48 m 197.2913 76.68 l S
+n 295.937 24.48 m 295.937 76.68 l S
+n 197.2913 24.48 m 295.937 24.48 l S
+n 295.937 76.68 m 394.5827 76.68 l S
+n 295.937 24.48 m 295.937 76.68 l S
+n 394.5827 24.48 m 394.5827 76.68 l S
+n 295.937 24.48 m 394.5827 24.48 l S
+n 394.5827 76.68 m 493.2283 76.68 l S
+n 394.5827 24.48 m 394.5827 76.68 l S
+n 493.2283 24.48 m 493.2283 76.68 l S
+n 394.5827 24.48 m 493.2283 24.48 l S
+n 0 24.48 m 98.64567 24.48 l S
+n 0 0 m 0 24.48 l S
+n 98.64567 0 m 98.64567 24.48 l S
+n 0 0 m 98.64567 0 l S
+n 98.64567 24.48 m 197.2913 24.48 l S
+n 98.64567 0 m 98.64567 24.48 l S
+n 197.2913 0 m 197.2913 24.48 l S
+n 98.64567 0 m 197.2913 0 l S
+n 197.2913 24.48 m 295.937 24.48 l S
+n 197.2913 0 m 197.2913 24.48 l S
+n 295.937 0 m 295.937 24.48 l S
+n 197.2913 0 m 295.937 0 l S
+n 295.937 24.48 m 394.5827 24.48 l S
+n 295.937 0 m 295.937 24.48 l S
+n 394.5827 0 m 394.5827 24.48 l S
+n 295.937 0 m 394.5827 0 l S
+n 394.5827 24.48 m 493.2283 24.48 l S
+n 394.5827 0 m 394.5827 24.48 l S
+n 493.2283 0 m 493.2283 24.48 l S
+n 394.5827 0 m 493.2283 0 l S
+n 0 0 m 98.64567 0 l S
+n 98.64567 0 m 197.2913 0 l S
+n 197.2913 0 m 295.937 0 l S
+n 295.937 0 m 394.5827 0 l S
+n 394.5827 0 m 493.2283 0 l S
+Q
 Q
 Q
  
@@ -16390,7 +16427,7 @@ endstream
 endobj
 156 0 obj
 <<
-/Length 30911
+/Length 29211
 >>
 stream
 q
@@ -16486,22 +16523,22 @@ Q
 Q
 Q
 q
-1 0 0 1 51.02362 373.6076 cm
+1 0 0 1 51.02362 450.2876 cm
 q
 0 .301961 .25098 rg
-n 0 405.92 98.64567 -16.52 re f*
+n 0 329.24 98.64567 -16.52 re f*
 0 .301961 .25098 rg
-n 98.64567 405.92 98.64567 -16.52 re f*
+n 98.64567 329.24 98.64567 -16.52 re f*
 0 .301961 .25098 rg
-n 197.2913 405.92 98.64567 -16.52 re f*
+n 197.2913 329.24 98.64567 -16.52 re f*
 0 .301961 .25098 rg
-n 295.937 405.92 98.64567 -16.52 re f*
+n 295.937 329.24 98.64567 -16.52 re f*
 0 .301961 .25098 rg
-n 394.5827 405.92 98.64567 -16.52 re f*
+n 394.5827 329.24 98.64567 -16.52 re f*
 0 0 0 rg
 BT /F1 10 Tf 12 TL ET
 q
-1 0 0 1 4 392.9 cm
+1 0 0 1 4 316.22 cm
 q
 1 0 0 1 0 -0.000001 cm
 q
@@ -16516,7 +16553,7 @@ Q
 Q
 Q
 q
-1 0 0 1 102.6457 392.9 cm
+1 0 0 1 102.6457 316.22 cm
 q
 1 0 0 1 0 -0.000001 cm
 q
@@ -16535,7 +16572,7 @@ Q
 Q
 Q
 q
-1 0 0 1 201.2913 392.9 cm
+1 0 0 1 201.2913 316.22 cm
 q
 1 0 0 1 0 -0.000001 cm
 q
@@ -16550,7 +16587,7 @@ Q
 Q
 Q
 q
-1 0 0 1 299.937 392.9 cm
+1 0 0 1 299.937 316.22 cm
 q
 1 0 0 1 0 -0.000001 cm
 q
@@ -16565,7 +16602,7 @@ Q
 Q
 Q
 q
-1 0 0 1 398.5827 392.9 cm
+1 0 0 1 398.5827 316.22 cm
 q
 1 0 0 1 0 -0.000001 cm
 q
@@ -16577,155 +16614,6 @@ Q
 Q
 q
 Q
-Q
-Q
-q
-1 0 0 1 4 377.16 cm
-q
-1 0 0 1 0 0 cm
-q
-.61875 w
-BT 1 0 0 1 0 4.5012 Tm 9.24 TL /F1 6.6 Tf .058824 .090196 .164706 rg (1) Tj T* ET
-Q
-Q
-q
-Q
-Q
-q
-1 0 0 1 102.6457 377.16 cm
-q
-1 0 0 1 0 0 cm
-q
-q
-.972549 .980392 .988235 rg
-n 0 3.59645 44.64 7.2 re f*
-Q
-.58125 w
-BT 1 0 0 1 0 5.3402 Tm 9.24 TL /F3 6.2 Tf .058824 .090196 .164706 rg (no_telemetry) Tj T* ET
-Q
-Q
-q
-Q
-Q
-q
-1 0 0 1 201.2913 377.16 cm
-q
-1 0 0 1 0 0 cm
-q
-.61875 w
-BT 1 0 0 1 0 4.5012 Tm 9.24 TL /F1 6.6 Tf .058824 .090196 .164706 rg (high) Tj T* ET
-Q
-Q
-q
-Q
-Q
-q
-1 0 0 1 299.937 340.2 cm
-q
-1 0 0 1 0 0 cm
-q
-q
-.972549 .980392 .988235 rg
-n 0 40.55645 78.12 7.2 re f*
-Q
-.58125 w
-q
-.972549 .980392 .988235 rg
-n 0 31.31645 74.4 7.2 re f*
-Q
-.58125 w
-q
-.972549 .980392 .988235 rg
-n 0 22.07645 14.88 7.2 re f*
-Q
-.58125 w
-.58125 w
-.58125 w
-BT 1 0 0 1 0 42.3002 Tm 9.24 TL /F3 6.2 Tf .058824 .090196 .164706 rg (commit_count == 0 and) Tj T* (not contributor.has_) Tj T* (data) Tj /F1 6.6 Tf ( -- ) Tj /F2 6.6 Tf (terminal) Tj /F1 6.6 Tf (: the list is) Tj T* (returned immediately with only) Tj T* (this risk) Tj T* ET
-Q
-Q
-q
-Q
-Q
-q
-1 0 0 1 398.5827 377.16 cm
-q
-1 0 0 1 0 0 cm
-q
-.61875 w
-BT 1 0 0 1 0 4.5012 Tm 9.24 TL /F1 6.6 Tf .058824 .090196 .164706 rg (1370-1377) Tj T* ET
-Q
-Q
-q
-Q
-Q
-q
-1 0 0 1 4 324.96 cm
-q
-1 0 0 1 0 0 cm
-q
-.61875 w
-BT 1 0 0 1 0 4.5012 Tm 9.24 TL /F1 6.6 Tf .058824 .090196 .164706 rg (2) Tj T* ET
-Q
-Q
-q
-Q
-Q
-q
-1 0 0 1 102.6457 324.96 cm
-q
-1 0 0 1 0 0 cm
-q
-q
-.972549 .980392 .988235 rg
-n 0 3.59645 78.12 7.2 re f*
-Q
-.58125 w
-BT 1 0 0 1 0 5.3402 Tm 9.24 TL /F3 6.2 Tf .058824 .090196 .164706 rg (no_ commit_ telemetry) Tj T* ET
-Q
-Q
-q
-Q
-Q
-q
-1 0 0 1 201.2913 324.96 cm
-q
-1 0 0 1 0 0 cm
-q
-.61875 w
-BT 1 0 0 1 0 4.5012 Tm 9.24 TL /F1 6.6 Tf .058824 .090196 .164706 rg (medium) Tj T* ET
-Q
-Q
-q
-Q
-Q
-q
-1 0 0 1 299.937 315.72 cm
-q
-1 0 0 1 0 0 cm
-q
-q
-.972549 .980392 .988235 rg
-n 0 11.94745 63.24 7.2 re f*
-Q
-.61875 w
-.61875 w
-BT 1 0 0 1 0 13.7412 Tm 9.24 TL /F3 6.2 Tf .058824 .090196 .164706 rg (commit_count == 0) Tj /F1 6.6 Tf ( but) Tj T* (contributor data present) Tj T* ET
-Q
-Q
-q
-Q
-Q
-q
-1 0 0 1 398.5827 324.96 cm
-q
-1 0 0 1 0 0 cm
-q
-.61875 w
-BT 1 0 0 1 0 4.5012 Tm 9.24 TL /F1 6.6 Tf .058824 .090196 .164706 rg (1379-1385) Tj T* ET
-Q
-Q
-q
 Q
 Q
 q
@@ -17455,45 +17343,10 @@ q
 1 j
 .796078 .835294 .882353 RG
 .5 w
-n 0 389.4 m 98.64567 389.4 l S
-n 0 337.2 m 0 389.4 l S
-n 98.64567 337.2 m 98.64567 389.4 l S
-n 0 337.2 m 98.64567 337.2 l S
-n 98.64567 389.4 m 197.2913 389.4 l S
-n 98.64567 337.2 m 98.64567 389.4 l S
-n 197.2913 337.2 m 197.2913 389.4 l S
-n 98.64567 337.2 m 197.2913 337.2 l S
-n 197.2913 389.4 m 295.937 389.4 l S
-n 197.2913 337.2 m 197.2913 389.4 l S
-n 295.937 337.2 m 295.937 389.4 l S
-n 197.2913 337.2 m 295.937 337.2 l S
-n 295.937 389.4 m 394.5827 389.4 l S
-n 295.937 337.2 m 295.937 389.4 l S
-n 394.5827 337.2 m 394.5827 389.4 l S
-n 295.937 337.2 m 394.5827 337.2 l S
-n 394.5827 389.4 m 493.2283 389.4 l S
-n 394.5827 337.2 m 394.5827 389.4 l S
-n 493.2283 337.2 m 493.2283 389.4 l S
-n 394.5827 337.2 m 493.2283 337.2 l S
-n 0 337.2 m 98.64567 337.2 l S
-n 0 312.72 m 0 337.2 l S
-n 98.64567 312.72 m 98.64567 337.2 l S
 n 0 312.72 m 98.64567 312.72 l S
-n 98.64567 337.2 m 197.2913 337.2 l S
-n 98.64567 312.72 m 98.64567 337.2 l S
-n 197.2913 312.72 m 197.2913 337.2 l S
 n 98.64567 312.72 m 197.2913 312.72 l S
-n 197.2913 337.2 m 295.937 337.2 l S
-n 197.2913 312.72 m 197.2913 337.2 l S
-n 295.937 312.72 m 295.937 337.2 l S
 n 197.2913 312.72 m 295.937 312.72 l S
-n 295.937 337.2 m 394.5827 337.2 l S
-n 295.937 312.72 m 295.937 337.2 l S
-n 394.5827 312.72 m 394.5827 337.2 l S
 n 295.937 312.72 m 394.5827 312.72 l S
-n 394.5827 337.2 m 493.2283 337.2 l S
-n 394.5827 312.72 m 394.5827 337.2 l S
-n 493.2283 312.72 m 493.2283 337.2 l S
 n 394.5827 312.72 m 493.2283 312.72 l S
 n 0 312.72 m 98.64567 312.72 l S
 n 0 279 m 0 312.72 l S
@@ -17679,7 +17532,7 @@ Q
 Q
 Q
 q
-1 0 0 1 51.02362 342.4476 cm
+1 0 0 1 51.02362 419.1276 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -17704,7 +17557,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 321.6476 cm
+1 0 0 1 51.02362 398.3276 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -17720,7 +17573,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 290.4876 cm
+1 0 0 1 51.02362 367.1676 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -17749,7 +17602,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 270.8076 cm
+1 0 0 1 51.02362 347.4876 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -17765,7 +17618,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 251.1276 cm
+1 0 0 1 51.02362 327.8076 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -17782,7 +17635,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 216.6876 cm
+1 0 0 1 51.02362 293.3676 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -17813,7 +17666,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 205.2076 cm
+1 0 0 1 51.02362 281.8876 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -17830,10 +17683,10 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 205.2076 cm
+1 0 0 1 51.02362 281.8876 cm
 Q
 q
-1 0 0 1 51.02362 174.0476 cm
+1 0 0 1 51.02362 250.7276 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -17854,7 +17707,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 108.4476 cm
+1 0 0 1 51.02362 185.1276 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -17902,7 +17755,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 88.76757 cm
+1 0 0 1 51.02362 165.4476 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -17928,6 +17781,66 @@ n 207.4438 3.59865 66.96 7.2 re f*
 Q
 .76875 w
 BT 1 0 0 1 0 5.5924 Tm 11.48 TL /F3 6.2 Tf .058824 .090196 .164706 rg (data_status) Tj /F1 8.2 Tf ( outcomes: ) Tj /F3 6.2 Tf (no_data) Tj /F1 8.2 Tf (, ) Tj /F3 6.2 Tf (no_open_prs) Tj /F1 8.2 Tf (, or ) Tj /F3 6.2 Tf (available) Tj /F1 8.2 Tf ( \() Tj /F3 6.2 Tf (detect_bottlenecks) Tj /F1 8.2 Tf (, lines 323+\).) Tj T* ET
+Q
+Q
+q
+Q
+Q
+q
+1 0 0 1 51.02362 144.6476 cm
+q
+1 0 0 1 0 0 cm
+q
+q
+.972549 .980392 .988235 rg
+n 144.531 4.04425 130.2 7.2 re f*
+Q
+.84375 w
+BT 1 0 0 1 0 6.138 Tm 12.6 TL /F2 9 Tf .058824 .090196 .164706 rg (4.3 Workload / bus-factor engine \() Tj /F5 6.2 Tf (Backend/analysis/workload_engine.py) Tj /F2 9 Tf (\)) Tj T* ET
+Q
+Q
+q
+Q
+Q
+q
+1 0 0 1 51.02362 79.04757 cm
+q
+1 0 0 1 0 0 cm
+q
+q
+.972549 .980392 .988235 rg
+n 41.4756 49.51865 122.76 7.2 re f*
+Q
+q
+.972549 .980392 .988235 rg
+n 168.7948 49.51865 130.2 7.2 re f*
+Q
+.76875 w
+q
+.972549 .980392 .988235 rg
+n 139.4492 38.03865 159.96 7.2 re f*
+Q
+.76875 w
+q
+.972549 .980392 .988235 rg
+n 0 26.55865 145.08 7.2 re f*
+Q
+q
+.972549 .980392 .988235 rg
+n 266.7516 26.55865 171.12 7.2 re f*
+Q
+.76875 w
+q
+.972549 .980392 .988235 rg
+n 0 15.07865 78.12 7.2 re f*
+Q
+q
+.972549 .980392 .988235 rg
+n 203.457 15.07865 44.64 7.2 re f*
+Q
+.76875 w
+.76875 w
+BT 1 0 0 1 0 51.5124 Tm 11.48 TL /F1 8.2 Tf .058824 .090196 .164706 rg (Constants: ) Tj /F3 6.2 Tf (DEFAULT_ANALYSIS_WINDOW_DAYS = 30) Tj /F1 8.2 Tf (, ) Tj /F3 6.2 Tf (DEFAULT_BUS_FACTOR_THRESHOLD = 0.60) Tj /F1 8.2 Tf ( \(lines 28-29\). Per activity stream \(commits and PRs) Tj T* (separately\) over the trailing window: if ) Tj /F3 6.2 Tf (top_contributor_count / total_events > 0.60) Tj /F1 8.2 Tf ( \() Tj /F2 8.2 Tf (strict) Tj /F1 8.2 Tf (\), emit) Tj T* /F3 6.2 Tf (flag_bus_factor_{commits|pull_requests}) Tj /F1 8.2 Tf (, severity ) Tj /F2 8.2 Tf (high) Tj /F1 8.2 Tf (, with full evidence ) Tj /F3 6.2 Tf ({contributor, count, total_events, percentage,) Tj T* (threshold_percentage}) Tj /F1 8.2 Tf ( \(lines 228-254\). Percentages use ) Tj /F3 6.2 Tf (total_events) Tj /F1 8.2 Tf ( as denominator so unattributed events cannot inflate shares \(lines) Tj T* (202-204\).) Tj T* ET
 Q
 Q
 q
@@ -17963,7 +17876,7 @@ endstream
 endobj
 158 0 obj
 <<
-/Length 28356
+/Length 31168
 >>
 stream
 q
@@ -18065,66 +17978,6 @@ q
 q
 q
 .972549 .980392 .988235 rg
-n 144.531 4.04425 130.2 7.2 re f*
-Q
-.84375 w
-BT 1 0 0 1 0 6.138 Tm 12.6 TL /F2 9 Tf .058824 .090196 .164706 rg (4.3 Workload / bus-factor engine \() Tj /F5 6.2 Tf (Backend/analysis/workload_engine.py) Tj /F2 9 Tf (\)) Tj T* ET
-Q
-Q
-q
-Q
-Q
-q
-1 0 0 1 51.02362 701.3276 cm
-q
-1 0 0 1 0 0 cm
-q
-q
-.972549 .980392 .988235 rg
-n 41.4756 49.51865 122.76 7.2 re f*
-Q
-q
-.972549 .980392 .988235 rg
-n 168.7948 49.51865 130.2 7.2 re f*
-Q
-.76875 w
-q
-.972549 .980392 .988235 rg
-n 139.4492 38.03865 159.96 7.2 re f*
-Q
-.76875 w
-q
-.972549 .980392 .988235 rg
-n 0 26.55865 145.08 7.2 re f*
-Q
-q
-.972549 .980392 .988235 rg
-n 266.7516 26.55865 171.12 7.2 re f*
-Q
-.76875 w
-q
-.972549 .980392 .988235 rg
-n 0 15.07865 78.12 7.2 re f*
-Q
-q
-.972549 .980392 .988235 rg
-n 203.457 15.07865 44.64 7.2 re f*
-Q
-.76875 w
-.76875 w
-BT 1 0 0 1 0 51.5124 Tm 11.48 TL /F1 8.2 Tf .058824 .090196 .164706 rg (Constants: ) Tj /F3 6.2 Tf (DEFAULT_ANALYSIS_WINDOW_DAYS = 30) Tj /F1 8.2 Tf (, ) Tj /F3 6.2 Tf (DEFAULT_BUS_FACTOR_THRESHOLD = 0.60) Tj /F1 8.2 Tf ( \(lines 28-29\). Per activity stream \(commits and PRs) Tj T* (separately\) over the trailing window: if ) Tj /F3 6.2 Tf (top_contributor_count / total_events > 0.60) Tj /F1 8.2 Tf ( \() Tj /F2 8.2 Tf (strict) Tj /F1 8.2 Tf (\), emit) Tj T* /F3 6.2 Tf (flag_bus_factor_{commits|pull_requests}) Tj /F1 8.2 Tf (, severity ) Tj /F2 8.2 Tf (high) Tj /F1 8.2 Tf (, with full evidence ) Tj /F3 6.2 Tf ({contributor, count, total_events, percentage,) Tj T* (threshold_percentage}) Tj /F1 8.2 Tf ( \(lines 228-254\). Percentages use ) Tj /F3 6.2 Tf (total_events) Tj /F1 8.2 Tf ( as denominator so unattributed events cannot inflate shares \(lines) Tj T* (202-204\).) Tj T* ET
-Q
-Q
-q
-Q
-Q
-q
-1 0 0 1 51.02362 680.5276 cm
-q
-1 0 0 1 0 0 cm
-q
-q
-.972549 .980392 .988235 rg
 n 104.544 4.04425 145.08 7.2 re f*
 Q
 .84375 w
@@ -18135,7 +17988,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 649.3676 cm
+1 0 0 1 51.02362 735.7676 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -18164,7 +18017,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 628.5676 cm
+1 0 0 1 51.02362 714.9676 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -18180,7 +18033,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 608.8876 cm
+1 0 0 1 51.02362 695.2876 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -18196,7 +18049,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 495.4876 cm
+1 0 0 1 51.02362 581.8876 cm
 q
 0 .301961 .25098 rg
 n 0 105.2 164.4094 -16.52 re f*
@@ -18492,7 +18345,7 @@ Q
 Q
 Q
 q
-1 0 0 1 51.02362 452.8476 cm
+1 0 0 1 51.02362 539.2476 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -18526,7 +18379,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 432.0476 cm
+1 0 0 1 51.02362 518.4476 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -18538,7 +18391,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 166.2076 cm
+1 0 0 1 51.02362 252.6076 cm
 q
 0 .301961 .25098 rg
 n 0 260.84 164.4094 -16.52 re f*
@@ -19343,7 +19196,7 @@ Q
 Q
 Q
 q
-1 0 0 1 51.02362 157.0076 cm
+1 0 0 1 51.02362 243.4076 cm
 q
 1 w
 1 J
@@ -19352,7 +19205,7 @@ n 0 0 m 493.2283 0 l S
 Q
 Q
 q
-1 0 0 1 51.02362 129.5576 cm
+1 0 0 1 51.02362 215.9576 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -19369,7 +19222,7 @@ Q
 Q
 Q
 q
-1 0 0 1 51.02362 96.09758 cm
+1 0 0 1 51.02362 182.4976 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -19409,133 +19262,8 @@ Q
 q
 Q
 Q
- 
-
-Q
-
-endstream
-endobj
-159 0 obj
-<<
-/Length 157
->>
-stream
 q
-0.0 0.0 595.2756 841.8898 re
-W
-n
-1 0 0 1 0 0 cm
-BT
-/F1-19 12 Tf
-14.4 TL
-ET
-q
-595.1786 0 0 841.8898 0 0 cm
-/FormXob.6786801d5ad0d5b6cd6512b832c69245 Do
-Q
-Q
-
-endstream
-endobj
-160 0 obj
-<<
-/Length 21237
->>
-stream
-q
-1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
-q
-q
-1 0 0 1 51.02362 807.2126 cm
-q
-0 0 0 rg
-BT /F1 10 Tf 12 TL ET
-q
-1 0 0 1 0 0 cm
-q
-1 0 0 1 0 0 cm
-q
-.75 w
-q
-12 0 0 12 0 0 cm
-/FormXob.0f5fcd73f0d695b7e83b0dbe1c931f51 Do
-Q
-BT 1 0 0 1 0 3 Tm 12 TL 12 0 Td /F2 8 Tf 0 .301961 .25098 rg (KAVACH -- Software Project Health & Risk Analyzer) Tj T* -12 0 Td ET
-Q
-Q
-q
-Q
-Q
-q
-1 0 0 1 246.6142 1.1 cm
-q
-1 0 0 1 0 0 cm
-q
-.65625 w
-BT 1 0 0 1 0 4.774 Tm 49.83017 0 Td 9.8 TL .5 Tc /F2 7 Tf .392157 .454902 .545098 rg (IT314 SOFTWARE ENGINEERING -- TECHNICAL ARTIFACT) Tj T* -49.83017 0 Td ET
-Q
-Q
-q
-Q
-Q
-q
-2 J
-1 j
-0 .301961 .25098 RG
-1 w
-n 0 0 m 493.2283 0 l S
-n 0 0 m 493.2283 0 l S
-Q
-Q
-Q
-q
-1 0 0 1 51.02362 52.5622 cm
-q
-0 0 0 rg
-BT /F1 10 Tf 12 TL ET
-q
-1 0 0 1 0 0 cm
-q
-1 0 0 1 0 0 cm
-q
-.65625 w
-BT 1 0 0 1 0 4.774 Tm 9.8 TL /F1 7 Tf .392157 .454902 .545098 rg (Team OpenTirZ - KAVACH Project Documentation) Tj T* ET
-Q
-Q
-q
-Q
-Q
-q
-1 0 0 1 246.6142 9.8 cm
-Q
-q
-1 0 0 1 246.6142 9.8 cm
-Q
-q
-1 0 0 1 246.6142 0 cm
-q
-1 0 0 1 0 0 cm
-q
-.65625 w
-BT 1 0 0 1 0 4.774 Tm 203.0252 0 Td 9.8 TL /F1 7 Tf .392157 .454902 .545098 rg (Page 20 of 20) Tj T* -203.0252 0 Td ET
-Q
-Q
-q
-Q
-Q
-q
-2 J
-1 j
-.796078 .835294 .882353 RG
-.5 w
-n 0 9.8 m 493.2283 9.8 l S
-n 0 9.8 m 493.2283 9.8 l S
-Q
-Q
-Q
-Q
-q
-1 0 0 1 51.02362 702.0476 cm
+1 0 0 1 51.02362 96.81758 cm
 q
 0 .301961 .25098 rg
 n 0 77.48 164.4094 -16.52 re f*
@@ -19806,8 +19534,133 @@ n 328.8189 0 m 493.2283 0 l S
 Q
 Q
 Q
+ 
+
+Q
+
+endstream
+endobj
+159 0 obj
+<<
+/Length 157
+>>
+stream
 q
-1 0 0 1 51.02362 670.8876 cm
+0.0 0.0 595.2756 841.8898 re
+W
+n
+1 0 0 1 0 0 cm
+BT
+/F1-19 12 Tf
+14.4 TL
+ET
+q
+595.1786 0 0 841.8898 0 0 cm
+/FormXob.6786801d5ad0d5b6cd6512b832c69245 Do
+Q
+Q
+
+endstream
+endobj
+160 0 obj
+<<
+/Length 16656
+>>
+stream
+q
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+q
+1 0 0 1 51.02362 807.2126 cm
+q
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 0 0 cm
+q
+1 0 0 1 0 0 cm
+q
+.75 w
+q
+12 0 0 12 0 0 cm
+/FormXob.0f5fcd73f0d695b7e83b0dbe1c931f51 Do
+Q
+BT 1 0 0 1 0 3 Tm 12 TL 12 0 Td /F2 8 Tf 0 .301961 .25098 rg (KAVACH -- Software Project Health & Risk Analyzer) Tj T* -12 0 Td ET
+Q
+Q
+q
+Q
+Q
+q
+1 0 0 1 246.6142 1.1 cm
+q
+1 0 0 1 0 0 cm
+q
+.65625 w
+BT 1 0 0 1 0 4.774 Tm 49.83017 0 Td 9.8 TL .5 Tc /F2 7 Tf .392157 .454902 .545098 rg (IT314 SOFTWARE ENGINEERING -- TECHNICAL ARTIFACT) Tj T* -49.83017 0 Td ET
+Q
+Q
+q
+Q
+Q
+q
+2 J
+1 j
+0 .301961 .25098 RG
+1 w
+n 0 0 m 493.2283 0 l S
+n 0 0 m 493.2283 0 l S
+Q
+Q
+Q
+q
+1 0 0 1 51.02362 52.5622 cm
+q
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 0 0 cm
+q
+1 0 0 1 0 0 cm
+q
+.65625 w
+BT 1 0 0 1 0 4.774 Tm 9.8 TL /F1 7 Tf .392157 .454902 .545098 rg (Team OpenTirZ - KAVACH Project Documentation) Tj T* ET
+Q
+Q
+q
+Q
+Q
+q
+1 0 0 1 246.6142 9.8 cm
+Q
+q
+1 0 0 1 246.6142 9.8 cm
+Q
+q
+1 0 0 1 246.6142 0 cm
+q
+1 0 0 1 0 0 cm
+q
+.65625 w
+BT 1 0 0 1 0 4.774 Tm 203.0252 0 Td 9.8 TL /F1 7 Tf .392157 .454902 .545098 rg (Page 20 of 20) Tj T* -203.0252 0 Td ET
+Q
+Q
+q
+Q
+Q
+q
+2 J
+1 j
+.796078 .835294 .882353 RG
+.5 w
+n 0 9.8 m 493.2283 9.8 l S
+n 0 9.8 m 493.2283 9.8 l S
+Q
+Q
+Q
+Q
+q
+1 0 0 1 51.02362 756.5676 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -19824,7 +19677,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 661.6876 cm
+1 0 0 1 51.02362 747.3676 cm
 q
 1 w
 1 J
@@ -19833,7 +19686,7 @@ n 0 0 m 493.2283 0 l S
 Q
 Q
 q
-1 0 0 1 51.02362 634.2376 cm
+1 0 0 1 51.02362 719.9176 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -19850,7 +19703,7 @@ Q
 Q
 Q
 q
-1 0 0 1 51.02362 589.2976 cm
+1 0 0 1 51.02362 674.9776 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -19885,7 +19738,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 554.8576 cm
+1 0 0 1 51.02362 640.5376 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -19912,7 +19765,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 531.8976 cm
+1 0 0 1 51.02362 617.5776 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -19930,7 +19783,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 508.9376 cm
+1 0 0 1 51.02362 594.6176 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -19952,7 +19805,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 474.4976 cm
+1 0 0 1 51.02362 560.1776 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -19975,7 +19828,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 451.5376 cm
+1 0 0 1 51.02362 537.2176 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -19989,10 +19842,10 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 451.5376 cm
+1 0 0 1 51.02362 537.2176 cm
 Q
 q
-1 0 0 1 51.02362 442.3376 cm
+1 0 0 1 51.02362 528.0176 cm
 q
 1 w
 1 J
@@ -20001,7 +19854,7 @@ n 0 0 m 493.2283 0 l S
 Q
 Q
 q
-1 0 0 1 51.02362 414.8876 cm
+1 0 0 1 51.02362 500.5676 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -20018,7 +19871,7 @@ Q
 Q
 Q
 q
-1 0 0 1 51.02362 183.2676 cm
+1 0 0 1 51.02362 268.9476 cm
 q
 0 .301961 .25098 rg
 n 0 221.12 246.6142 -16.52 re f*
@@ -20473,7 +20326,7 @@ Q
 Q
 Q
 q
-1 0 0 1 51.02362 152.1076 cm
+1 0 0 1 51.02362 237.7876 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -20607,68 +20460,68 @@ xref
 0000534555 00000 n 
 0000534660 00000 n 
 0000534820 00000 n 
-0000535044 00000 n 
-0000535211 00000 n 
-0000535337 00000 n 
-0000535478 00000 n 
-0000535664 00000 n 
-0000535859 00000 n 
-0000536049 00000 n 
-0000536241 00000 n 
-0000536393 00000 n 
-0000536752 00000 n 
-0000609228 00000 n 
-0000626720 00000 n 
-0000626829 00000 n 
-0000627038 00000 n 
-0000632236 00000 n 
-0000675296 00000 n 
-0000688382 00000 n 
-0000688491 00000 n 
-0000688700 00000 n 
-0000712074 00000 n 
-0000712283 00000 n 
-0000727567 00000 n 
-0000727776 00000 n 
-0000735510 00000 n 
-0000735719 00000 n 
-0000762263 00000 n 
-0000762472 00000 n 
-0000782796 00000 n 
-0000783005 00000 n 
-0000799560 00000 n 
-0000799769 00000 n 
-0000818909 00000 n 
-0000819118 00000 n 
-0000837461 00000 n 
-0000837670 00000 n 
-0000865920 00000 n 
-0000866130 00000 n 
-0000893452 00000 n 
-0000893662 00000 n 
-0000914200 00000 n 
-0000914410 00000 n 
-0000935232 00000 n 
-0000935442 00000 n 
-0000947065 00000 n 
-0000947275 00000 n 
-0000965173 00000 n 
-0000965383 00000 n 
-0000983306 00000 n 
-0000983516 00000 n 
-0001006122 00000 n 
-0001006332 00000 n 
-0001037298 00000 n 
-0001037508 00000 n 
-0001065919 00000 n 
-0001066129 00000 n 
+0000535030 00000 n 
+0000535197 00000 n 
+0000535323 00000 n 
+0000535464 00000 n 
+0000535650 00000 n 
+0000535845 00000 n 
+0000536035 00000 n 
+0000536227 00000 n 
+0000536379 00000 n 
+0000536738 00000 n 
+0000609214 00000 n 
+0000626706 00000 n 
+0000626815 00000 n 
+0000627024 00000 n 
+0000632222 00000 n 
+0000675282 00000 n 
+0000688368 00000 n 
+0000688477 00000 n 
+0000688686 00000 n 
+0000712060 00000 n 
+0000712269 00000 n 
+0000727553 00000 n 
+0000727762 00000 n 
+0000735496 00000 n 
+0000735705 00000 n 
+0000762249 00000 n 
+0000762458 00000 n 
+0000782782 00000 n 
+0000782991 00000 n 
+0000799546 00000 n 
+0000799755 00000 n 
+0000818895 00000 n 
+0000819104 00000 n 
+0000837447 00000 n 
+0000837656 00000 n 
+0000865906 00000 n 
+0000866116 00000 n 
+0000893438 00000 n 
+0000893648 00000 n 
+0000914186 00000 n 
+0000914396 00000 n 
+0000935218 00000 n 
+0000935428 00000 n 
+0000947051 00000 n 
+0000947261 00000 n 
+0000965159 00000 n 
+0000965369 00000 n 
+0000983455 00000 n 
+0000983665 00000 n 
+0001006372 00000 n 
+0001006582 00000 n 
+0001035848 00000 n 
+0001036058 00000 n 
+0001067281 00000 n 
+0001067491 00000 n 
 trailer
 <<
 /Size 161
 /Root 1 0 R
 /Info 114 0 R
-/ID [ <481e6f8a1b6e9842b0a50561ff06d6d1> <481e6f8a1b6e9842b0a50561ff06d6d1> ]
+/ID [ <8d27f75fe5c9e97795463dbbe2517e2b> <8d27f75fe5c9e97795463dbbe2517e2b> ]
 >>
 startxref
-1087421
+1084202
 %%EOF

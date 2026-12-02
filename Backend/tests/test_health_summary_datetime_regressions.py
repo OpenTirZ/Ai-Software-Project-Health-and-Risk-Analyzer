@@ -5,7 +5,6 @@ from datetime import datetime
 
 from Backend.analysis.health_summary import (
     compute_bottlenecks_indicator,
-    compute_schedule_risk_indicator,
     compute_stale_issues_indicator,
 )
 
@@ -36,21 +35,6 @@ def test_stale_issues_accept_naive_now_and_offset_timestamp():
 
     result = compute_stale_issues_indicator(issues, now=now)
     assert result["details"]["stale_issues_count"] == 1
-
-
-def test_schedule_risk_accepts_naive_now_with_offset_dates():
-    now = datetime(2026, 11, 20, 12, 0, 0)
-    milestones = [
-        {
-            "state": "open",
-            "due_on": "2026-11-19T12:00:00+00:00",
-            "open_issues": 1,
-            "closed_issues": 0,
-        }
-    ]
-
-    result = compute_schedule_risk_indicator(milestones=milestones, now=now)
-    assert result["details"]["overdue_count"] == 1
 
 
 def test_bottlenecks_ignore_malformed_pr_records():

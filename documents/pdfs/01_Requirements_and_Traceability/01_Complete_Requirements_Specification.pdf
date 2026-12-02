@@ -463,10 +463,10 @@ endobj
 47 0 obj
 <<
 /Author ()
-/CreationDate (D\07220261203035646\05305\04700\047)
+/CreationDate (D\07220261203044314\05305\04700\047)
 /Creator (\050unspecified\051)
 /Keywords ()
-/ModDate (D\07220261203035646\05305\04700\047)
+/ModDate (D\07220261203044314\05305\04700\047)
 /Producer (xhtml2pdf \074https\072\057\057github\056com\057xhtml2pdf\057xhtml2pdf\057\076)
 /Subject ()
 /Title (Complete Requirements Specification)
@@ -4738,7 +4738,7 @@ endstream
 endobj
 65 0 obj
 <<
-/Length 21359
+/Length 21513
 >>
 stream
 q
@@ -5029,11 +5029,11 @@ q
 BT 1 0 0 1 0 17.0724 Tm /F1 8.2 Tf 9.84 TL .058824 .090196 .164706 rg /F4 8.2 Tf 9.84 TL .058824 .090196 .164706 rg (\267) Tj ET
 q
 .972549 .980392 .988235 rg
-n 258.8412 15.07865 40.92 7.2 re f*
+n 281.1698 15.07865 40.92 7.2 re f*
 Q
 q
 .972549 .980392 .988235 rg
-n 400.0144 15.07865 29.76 7.2 re f*
+n 422.343 15.07865 29.76 7.2 re f*
 Q
 .76875 w
 q
@@ -5042,10 +5042,14 @@ n 55.5878 3.59865 44.64 7.2 re f*
 Q
 q
 .972549 .980392 .988235 rg
-n 193.6586 3.59865 48.36 7.2 re f*
+n 204.1218 3.59865 74.4 7.2 re f*
+Q
+q
+.972549 .980392 .988235 rg
+n 386.524 3.59865 44.64 7.2 re f*
 Q
 .76875 w
-BT 1 0 0 1 12.3 17.0724 Tm 11.48 TL /F1 8.2 Tf .058824 .090196 .164706 rg (Deterministic engines evaluate four indicators: Review Bottlenecks \() Tj /F3 6.2 Tf (bottlenecks) Tj /F1 8.2 Tf (\), Workload Concentration \() Tj /F3 6.2 Tf (workload) Tj /F1 8.2 Tf (\), Issue) Tj T* (Freshness \() Tj /F3 6.2 Tf (stale_issues) Tj /F1 8.2 Tf (\), and Schedule Velocity \() Tj /F3 6.2 Tf (schedule_risk) Tj /F1 8.2 Tf (\).) Tj T* ET
+BT 1 0 0 1 12.3 17.0724 Tm 11.48 TL /F1 8.2 Tf .058824 .090196 .164706 rg (Deterministic engines evaluate five active indicators: Review Bottlenecks \() Tj /F3 6.2 Tf (bottlenecks) Tj /F1 8.2 Tf (\), Workload Concentration \() Tj /F3 6.2 Tf (workload) Tj /F1 8.2 Tf (\), Issue) Tj T* (Freshness \() Tj /F3 6.2 Tf (stale_issues) Tj /F1 8.2 Tf (\), Development Momentum \() Tj /F3 6.2 Tf (development_momentum) Tj /F1 8.2 Tf (\), and CI/CD Pipeline Health \() Tj /F3 6.2 Tf (ci_cd_health) Tj /F1 8.2 Tf (\).) Tj T* ET
 Q
 Q
 q
@@ -5949,15 +5953,15 @@ xref
 0000380318 00000 n 
 0000401174 00000 n 
 0000401382 00000 n 
-0000422795 00000 n 
-0000423003 00000 n 
+0000422949 00000 n 
+0000423157 00000 n 
 trailer
 <<
 /Size 68
 /Root 1 0 R
 /Info 47 0 R
-/ID [ <e0e96cd41b6332a840541a7631308e6a> <e0e96cd41b6332a840541a7631308e6a> ]
+/ID [ <0cf6d14b40691cc553aa42c0c1ac082b> <0cf6d14b40691cc553aa42c0c1ac082b> ]
 >>
 startxref
-428682
+428836
 %%EOF

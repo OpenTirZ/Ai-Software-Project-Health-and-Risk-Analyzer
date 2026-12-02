@@ -27,7 +27,6 @@ import {
   ShieldAlert,
   Users,
   Timer,
-  CalendarClock,
   Clock,
   ExternalLink,
 } from 'lucide-react';
@@ -607,7 +606,6 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({
   const bottlenecks = metricsBreakdown?.indicators?.bottlenecks;
   const workload = metricsBreakdown?.indicators?.workload;
   const staleIssues = metricsBreakdown?.indicators?.stale_issues;
-  const scheduleRisk = metricsBreakdown?.indicators?.schedule_risk;
 
   const healthScore =
     healthSummary?.health_score !== null &&
@@ -623,9 +621,6 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({
   const openIssuesCount = staleIssues?.details?.open_issues_count ?? 0;
   const totalContributorsCount = workload?.details?.total_contributors ?? 0;
   const topContributorShare = workload?.details?.top_contributor_percentage;
-  const overdueCount = scheduleRisk?.details?.overdue_count ?? 0;
-  const totalPlanned = scheduleRisk?.details?.total_planned_items ?? 0;
-  const totalCompleted = scheduleRisk?.details?.total_completed_items ?? 0;
 
   const isInsufficient =
     healthStatus === 'Insufficient Data' || healthScore === null;
@@ -838,7 +833,7 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({
         </div>
       </section>
 
-      <section className="relative z-10 -mt-12 grid grid-cols-1 gap-4 px-2 sm:-mt-14 sm:grid-cols-2 lg:grid-cols-4 sm:px-4 lg:px-8">
+      <section className="relative z-10 -mt-12 grid grid-cols-1 gap-4 px-2 sm:-mt-14 sm:grid-cols-2 lg:grid-cols-3 sm:px-4 lg:px-8">
         <Plate
           icon={GitPullRequest}
           label="Review flow"
@@ -865,20 +860,6 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({
           score={staleIssues?.score}
           status={staleIssues?.status}
           detail={`${staleIssuesCount} stale of ${openIssuesCount} open issue${openIssuesCount === 1 ? '' : 's'}`}
-        />
-
-        <Plate
-          icon={CalendarClock}
-          label="Schedule velocity"
-          score={scheduleRisk?.score}
-          status={scheduleRisk?.status}
-          detail={
-            totalPlanned > 0
-              ? `${totalCompleted} of ${totalPlanned} items done, ${overdueCount} overdue`
-              : overdueCount > 0
-                ? `${overdueCount} overdue milestone${overdueCount === 1 ? '' : 's'}`
-                : 'No active milestone slippage'
-          }
         />
       </section>
 

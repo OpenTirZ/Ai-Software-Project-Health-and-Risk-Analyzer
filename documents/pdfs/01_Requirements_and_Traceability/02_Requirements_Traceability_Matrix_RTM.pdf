@@ -635,10 +635,10 @@ endobj
 60 0 obj
 <<
 /Author ()
-/CreationDate (D\07220261203035648\05305\04700\047)
+/CreationDate (D\07220261203044319\05305\04700\047)
 /Creator (\050unspecified\051)
 /Keywords ()
-/ModDate (D\07220261203035648\05305\04700\047)
+/ModDate (D\07220261203044319\05305\04700\047)
 /Producer (xhtml2pdf \074https\072\057\057github\056com\057xhtml2pdf\057xhtml2pdf\057\076)
 /Subject ()
 /Title (Requirements Traceability Matrix \050RTM\051)
@@ -5344,7 +5344,7 @@ endstream
 endobj
 76 0 obj
 <<
-/Length 41259
+/Length 41286
 >>
 stream
 q
@@ -6969,13 +6969,16 @@ q
 Q
 Q
 q
-1 0 0 1 51.82283 151.46 cm
+1 0 0 1 51.82283 127.94 cm
 q
 1 0 0 1 0 0 cm
 q
 .525 w
 .525 w
-BT 1 0 0 1 0 11.6592 Tm 7.84 TL /F1 5.6 Tf .058824 .090196 .164706 rg (Schedule-risk) Tj T* (assessment) Tj T* ET
+.525 w
+.525 w
+.525 w
+BT 1 0 0 1 0 35.1792 Tm 7.84 TL /F1 5.6 Tf .058824 .090196 .164706 rg (Development) Tj T* (momentum &) Tj T* (CI/CD health) Tj T* (\(retired schedule) Tj T* (velocity\)) Tj T* ET
 Q
 Q
 q
@@ -7006,25 +7009,20 @@ q
 .525 w
 .525 w
 .525 w
-BT 1 0 0 1 0 58.6992 Tm 7.84 TL /F1 5.6 Tf .058824 .090196 .164706 rg (Present indicative) Tj T* (sprint/project) Tj T* (schedule-risk) Tj T* (level from) Tj T* (velocity,) Tj T* (completion,) Tj T* (remaining work,) Tj T* (and timeline) Tj T* ET
+BT 1 0 0 1 0 58.6992 Tm 7.84 TL /F1 5.6 Tf .058824 .090196 .164706 rg (Present indicative) Tj T* (project) Tj T* (momentum &) Tj T* (CI/CD pipeline) Tj T* (health replacing) Tj T* (legacy) Tj T* (schedule-risk) Tj T* (velocity) Tj T* ET
 Q
 Q
 q
 Q
 Q
 q
-1 0 0 1 199.7913 57.38 cm
+1 0 0 1 199.7913 65.22 cm
 q
 1 0 0 1 0 0 cm
 q
 q
 .972549 .980392 .988235 rg
-n 0 104.1165 29.76 7.2 re f*
-Q
-.58125 w
-q
-.972549 .980392 .988235 rg
-n 0 96.27645 33.48 7.2 re f*
+n 0 96.27645 29.76 7.2 re f*
 Q
 .58125 w
 q
@@ -7034,17 +7032,133 @@ Q
 .58125 w
 q
 .972549 .980392 .988235 rg
-n 0 80.59645 18.6 7.2 re f*
+n 0 80.59645 40.92 7.2 re f*
 Q
 .58125 w
 q
 .972549 .980392 .988235 rg
-n 0 72.75645 33.48 7.2 re f*
+n 0 72.75645 40.92 7.2 re f*
 Q
 .58125 w
 q
 .972549 .980392 .988235 rg
-n 0 64.91645 29.76 7.2 re f*
+n 0 64.91645 33.48 7.2 re f*
+Q
+.58125 w
+q
+.972549 .980392 .988235 rg
+n 0 57.07645 29.76 7.2 re f*
+Q
+.58125 w
+q
+.972549 .980392 .988235 rg
+n 0 49.23645 33.48 7.2 re f*
+Q
+.58125 w
+q
+.972549 .980392 .988235 rg
+n 0 41.39645 40.92 7.2 re f*
+Q
+.58125 w
+q
+.972549 .980392 .988235 rg
+n 0 33.55645 33.48 7.2 re f*
+Q
+.58125 w
+q
+.972549 .980392 .988235 rg
+n 0 25.71645 29.76 7.2 re f*
+Q
+.58125 w
+q
+.972549 .980392 .988235 rg
+n 0 17.87645 33.48 7.2 re f*
+Q
+.58125 w
+q
+.972549 .980392 .988235 rg
+n 0 10.03645 26.04 7.2 re f*
+Q
+.58125 w
+q
+.972549 .980392 .988235 rg
+n 0 2.19645 37.2 7.2 re f*
+Q
+.58125 w
+BT 1 0 0 1 0 98.0202 Tm 7.84 TL /F3 6.2 Tf .058824 .090196 .164706 rg (Backend/) Tj T* (analysis/) Tj T* (development) Tj T* (_ momentum_) Tj T* (engine.py) Tj /F1 5.6 Tf (,) Tj T* /F3 6.2 Tf (Backend/) Tj T* (analysis/) Tj T* (ci_ health_) Tj T* (engine.py) Tj /F1 5.6 Tf (,) Tj T* /F3 6.2 Tf (Backend/) Tj T* (analysis/) Tj T* (health_) Tj T* (summary.py) Tj T* ET
+Q
+Q
+q
+Q
+Q
+q
+1 0 0 1 249.1142 2.499999 cm
+q
+1 0 0 1 0 0 cm
+q
+q
+.972549 .980392 .988235 rg
+n 0 158.9965 33.48 7.2 re f*
+Q
+.58125 w
+q
+.972549 .980392 .988235 rg
+n 0 151.1565 14.88 7.2 re f*
+Q
+.58125 w
+q
+.972549 .980392 .988235 rg
+n 0 143.3165 40.92 7.2 re f*
+Q
+.58125 w
+q
+.972549 .980392 .988235 rg
+n 0 135.4764 37.2 7.2 re f*
+Q
+.58125 w
+q
+.972549 .980392 .988235 rg
+n 0 127.6364 40.92 7.2 re f*
+Q
+.58125 w
+q
+.972549 .980392 .988235 rg
+n 0 119.7964 40.92 7.2 re f*
+Q
+.58125 w
+q
+.972549 .980392 .988235 rg
+n 0 111.9564 18.6 7.2 re f*
+Q
+.58125 w
+q
+.972549 .980392 .988235 rg
+n 0 104.1164 33.48 7.2 re f*
+Q
+.58125 w
+q
+.972549 .980392 .988235 rg
+n 0 96.27645 14.88 7.2 re f*
+Q
+.58125 w
+q
+.972549 .980392 .988235 rg
+n 0 88.43645 40.92 7.2 re f*
+Q
+.58125 w
+q
+.972549 .980392 .988235 rg
+n 0 80.59645 37.2 7.2 re f*
+Q
+.58125 w
+q
+.972549 .980392 .988235 rg
+n 0 72.75645 40.92 7.2 re f*
+Q
+.58125 w
+q
+.972549 .980392 .988235 rg
+n 0 64.91645 26.04 7.2 re f*
 Q
 .58125 w
 q
@@ -7054,12 +7168,12 @@ Q
 .58125 w
 q
 .972549 .980392 .988235 rg
-n 0 49.23645 26.04 7.2 re f*
+n 0 49.23645 40.92 7.2 re f*
 Q
 .58125 w
 q
 .972549 .980392 .988235 rg
-n 0 41.39645 37.2 7.2 re f*
+n 0 41.39645 40.92 7.2 re f*
 Q
 .58125 w
 q
@@ -7084,124 +7198,38 @@ Q
 .58125 w
 q
 .972549 .980392 .988235 rg
-n 0 2.19645 33.48 7.2 re f*
+n 0 2.19645 26.04 7.2 re f*
 Q
 .58125 w
-BT 1 0 0 1 0 105.8602 Tm 7.84 TL /F3 6.2 Tf .058824 .090196 .164706 rg (Backend/) Tj T* (analysis/) Tj T* (schedule_) Tj T* (risk_) Tj T* (engine.py) Tj /F1 5.6 Tf (,) Tj T* /F3 6.2 Tf (Backend/) Tj T* (analysis/) Tj T* (health_) Tj T* (summary.py) Tj /F1 5.6 Tf (,) Tj T* /F3 6.2 Tf (Backend/) Tj T* (analysis/) Tj T* (development) Tj T* (_ momentum_) Tj T* (engine.py) Tj T* ET
+BT 1 0 0 1 0 160.7402 Tm 7.84 TL /F3 6.2 Tf .058824 .090196 .164706 rg (Frontend/) Tj T* (src/) Tj T* (components/) Tj T* (dashboard/) Tj T* (Development) Tj T* (MomentumCar) Tj T* (d.tsx) Tj /F1 5.6 Tf (,) Tj T* /F3 6.2 Tf (Frontend/) Tj T* (src/) Tj T* (components/) Tj T* (dashboard/) Tj T* (CiCdHealthC) Tj T* (ard.tsx) Tj /F1 5.6 Tf (,) Tj T* /F3 6.2 Tf (Frontend/) Tj T* (src/ pages/) Tj T* (ProjectOver) Tj T* (view.tsx) Tj /F1 5.6 Tf (,) Tj T* /F3 6.2 Tf (Frontend/) Tj T* (src/ pages/) Tj T* (HealthAnaly) Tj T* (sis.tsx) Tj T* ET
 Q
 Q
 q
 Q
 Q
 q
-1 0 0 1 249.1142 88.74 cm
+1 0 0 1 298.437 41.7 cm
 q
 1 0 0 1 0 0 cm
 q
 q
 .972549 .980392 .988235 rg
-n 0 72.75645 33.48 7.2 re f*
+n 0 119.7965 29.76 7.2 re f*
 Q
 .58125 w
 q
 .972549 .980392 .988235 rg
-n 0 64.91645 14.88 7.2 re f*
+n 0 111.9565 22.32 7.2 re f*
 Q
 .58125 w
 q
 .972549 .980392 .988235 rg
-n 0 57.07645 40.92 7.2 re f*
+n 0 104.1165 18.6 7.2 re f*
 Q
 .58125 w
 q
 .972549 .980392 .988235 rg
-n 0 49.23645 37.2 7.2 re f*
-Q
-.58125 w
-q
-.972549 .980392 .988235 rg
-n 0 41.39645 40.92 7.2 re f*
-Q
-.58125 w
-q
-.972549 .980392 .988235 rg
-n 0 33.55645 40.92 7.2 re f*
-Q
-.58125 w
-q
-.972549 .980392 .988235 rg
-n 0 25.71645 33.48 7.2 re f*
-Q
-.58125 w
-q
-.972549 .980392 .988235 rg
-n 0 17.87645 40.92 7.2 re f*
-Q
-.58125 w
-q
-.972549 .980392 .988235 rg
-n 0 10.03645 40.92 7.2 re f*
-Q
-.58125 w
-q
-.972549 .980392 .988235 rg
-n 0 2.19645 18.6 7.2 re f*
-Q
-.58125 w
-BT 1 0 0 1 0 74.5002 Tm 7.84 TL /F3 6.2 Tf .058824 .090196 .164706 rg (Frontend/) Tj T* (src/) Tj T* (components/) Tj T* (dashboard/) Tj T* (SprintVeloc) Tj T* (ityCard.tsx) Tj /F1 5.6 Tf (,) Tj T* /F3 6.2 Tf (Frontend/) Tj T* (src/ pages/) Tj T* (RiskAnalysi) Tj T* (s.tsx) Tj T* ET
-Q
-Q
-q
-Q
-Q
-q
-1 0 0 1 298.437 2.499999 cm
-q
-1 0 0 1 0 0 cm
-q
-q
-.972549 .980392 .988235 rg
-n 0 158.9965 29.76 7.2 re f*
-Q
-.58125 w
-q
-.972549 .980392 .988235 rg
-n 0 151.1565 22.32 7.2 re f*
-Q
-.58125 w
-q
-.972549 .980392 .988235 rg
-n 0 143.3165 18.6 7.2 re f*
-Q
-.58125 w
-q
-.972549 .980392 .988235 rg
-n 0 135.4764 33.48 7.2 re f*
-Q
-.58125 w
-q
-.972549 .980392 .988235 rg
-n 0 127.6364 33.48 7.2 re f*
-Q
-.58125 w
-q
-.972549 .980392 .988235 rg
-n 0 119.7964 29.76 7.2 re f*
-Q
-.58125 w
-q
-.972549 .980392 .988235 rg
-n 0 111.9564 22.32 7.2 re f*
-Q
-.58125 w
-q
-.972549 .980392 .988235 rg
-n 0 104.1164 18.6 7.2 re f*
-Q
-.58125 w
-q
-.972549 .980392 .988235 rg
-n 0 96.27645 33.48 7.2 re f*
+n 0 96.27645 40.92 7.2 re f*
 Q
 .58125 w
 q
@@ -7211,31 +7239,27 @@ Q
 .58125 w
 q
 .972549 .980392 .988235 rg
-n 0 80.59645 7.44 7.2 re f*
-Q
-q
-.972549 .980392 .988235 rg
-n 10.5536 80.59645 29.76 7.2 re f*
+n 0 80.59645 33.48 7.2 re f*
 Q
 .58125 w
 q
 .972549 .980392 .988235 rg
-n 0 72.75645 22.32 7.2 re f*
+n 0 72.75645 29.76 7.2 re f*
 Q
 .58125 w
 q
 .972549 .980392 .988235 rg
-n 0 64.91645 18.6 7.2 re f*
+n 0 64.91645 22.32 7.2 re f*
 Q
 .58125 w
 q
 .972549 .980392 .988235 rg
-n 0 57.07645 40.92 7.2 re f*
+n 0 57.07645 33.48 7.2 re f*
 Q
 .58125 w
 q
 .972549 .980392 .988235 rg
-n 0 49.23645 40.92 7.2 re f*
+n 0 49.23645 26.04 7.2 re f*
 Q
 .58125 w
 q
@@ -7268,88 +7292,57 @@ q
 n 0 2.19645 37.2 7.2 re f*
 Q
 .58125 w
-BT 1 0 0 1 0 160.7402 Tm 7.84 TL /F3 6.2 Tf .058824 .090196 .164706 rg (Backend/) Tj T* (tests/) Tj T* (test_) Tj T* (workload_) Tj T* (engine.py) Tj /F1 5.6 Tf (,) Tj T* /F3 6.2 Tf (Backend/) Tj T* (tests/) Tj T* (test_) Tj T* (whitebox_) Tj T* (structural.) Tj T* (py) Tj /F1 5.6 Tf (, ) Tj /F3 6.2 Tf (Backend/) Tj T* (tests/) Tj T* (test_) Tj T* (development) Tj T* (_ momentum_) Tj T* (engine.py) Tj /F1 5.6 Tf (,) Tj T* /F3 6.2 Tf (Backend/) Tj T* (tests/) Tj T* (test_) Tj T* (health_) Tj T* (summary.py) Tj T* ET
+BT 1 0 0 1 0 121.5402 Tm 7.84 TL /F3 6.2 Tf .058824 .090196 .164706 rg (Backend/) Tj T* (tests/) Tj T* (test_) Tj T* (development) Tj T* (_ momentum_) Tj T* (engine.py) Tj /F1 5.6 Tf (,) Tj T* /F3 6.2 Tf (Backend/) Tj T* (tests/) Tj T* (test_ ci_) Tj T* (health_) Tj T* (engine.py) Tj /F1 5.6 Tf (,) Tj T* /F3 6.2 Tf (Backend/) Tj T* (tests/) Tj T* (test_) Tj T* (health_) Tj T* (summary.py) Tj T* ET
 Q
 Q
 q
 Q
 Q
 q
-1 0 0 1 347.7598 57.38 cm
+1 0 0 1 347.7598 112.26 cm
 q
 1 0 0 1 0 0 cm
 q
 q
 .972549 .980392 .988235 rg
-n 0 104.1165 40.92 7.2 re f*
+n 0 49.11545 40.92 7.2 re f*
 Q
 .58125 w
 q
 .972549 .980392 .988235 rg
-n 0 96.27645 40.92 7.2 re f*
-Q
-.58125 w
-.58125 w
-q
-.972549 .980392 .988235 rg
-n 0 80.59645 40.92 7.2 re f*
+n 0 41.27545 40.92 7.2 re f*
 Q
 .58125 w
 q
 .972549 .980392 .988235 rg
-n 0 72.75645 40.92 7.2 re f*
+n 0 33.43545 3.72 7.2 re f*
+Q
+q
+.972549 .980392 .988235 rg
+n 6.8336 33.43545 33.48 7.2 re f*
 Q
 .58125 w
 q
 .972549 .980392 .988235 rg
-n 0 64.91645 40.92 7.2 re f*
+n 0 25.59545 18.6 7.2 re f*
 Q
 .58125 w
 q
 .972549 .980392 .988235 rg
-n 0 57.07645 18.6 7.2 re f*
+n 0 17.75545 29.76 7.2 re f*
 Q
 .58125 w
 q
 .972549 .980392 .988235 rg
-n 0 49.23645 33.48 7.2 re f*
+n 0 9.91545 37.2 7.2 re f*
 Q
 .58125 w
 q
 .972549 .980392 .988235 rg
-n 0 41.39645 18.6 7.2 re f*
+n 0 2.07545 26.04 7.2 re f*
 Q
 .58125 w
-q
-.972549 .980392 .988235 rg
-n 0 33.55645 29.76 7.2 re f*
-Q
-.58125 w
-q
-.972549 .980392 .988235 rg
-n 0 25.71645 37.2 7.2 re f*
-Q
-.58125 w
-q
-.972549 .980392 .988235 rg
-n 0 17.87645 40.92 7.2 re f*
-Q
-.58125 w
-q
-.972549 .980392 .988235 rg
-n 0 10.03645 40.92 7.2 re f*
-Q
-.58125 w
-q
-.972549 .980392 .988235 rg
-n 0 2.19645 3.72 7.2 re f*
-Q
-q
-.972549 .980392 .988235 rg
-n 6.8336 2.19645 33.48 7.2 re f*
-Q
-.58125 w
-BT 1 0 0 1 0 105.8602 Tm 7.84 TL /F3 6.2 Tf .058824 .090196 .164706 rg (TestSchedul) Tj T* (eRiskEngine) Tj /F1 5.6 Tf  T* (\(17 tests\),) Tj T* /F3 6.2 Tf (TestSchedul) Tj T* (eRiskIndica) Tj T* (torWhiteBox) Tj /F1 5.6 Tf (,) Tj T* /F3 6.2 Tf (test_) Tj T* (schedule_) Tj T* (risk_) Tj T* (overdue_) Tj T* (milestones) Tj /F1 5.6 Tf (,) Tj T* /F3 6.2 Tf (test_active) Tj /F1 5.6 Tf (,) Tj T* /F3 6.2 Tf (test_stalle) Tj T* (d) Tj /F1 5.6 Tf (, ) Tj /F3 6.2 Tf (test_drop) Tj T* ET
+BT 1 0 0 1 0 50.8592 Tm 7.84 TL /F3 6.2 Tf .058824 .090196 .164706 rg (test_active) Tj /F1 5.6 Tf (,) Tj T* /F3 6.2 Tf (test_stalle) Tj T* (d) Tj /F1 5.6 Tf (, ) Tj /F3 6.2 Tf (test_drop) Tj /F1 5.6 Tf (,) Tj T* /F3 6.2 Tf (test_) Tj T* (metrics_) Tj T* (breakdown_) Tj T* (success) Tj T* ET
 Q
 Q
 q
@@ -7372,34 +7365,42 @@ q
 q
 1 0 0 1 0 0 cm
 q
-.525 w
-.525 w
-.525 w
-.525 w
-.525 w
 q
 .972549 .980392 .988235 rg
-n 0 41.35045 40.92 7.2 re f*
+n 0 80.59645 40.92 7.2 re f*
 Q
-.525 w
+.58125 w
 q
 .972549 .980392 .988235 rg
-n 0 33.51045 18.6 7.2 re f*
+n 0 72.75645 37.2 7.2 re f*
 Q
-.525 w
+.58125 w
+.58125 w
 q
 .972549 .980392 .988235 rg
-n 0 25.67045 40.92 7.2 re f*
+n 0 57.07645 40.92 7.2 re f*
 Q
-.525 w
+.58125 w
 q
 .972549 .980392 .988235 rg
-n 0 17.83045 40.92 7.2 re f*
+n 0 49.23645 3.72 7.2 re f*
 Q
-.525 w
-.525 w
-.525 w
-BT 1 0 0 1 0 82.2192 Tm 7.84 TL /F1 5.6 Tf .058824 .090196 .164706 rg (Backend velocity/) Tj T* (overdue) Tj T* (calculation) Tj T* (verified; advisory) Tj T* (framing in) Tj T* /F3 6.2 Tf (RiskAnalysi) Tj T* (s.tsx) Tj /F1 5.6 Tf ( /) Tj T* /F3 6.2 Tf (SprintVeloc) Tj T* (ityCard.tsx) Tj /F1 5.6 Tf  T* (not directly) Tj T* (unit-tested.) Tj T* ET
+.58125 w
+.58125 w
+.58125 w
+q
+.972549 .980392 .988235 rg
+n 0 25.71645 40.92 7.2 re f*
+Q
+.58125 w
+q
+.972549 .980392 .988235 rg
+n 0 17.87645 7.44 7.2 re f*
+Q
+.58125 w
+.58125 w
+.58125 w
+BT 1 0 0 1 0 82.3402 Tm 7.84 TL /F3 6.2 Tf .058824 .090196 .164706 rg (development) Tj T* (_ momentum) Tj /F1 5.6 Tf  T* (and) Tj T* /F3 6.2 Tf (ci_cd_healt) Tj T* (h) Tj /F1 5.6 Tf ( engines and) Tj T* (dashboard cards) Tj T* (verified; legacy) Tj T* /F3 6.2 Tf (schedule_ri) Tj T* (sk) Tj /F1 5.6 Tf ( removed from) Tj T* (active health) Tj T* (score & UI.) Tj T* ET
 Q
 Q
 q
@@ -31020,39 +31021,39 @@ xref
 0000370738 00000 n 
 0000406972 00000 n 
 0000407180 00000 n 
-0000448493 00000 n 
-0000448701 00000 n 
-0000481308 00000 n 
-0000481516 00000 n 
-0000507738 00000 n 
-0000507946 00000 n 
-0000535239 00000 n 
-0000535447 00000 n 
-0000561777 00000 n 
-0000561985 00000 n 
-0000591875 00000 n 
-0000592084 00000 n 
-0000621612 00000 n 
-0000621821 00000 n 
-0000646292 00000 n 
-0000646501 00000 n 
-0000678455 00000 n 
-0000678664 00000 n 
-0000716191 00000 n 
-0000716400 00000 n 
-0000762781 00000 n 
-0000762990 00000 n 
-0000811552 00000 n 
-0000811761 00000 n 
-0000859736 00000 n 
-0000859946 00000 n 
+0000448520 00000 n 
+0000448728 00000 n 
+0000481335 00000 n 
+0000481543 00000 n 
+0000507765 00000 n 
+0000507973 00000 n 
+0000535266 00000 n 
+0000535474 00000 n 
+0000561804 00000 n 
+0000562012 00000 n 
+0000591902 00000 n 
+0000592111 00000 n 
+0000621639 00000 n 
+0000621848 00000 n 
+0000646319 00000 n 
+0000646528 00000 n 
+0000678482 00000 n 
+0000678691 00000 n 
+0000716218 00000 n 
+0000716427 00000 n 
+0000762808 00000 n 
+0000763017 00000 n 
+0000811579 00000 n 
+0000811788 00000 n 
+0000859763 00000 n 
+0000859973 00000 n 
 trailer
 <<
 /Size 103
 /Root 1 0 R
 /Info 60 0 R
-/ID [ <c5c82adbd3640da807a1fa1bffd431eb> <c5c82adbd3640da807a1fa1bffd431eb> ]
+/ID [ <06218b0ca7e3c17973502d0acd3d4d83> <06218b0ca7e3c17973502d0acd3d4d83> ]
 >>
 startxref
-890583
+890610
 %%EOF

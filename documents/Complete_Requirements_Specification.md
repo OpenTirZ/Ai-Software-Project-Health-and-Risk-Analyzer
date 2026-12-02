@@ -143,7 +143,7 @@
 * **Preconditions:** Project exists and user has read permission.
 * **Main Flow:**
   1. User opens Project Overview or Health/Risk Analysis, triggering `GET /api/projects/{id}/health-summary` and `GET /api/projects/{id}/metrics/breakdown`.
-  2. Deterministic engines evaluate four indicators: Review Bottlenecks (`bottlenecks`), Workload Concentration (`workload`), Issue Freshness (`stale_issues`), and Schedule Velocity (`schedule_risk`).
+  2. Deterministic engines evaluate five active indicators: Review Bottlenecks (`bottlenecks`), Workload Concentration (`workload`), Issue Freshness (`stale_issues`), Development Momentum (`development_momentum`), and CI/CD Pipeline Health (`ci_cd_health`).
   3. Missing optional inputs (e.g., unconfigured milestones) are marked `insufficient_data` and dynamically re-weighted across available indicators.
   4. System classifies the 0–100 score (`Good >= 75`, `Caution 50–74`, `At Risk < 50`) and emits explainable risk flags with supporting evidence and workload disclaimers.
 * **Postconditions:** Dashboard renders the Health Index, indicator breakdown, and traceable flags.

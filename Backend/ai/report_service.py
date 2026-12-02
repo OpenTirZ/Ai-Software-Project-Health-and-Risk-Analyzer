@@ -122,21 +122,6 @@ def _extract_metric_highlights(metrics: Dict[str, Any]) -> Dict[str, Any]:
             "flags": stale.get("flags", []),
         }
 
-    # --- Schedule / Velocity ---
-    schedule = indicators.get("schedule_risk", {})
-    if schedule:
-        sc_details = schedule.get("details", {})
-        highlights["schedule_risk"] = {
-            "status": schedule.get("status"),
-            "score": schedule.get("score"),
-            "velocity_rate": sc_details.get("velocity_rate"),
-            "completion_rate": sc_details.get("completion_rate"),
-            "total_planned": sc_details.get("total_planned"),
-            "total_completed": sc_details.get("total_completed"),
-            "overdue_milestones_count": sc_details.get("overdue_milestones_count"),
-            "flags": schedule.get("flags", []),
-        }
-
     return highlights
 
 
@@ -148,7 +133,8 @@ def _collect_missing_data_caveats(metrics: Dict[str, Any]) -> List[str]:
         "bottlenecks": "Pull-request telemetry",
         "workload": "Contributor / commit activity",
         "stale_issues": "Issue tracking data",
-        "schedule_risk": "Milestone / sprint velocity data",
+        "development_momentum": "Development momentum telemetry",
+        "ci_cd_health": "CI/CD pipeline telemetry",
     }
     for key, label in label_map.items():
         ind = indicators.get(key, {})

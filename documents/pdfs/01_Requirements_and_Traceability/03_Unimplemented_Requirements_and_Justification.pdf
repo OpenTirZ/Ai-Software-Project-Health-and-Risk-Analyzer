@@ -215,10 +215,10 @@ endobj
 22 0 obj
 <<
 /Author ()
-/CreationDate (D\07220261203035650\05305\04700\047)
+/CreationDate (D\07220261203044337\05305\04700\047)
 /Creator (\050unspecified\051)
 /Keywords ()
-/ModDate (D\07220261203035650\05305\04700\047)
+/ModDate (D\07220261203044337\05305\04700\047)
 /Producer (xhtml2pdf \074https\072\057\057github\056com\057xhtml2pdf\057xhtml2pdf\057\076)
 /Subject ()
 /Title (Unimplemented Requirements \046 Justification)
@@ -1701,7 +1701,7 @@ endstream
 endobj
 34 0 obj
 <<
-/Length 18013
+/Length 17883
 >>
 stream
 q
@@ -1797,22 +1797,22 @@ Q
 Q
 Q
 q
-1 0 0 1 51.02362 424.5676 cm
+1 0 0 1 51.02362 387.6076 cm
 q
 0 .301961 .25098 rg
-n 0 354.96 98.64567 -26.04 re f*
+n 0 391.92 98.64567 -26.04 re f*
 0 .301961 .25098 rg
-n 98.64567 354.96 98.64567 -26.04 re f*
+n 98.64567 391.92 98.64567 -26.04 re f*
 0 .301961 .25098 rg
-n 197.2913 354.96 98.64567 -26.04 re f*
+n 197.2913 391.92 98.64567 -26.04 re f*
 0 .301961 .25098 rg
-n 295.937 354.96 98.64567 -26.04 re f*
+n 295.937 391.92 98.64567 -26.04 re f*
 0 .301961 .25098 rg
-n 394.5827 354.96 98.64567 -26.04 re f*
+n 394.5827 391.92 98.64567 -26.04 re f*
 0 0 0 rg
 BT /F1 10 Tf 12 TL ET
 q
-1 0 0 1 4 337.18 cm
+1 0 0 1 4 374.14 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -1824,7 +1824,7 @@ q
 Q
 Q
 q
-1 0 0 1 102.6457 337.18 cm
+1 0 0 1 102.6457 374.14 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -1836,7 +1836,7 @@ q
 Q
 Q
 q
-1 0 0 1 201.2913 337.18 cm
+1 0 0 1 201.2913 374.14 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -1848,7 +1848,7 @@ q
 Q
 Q
 q
-1 0 0 1 299.937 332.42 cm
+1 0 0 1 299.937 369.38 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -1861,7 +1861,7 @@ q
 Q
 Q
 q
-1 0 0 1 398.5827 337.18 cm
+1 0 0 1 398.5827 374.14 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -1873,7 +1873,7 @@ q
 Q
 Q
 q
-1 0 0 1 4 316.68 cm
+1 0 0 1 4 353.64 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -1885,7 +1885,7 @@ q
 Q
 Q
 q
-1 0 0 1 102.6457 307.44 cm
+1 0 0 1 102.6457 344.4 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -1902,64 +1902,55 @@ q
 Q
 Q
 q
-1 0 0 1 201.2913 252 cm
+1 0 0 1 201.2913 270.48 cm
 q
 1 0 0 1 0 0 cm
 q
 .61875 w
-.61875 w
-.61875 w
 q
 .972549 .980392 .988235 rg
-n 28.974 39.66745 11.16 7.2 re f*
+n 0 76.62745 81.84 7.2 re f*
 Q
 .61875 w
 q
 .972549 .980392 .988235 rg
-n 0 30.42745 89.28 7.2 re f*
+n 0 67.38745 63.24 7.2 re f*
 Q
 .61875 w
 q
 .972549 .980392 .988235 rg
-n 0 21.18745 37.2 7.2 re f*
-Q
-q
-.972549 .980392 .988235 rg
-n 54.0762 21.18745 11.16 7.2 re f*
+n 0 58.14745 66.96 7.2 re f*
 Q
 .61875 w
 q
 .972549 .980392 .988235 rg
-n 0 11.94745 63.24 7.2 re f*
+n 0 48.90745 70.68 7.2 re f*
+Q
+.61875 w
+q
+.972549 .980392 .988235 rg
+n 2.1978 39.66745 52.08 7.2 re f*
+Q
+.61875 w
+q
+.972549 .980392 .988235 rg
+n 0 30.42745 66.96 7.2 re f*
 Q
 .61875 w
 .61875 w
-BT 1 0 0 1 0 69.1812 Tm 9.24 TL /F1 6.6 Tf .058824 .090196 .164706 rg (Placeholder CI telemetry fields) Tj T* (exist in report templates, but) Tj T* (live GitHub Actions workflow) Tj T* (run sync \() Tj /F3 6.2 Tf (GET) Tj T* (/repos/{owner}/{repo}/ac) Tj T* (tions/runs) Tj /F1 6.6 Tf (\) and ) Tj /F3 6.2 Tf (ci_) Tj T* (health_ engine.py) Tj /F1 6.6 Tf ( are ) Tj /F2 6.6 Tf (not) Tj T* (implemented) Tj /F1 6.6 Tf (.) Tj T* ET
+.61875 w
+.61875 w
+BT 1 0 0 1 0 87.6612 Tm 9.24 TL /F2 6.6 Tf .058824 .090196 .164706 rg (Implemented & Wired:) Tj /F1 6.6 Tf  T* /F3 6.2 Tf (Backend/ analysis/ ci_) Tj T* (health_ engine.py) Tj /F1 6.6 Tf (,) Tj T* /F3 6.2 Tf (health_ summary.py) Tj /F1 6.6 Tf (,) Tj T* /F3 6.2 Tf (ProjectOverview.tsx) Tj /F1 6.6 Tf  T* (\() Tj /F3 6.2 Tf (CiCdHealthCard) Tj /F1 6.6 Tf (\), and) Tj T* /F3 6.2 Tf (HealthAnalysis.tsx) Tj /F1 6.6 Tf ( now) Tj T* (evaluate GitHub Actions) Tj T* (workflow pass rates and run) Tj T* (durations.) Tj T* ET
 Q
 Q
 q
 Q
 Q
 q
-1 0 0 1 299.937 261.24 cm
+1 0 0 1 299.937 325.92 cm
 q
 1 0 0 1 0 0 cm
 q
-.61875 w
-.61875 w
-q
-.972549 .980392 .988235 rg
-n 2.1978 39.66745 40.92 7.2 re f*
-Q
-q
-.972549 .980392 .988235 rg
-n 46.7874 39.66745 29.76 7.2 re f*
-Q
-.61875 w
-q
-.972549 .980392 .988235 rg
-n 0 30.42745 44.64 7.2 re f*
-Q
 .61875 w
 q
 .972549 .980392 .988235 rg
@@ -1967,30 +1958,38 @@ n 0 21.18745 48.36 7.2 re f*
 Q
 .61875 w
 .61875 w
+q
+.972549 .980392 .988235 rg
+n 30.0828 2.70745 18.6 7.2 re f*
+Q
 .61875 w
-BT 1 0 0 1 0 59.9412 Tm 9.24 TL /F1 6.6 Tf .058824 .090196 .164706 rg (Core delivery prioritized the 4) Tj T* (primary indicators) Tj T* (\() Tj /F3 6.2 Tf (bottlenecks) Tj /F1 6.6 Tf (, ) Tj /F3 6.2 Tf (workload) Tj /F1 6.6 Tf (,) Tj T* /F3 6.2 Tf (stale_issues) Tj /F1 6.6 Tf (,) Tj T* /F3 6.2 Tf (schedule_risk) Tj /F1 6.6 Tf (\) and 1,500+) Tj T* (automated tests before adding) Tj T* (external workflow-run polling.) Tj T* ET
+BT 1 0 0 1 0 32.2212 Tm 9.24 TL /F1 6.6 Tf .058824 .090196 .164706 rg (Replaces legacy) Tj T* /F3 6.2 Tf (schedule_risk) Tj /F1 6.6 Tf ( in the) Tj T* (composite health score) Tj T* (alongside ) Tj /F3 6.2 Tf (UR-05) Tj /F1 6.6 Tf (.) Tj T* ET
 Q
 Q
 q
 Q
 Q
 q
-1 0 0 1 398.5827 288.96 cm
+1 0 0 1 398.5827 325.92 cm
 q
 1 0 0 1 0 0 cm
 q
 .61875 w
+q
+.972549 .980392 .988235 rg
+n 2.1978 21.18745 44.64 7.2 re f*
+Q
 .61875 w
 .61875 w
 .61875 w
-BT 1 0 0 1 0 32.2212 Tm 9.24 TL /F1 6.6 Tf .058824 .090196 .164706 rg (Scoped into dedicated) Tj T* (Backend & Frontend) Tj T* (Dashboard-only GitHub Issues) Tj T* (for the next sprint.) Tj T* ET
+BT 1 0 0 1 0 32.2212 Tm 9.24 TL /F1 6.6 Tf .058824 .090196 .164706 rg (Completed in current release) Tj T* (\() Tj /F3 6.2 Tf (ci_cd_health) Tj /F1 6.6 Tf ( active at 20%) Tj T* (equal weight when all 5) Tj T* (indicators are valid\).) Tj T* ET
 Q
 Q
 q
 Q
 Q
 q
-1 0 0 1 4 236.76 cm
+1 0 0 1 4 255.24 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -2002,7 +2001,7 @@ q
 Q
 Q
 q
-1 0 0 1 102.6457 227.52 cm
+1 0 0 1 102.6457 246 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -2015,95 +2014,92 @@ q
 Q
 Q
 q
-1 0 0 1 201.2913 172.08 cm
+1 0 0 1 201.2913 162.84 cm
 q
 1 0 0 1 0 0 cm
 q
-q
-.972549 .980392 .988235 rg
-n 0 67.38745 48.36 7.2 re f*
-Q
-.61875 w
 .61875 w
 q
 .972549 .980392 .988235 rg
-n 35.2176 48.90745 48.36 7.2 re f*
+n 0 85.86745 66.96 7.2 re f*
 Q
 .61875 w
 q
 .972549 .980392 .988235 rg
-n 0 39.66745 14.88 7.2 re f*
-Q
-.61875 w
-.61875 w
-q
-.972549 .980392 .988235 rg
-n 26.4066 21.18745 40.92 7.2 re f*
+n 0 76.62745 81.84 7.2 re f*
 Q
 .61875 w
 q
 .972549 .980392 .988235 rg
-n 0 11.94745 55.8 7.2 re f*
+n 0 67.38745 33.48 7.2 re f*
+Q
+q
+.972549 .980392 .988235 rg
+n 37.1496 67.38745 26.04 7.2 re f*
+Q
+.61875 w
+q
+.972549 .980392 .988235 rg
+n 0 58.14745 37.2 7.2 re f*
+Q
+.61875 w
+q
+.972549 .980392 .988235 rg
+n 0 48.90745 70.68 7.2 re f*
+Q
+.61875 w
+q
+.972549 .980392 .988235 rg
+n 2.1978 39.66745 85.56 7.2 re f*
+Q
+.61875 w
+q
+.972549 .980392 .988235 rg
+n 16.5132 30.42745 66.96 7.2 re f*
 Q
 .61875 w
 .61875 w
-BT 1 0 0 1 0 69.1812 Tm 9.24 TL /F3 6.2 Tf .058824 .090196 .164706 rg (schedule_risk) Tj /F1 6.6 Tf ( currently) Tj T* (evaluates milestones/ sprints) Tj T* (and returns ) Tj /F3 6.2 Tf (insufficient_) Tj T* (data) Tj /F1 6.6 Tf ( when milestones are) Tj T* (absent; a commit-cadence) Tj T* (fallback \() Tj /F3 6.2 Tf (commits_14d) Tj /F1 6.6 Tf (,) Tj T* /F3 6.2 Tf (active_days_30d) Tj /F1 6.6 Tf (, inactivity) Tj T* (flags\) is ) Tj /F2 6.6 Tf (not implemented) Tj /F1 6.6 Tf (.) Tj T* ET
+.61875 w
+.61875 w
+BT 1 0 0 1 0 96.9012 Tm 9.24 TL /F2 6.6 Tf .058824 .090196 .164706 rg (Implemented & Wired:) Tj /F1 6.6 Tf  T* /F3 6.2 Tf (Backend/ analysis/) Tj T* (development_ momentum_) Tj T* (engine.py) Tj /F1 6.6 Tf (, ) Tj /F3 6.2 Tf (health_) Tj T* (summary.py) Tj /F1 6.6 Tf (,) Tj T* /F3 6.2 Tf (ProjectOverview.tsx) Tj /F1 6.6 Tf  T* (\() Tj /F3 6.2 Tf (DevelopmentMomentumCard) Tj /F1 6.6 Tf (\)) Tj T* (, and ) Tj /F3 6.2 Tf (HealthAnalysis.tsx) Tj /F1 6.6 Tf  T* (evaluate 14-day commit) Tj T* (cadence and 30-day active) Tj T* (commit days.) Tj T* ET
 Q
 Q
 q
 Q
 Q
 q
-1 0 0 1 299.937 162.84 cm
+1 0 0 1 299.937 227.52 cm
 q
 1 0 0 1 0 0 cm
 q
-q
-.972549 .980392 .988235 rg
-n 58.6872 76.62745 18.6 7.2 re f*
-Q
 .61875 w
 q
 .972549 .980392 .988235 rg
-n 0 67.38745 66.96 7.2 re f*
-Q
-.61875 w
-.61875 w
-q
-.972549 .980392 .988235 rg
-n 0 48.90745 66.96 7.2 re f*
+n 0 21.18745 48.36 7.2 re f*
 Q
 .61875 w
 .61875 w
 .61875 w
-.61875 w
-.61875 w
-.61875 w
-BT 1 0 0 1 0 78.4212 Tm 9.24 TL /F1 6.6 Tf .058824 .090196 .164706 rg (Existing test suites \() Tj /F3 6.2 Tf (test_) Tj T* (health_ summary.py) Tj /F1 6.6 Tf (\)) Tj T* (explicitly assert) Tj T* /F3 6.2 Tf (insufficient_ data) Tj /F1 6.6 Tf ( when) Tj T* (milestones are absent;) Tj T* (changing this behavior) Tj T* (requires coordinated updates) Tj T* (to scoring contracts and) Tj T* (dashboard cards.) Tj T* ET
+BT 1 0 0 1 0 32.2212 Tm 9.24 TL /F1 6.6 Tf .058824 .090196 .164706 rg (Replaces legacy) Tj T* /F3 6.2 Tf (schedule_risk) Tj /F1 6.6 Tf ( / Schedule) Tj T* (Velocity across Backend and) Tj T* (Frontend dashboards.) Tj T* ET
 Q
 Q
 q
 Q
 Q
 q
-1 0 0 1 398.5827 199.8 cm
+1 0 0 1 398.5827 227.52 cm
 q
 1 0 0 1 0 0 cm
 q
+.61875 w
 q
 .972549 .980392 .988235 rg
-n 54.2982 39.66745 18.6 7.2 re f*
+n 2.1978 21.18745 78.12 7.2 re f*
 Q
 .61875 w
 .61875 w
 .61875 w
-q
-.972549 .980392 .988235 rg
-n 0 11.94745 48.36 7.2 re f*
-Q
-.61875 w
-.61875 w
-BT 1 0 0 1 0 41.4612 Tm 9.24 TL /F1 6.6 Tf .058824 .090196 .164706 rg (Scoped alongside ) Tj /F3 6.2 Tf (UR-04) Tj /F1 6.6 Tf ( as a) Tj T* (separate issue to) Tj T* (replace/augment) Tj T* /F3 6.2 Tf (schedule_risk) Tj /F1 6.6 Tf ( on the) Tj T* (Dashboard.) Tj T* ET
+BT 1 0 0 1 0 32.2212 Tm 9.24 TL /F1 6.6 Tf .058824 .090196 .164706 rg (Completed in current release) Tj T* (\() Tj /F3 6.2 Tf (development_ momentum) Tj /F1 6.6 Tf  T* (active at 20% equal weight) Tj T* (when all 5 indicators are valid\).) Tj T* ET
 Q
 Q
 q
@@ -2317,50 +2313,50 @@ q
 1 j
 .796078 .835294 .882353 RG
 .5 w
-n 0 328.92 m 98.64567 328.92 l S
-n 98.64567 328.92 m 197.2913 328.92 l S
-n 197.2913 328.92 m 295.937 328.92 l S
-n 295.937 328.92 m 394.5827 328.92 l S
-n 394.5827 328.92 m 493.2283 328.92 l S
-n 0 328.92 m 98.64567 328.92 l S
-n 0 249 m 0 328.92 l S
-n 98.64567 249 m 98.64567 328.92 l S
-n 0 249 m 98.64567 249 l S
-n 98.64567 328.92 m 197.2913 328.92 l S
-n 98.64567 249 m 98.64567 328.92 l S
-n 197.2913 249 m 197.2913 328.92 l S
-n 98.64567 249 m 197.2913 249 l S
-n 197.2913 328.92 m 295.937 328.92 l S
-n 197.2913 249 m 197.2913 328.92 l S
-n 295.937 249 m 295.937 328.92 l S
-n 197.2913 249 m 295.937 249 l S
-n 295.937 328.92 m 394.5827 328.92 l S
-n 295.937 249 m 295.937 328.92 l S
-n 394.5827 249 m 394.5827 328.92 l S
-n 295.937 249 m 394.5827 249 l S
-n 394.5827 328.92 m 493.2283 328.92 l S
-n 394.5827 249 m 394.5827 328.92 l S
-n 493.2283 249 m 493.2283 328.92 l S
-n 394.5827 249 m 493.2283 249 l S
-n 0 249 m 98.64567 249 l S
-n 0 159.84 m 0 249 l S
-n 98.64567 159.84 m 98.64567 249 l S
+n 0 365.88 m 98.64567 365.88 l S
+n 98.64567 365.88 m 197.2913 365.88 l S
+n 197.2913 365.88 m 295.937 365.88 l S
+n 295.937 365.88 m 394.5827 365.88 l S
+n 394.5827 365.88 m 493.2283 365.88 l S
+n 0 365.88 m 98.64567 365.88 l S
+n 0 267.48 m 0 365.88 l S
+n 98.64567 267.48 m 98.64567 365.88 l S
+n 0 267.48 m 98.64567 267.48 l S
+n 98.64567 365.88 m 197.2913 365.88 l S
+n 98.64567 267.48 m 98.64567 365.88 l S
+n 197.2913 267.48 m 197.2913 365.88 l S
+n 98.64567 267.48 m 197.2913 267.48 l S
+n 197.2913 365.88 m 295.937 365.88 l S
+n 197.2913 267.48 m 197.2913 365.88 l S
+n 295.937 267.48 m 295.937 365.88 l S
+n 197.2913 267.48 m 295.937 267.48 l S
+n 295.937 365.88 m 394.5827 365.88 l S
+n 295.937 267.48 m 295.937 365.88 l S
+n 394.5827 267.48 m 394.5827 365.88 l S
+n 295.937 267.48 m 394.5827 267.48 l S
+n 394.5827 365.88 m 493.2283 365.88 l S
+n 394.5827 267.48 m 394.5827 365.88 l S
+n 493.2283 267.48 m 493.2283 365.88 l S
+n 394.5827 267.48 m 493.2283 267.48 l S
+n 0 267.48 m 98.64567 267.48 l S
+n 0 159.84 m 0 267.48 l S
+n 98.64567 159.84 m 98.64567 267.48 l S
 n 0 159.84 m 98.64567 159.84 l S
-n 98.64567 249 m 197.2913 249 l S
-n 98.64567 159.84 m 98.64567 249 l S
-n 197.2913 159.84 m 197.2913 249 l S
+n 98.64567 267.48 m 197.2913 267.48 l S
+n 98.64567 159.84 m 98.64567 267.48 l S
+n 197.2913 159.84 m 197.2913 267.48 l S
 n 98.64567 159.84 m 197.2913 159.84 l S
-n 197.2913 249 m 295.937 249 l S
-n 197.2913 159.84 m 197.2913 249 l S
-n 295.937 159.84 m 295.937 249 l S
+n 197.2913 267.48 m 295.937 267.48 l S
+n 197.2913 159.84 m 197.2913 267.48 l S
+n 295.937 159.84 m 295.937 267.48 l S
 n 197.2913 159.84 m 295.937 159.84 l S
-n 295.937 249 m 394.5827 249 l S
-n 295.937 159.84 m 295.937 249 l S
-n 394.5827 159.84 m 394.5827 249 l S
+n 295.937 267.48 m 394.5827 267.48 l S
+n 295.937 159.84 m 295.937 267.48 l S
+n 394.5827 159.84 m 394.5827 267.48 l S
 n 295.937 159.84 m 394.5827 159.84 l S
-n 394.5827 249 m 493.2283 249 l S
-n 394.5827 159.84 m 394.5827 249 l S
-n 493.2283 159.84 m 493.2283 249 l S
+n 394.5827 267.48 m 493.2283 267.48 l S
+n 394.5827 159.84 m 394.5827 267.48 l S
+n 493.2283 159.84 m 493.2283 267.48 l S
 n 394.5827 159.84 m 493.2283 159.84 l S
 n 0 159.84 m 98.64567 159.84 l S
 n 0 70.68 m 0 159.84 l S
@@ -2406,7 +2402,7 @@ Q
 Q
 Q
 q
-1 0 0 1 51.02362 415.3676 cm
+1 0 0 1 51.02362 378.4076 cm
 q
 1 w
 1 J
@@ -2415,7 +2411,7 @@ n 0 0 m 493.2283 0 l S
 Q
 Q
 q
-1 0 0 1 51.02362 387.9176 cm
+1 0 0 1 51.02362 350.9576 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -2432,7 +2428,7 @@ Q
 Q
 Q
 q
-1 0 0 1 51.02362 354.4576 cm
+1 0 0 1 51.02362 317.4976 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -2466,7 +2462,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 331.4976 cm
+1 0 0 1 51.02362 294.5376 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -2508,7 +2504,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 308.5376 cm
+1 0 0 1 51.02362 271.5776 cm
 q
 1 0 0 1 0 0 cm
 q
@@ -2530,7 +2526,7 @@ q
 Q
 Q
 q
-1 0 0 1 51.02362 308.5376 cm
+1 0 0 1 51.02362 271.5776 cm
 Q
  
 
@@ -2580,8 +2576,8 @@ trailer
 /Size 35
 /Root 1 0 R
 /Info 22 0 R
-/ID [ <567d6295fb577239d257778d8e337215> <567d6295fb577239d257778d8e337215> ]
+/ID [ <2a20a481ccc4d5733bd7d452ceb7478c> <2a20a481ccc4d5733bd7d452ceb7478c> ]
 >>
 startxref
-361165
+361035
 %%EOF
