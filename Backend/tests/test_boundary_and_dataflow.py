@@ -6,6 +6,9 @@ Covers:
   1. Health Score BVA & EP (health_summary, ReportResponseSchema, LangGraph V2)
   2. Commit Ingestion Limits BVA & EP (github_commits, commit_service, data_sync_router)
   3. Review Delay Thresholds BVA & EP (LangGraph V2, health_summary, bottleneck_engine)
+  4. Data-Flow Def-Use: health_score
+  5. Data-Flow Def-Use: active_flags
+  6. Data-Flow Def-Use: jwt_token
 
 All external dependencies (GitHub API, MongoDB, LLM providers) are mocked or
 stubbed cleanly so tests are 100% deterministic and offline-safe.
@@ -25,8 +28,14 @@ import pytest
 from bson import ObjectId
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from jose import jwt
 from pydantic import ValidationError
 
+from Backend.ai.recommendation_service import (
+    _collect_active_flags,
+    generate_recommendations,
+)
+from Backend.ai.report_service import generate_report
 from Backend.ai.schemas import ReportResponseSchema
 from Backend.analysis.bottleneck_engine import detect_bottlenecks
 from Backend.analysis.health_summary import (
@@ -36,15 +45,30 @@ from Backend.analysis.health_summary import (
     STATUS_INSUFFICIENT,
     _classify_score,
     aggregate_health_score,
+    build_health_summary,
+    build_metrics_breakdown,
     compute_bottlenecks_indicator,
 )
+from Backend.audit.audit_middleware import extract_authenticated_user_id
 from Backend.auth.dependencies import get_current_user
+from Backend.auth.router import router as auth_router
+from Backend.auth.security import (
+    _ALGORITHM,
+    _SECRET_KEY,
+    create_access_token,
+    decode_access_token,
+)
 from Backend.externalservies.commit_service import sync_project_commits
 from Backend.externalservies.github_commits import (
     _fetch_commits,
     get_github_commit_history,
 )
+from Backend.reporting.delivery_dispatcher import (
+    build_report_email_content,
+    build_slack_blocks,
+)
 from Backend.routers.data_sync_router import SyncCommitsRequest, router as data_sync_router
+from Backend.routers.metric_router import router as metric_router
 
 
 # ---------------------------------------------------------------------------
@@ -616,3 +640,482 @@ class TestReviewDelayThresholdsBVAAndEP:
         det_over_48 = detect_bottlenecks([pr_over_48h], now=now)
         assert len(det_at_48["aging_prs"]) == 0
         assert len(det_over_48["aging_prs"]) == 1
+
+
+# ===========================================================================
+# 4. Data-Flow Testing (Def-Use) — health_score
+# ===========================================================================
+
+
+def _build_healthy_telemetry(now: datetime) -> dict[str, list[dict[str, Any]]]:
+    recent = (now - timedelta(hours=2)).isoformat()
+    return {
+        "pull_requests": [
+            {
+                "number": 1,
+                "title": "Healthy PR",
+                "state": "closed",
+                "created_at": (now - timedelta(hours=10)).isoformat(),
+                "updated_at": recent,
+            }
+        ],
+        "contributors": [
+            {"github_username": "alice", "contributions": 10},
+            {"github_username": "bob", "contributions": 10},
+        ],
+        "commits": [
+            {"sha": "c1", "github_username": "alice", "timestamp": recent},
+            {"sha": "c2", "github_username": "bob", "timestamp": recent},
+        ],
+        "issues": [
+            {
+                "number": 10,
+                "title": "Closed issue",
+                "state": "closed",
+                "created_at": (now - timedelta(days=2)).isoformat(),
+                "updated_at": recent,
+                "closed_at": recent,
+            }
+        ],
+        "sprints": [
+            {
+                "milestone_id": "m1",
+                "title": "Sprint 1",
+                "state": "open",
+                "due_on": (now + timedelta(days=7)).isoformat(),
+                "open_issues": 1,
+                "closed_issues": 4,
+            }
+        ],
+    }
+
+
+def _build_zero_score_telemetry(now: datetime) -> dict[str, list[dict[str, Any]]]:
+    old_open = (now - timedelta(days=10)).isoformat()
+    very_old = (now - timedelta(days=30)).isoformat()
+    prs = [
+        {
+            "number": i,
+            "title": f"Aging PR {i}",
+            "state": "open",
+            "created_at": old_open,
+            "updated_at": old_open,
+        }
+        for i in range(1, 15)
+    ]
+    contributors = [{"github_username": "solo", "contributions": 100}]
+    commits = [{"sha": "c1", "github_username": "solo", "timestamp": very_old}]
+    issues = [
+        {
+            "number": i,
+            "title": f"Stale issue {i}",
+            "state": "open",
+            "created_at": very_old,
+            "updated_at": very_old,
+        }
+        for i in range(1, 12)
+    ]
+    sprints = [
+        {
+            "milestone_id": "m-overdue",
+            "title": "Overdue Sprint",
+            "state": "open",
+            "due_on": (now - timedelta(days=14)).isoformat(),
+            "open_issues": 10,
+            "closed_issues": 0,
+        }
+    ]
+    return {
+        "pull_requests": prs,
+        "contributors": contributors,
+        "commits": commits,
+        "issues": issues,
+        "sprints": sprints,
+    }
+
+
+class TestDataFlowDefUseHealthScore:
+    """
+    Def-Use chains for `health_score` across health_summary, metric_router,
+    report_service, LangGraph pipeline_v2, and delivery_dispatcher.
+    """
+
+    def test_health_score_def_to_router_report_and_dispatcher_sinks(self):
+        """DFT-HS-01: Numeric health_score flows from summary -> router -> report -> delivery."""
+        now = datetime.now(timezone.utc)
+        telemetry = _build_healthy_telemetry(now)
+        project_id = str(ObjectId())
+
+        app = FastAPI()
+        app.include_router(metric_router)
+        app.dependency_overrides[get_current_user] = lambda: {"id": "u-1", "role": "admin"}
+
+        with (
+            patch(
+                "Backend.routers.metric_router.get_project",
+                return_value={"_id": project_id, "name": "Kavach", "owner_id": "u-1"},
+            ),
+            patch("Backend.routers.metric_router.get_project_pull_requests", return_value=telemetry["pull_requests"]),
+            patch("Backend.routers.metric_router.get_project_contributors", return_value=telemetry["contributors"]),
+            patch("Backend.routers.metric_router.get_project_commits", return_value=telemetry["commits"]),
+            patch("Backend.routers.metric_router.get_project_issues", return_value=telemetry["issues"]),
+            patch("Backend.routers.metric_router.get_project_sprints", return_value=telemetry["sprints"]),
+            patch("Backend.routers.metric_router.get_approved_appeal_flag_ids", return_value=set()),
+        ):
+            client = TestClient(app)
+            summary_resp = client.get(f"/api/projects/{project_id}/health-summary")
+            assert summary_resp.status_code == 200
+            summary_body = summary_resp.json()
+
+            breakdown_resp = client.get(f"/api/projects/{project_id}/metrics/breakdown")
+            assert breakdown_resp.status_code == 200
+            breakdown_body = breakdown_resp.json()
+
+        health_score = summary_body["health_score"]
+        assert isinstance(health_score, float)
+        assert health_score >= 75.0
+        assert summary_body["status"] == STATUS_GOOD
+        assert f"{int(health_score)}/100" in summary_body["summary_statement"]
+
+        report = generate_report(breakdown_body, client=MagicMock(any_backend_available=False))
+        assert isinstance(report, ReportResponseSchema)
+        assert report.health_score == health_score
+
+        subject, plain_body, _html = build_report_email_content(summary_body)
+        assert f"{health_score:.1f}/100" in subject
+        assert f"{health_score:.1f}/100" in plain_body
+
+        slack_payload = build_slack_blocks(summary_body)
+        slack_text = str(slack_payload)
+        assert f"{health_score:.1f}/100" in slack_text
+
+    def test_health_score_none_insufficient_data_def_use_chain(self):
+        """DFT-HS-02: Insufficient telemetry defines health_score=None through report & delivery sinks."""
+        no_data = {"score": None, "status": STATUS_INSUFFICIENT, "flags": []}
+        composite = aggregate_health_score(no_data, no_data, no_data, no_data)
+        assert composite["health_score"] is None
+        assert composite["status"] == STATUS_INSUFFICIENT
+
+        breakdown = {
+            "project_id": "p-empty",
+            "project_name": "Kavach",
+            "health_score": composite["health_score"],
+            "status": composite["status"],
+            "indicators": {
+                "bottlenecks": no_data,
+                "workload": no_data,
+                "stale_issues": no_data,
+                "schedule_risk": no_data,
+            },
+        }
+        report = generate_report(breakdown, client=MagicMock(any_backend_available=False))
+        assert report.health_score is None
+        assert report.health_status == STATUS_INSUFFICIENT
+
+        subject, plain_body, _html = build_report_email_content(composite)
+        assert "N/A" in subject
+        assert "N/A" in plain_body
+
+    def test_health_score_zero_preserved_in_report_service_vs_dispatcher_falsy_or_defect(self):
+        """
+        DFT-HS-03: Zero health_score (0.0) is preserved through aggregate_health_score and
+        generate_report, while delivery_dispatcher's `or` check treats 0.0 as falsy ('N/A').
+        """
+        zero_ind = {"score": 0.0, "status": STATUS_AT_RISK, "flags": []}
+        composite = aggregate_health_score(zero_ind, zero_ind, zero_ind, zero_ind)
+        assert composite["health_score"] == 0.0
+        assert composite["status"] == STATUS_AT_RISK
+
+        breakdown = {
+            "project_id": "p-zero",
+            "project_name": "Kavach",
+            "health_score": composite["health_score"],
+            "status": composite["status"],
+            "indicators": {
+                "bottlenecks": zero_ind,
+                "workload": zero_ind,
+                "stale_issues": zero_ind,
+                "schedule_risk": zero_ind,
+            },
+        }
+        report = generate_report(breakdown, client=MagicMock(any_backend_available=False))
+        assert report.health_score == 0.0
+
+        # Characterization of known Def-Use defect in delivery_dispatcher.py (lines 161 & 260):
+        # `report.get("healthScore") or report.get("health_score")` treats camelCase `healthScore=0.0`
+        # as falsy and falls through to None -> 'N/A' when `health_score` is absent.
+        subject, _plain, _html = build_report_email_content({"healthScore": 0.0, "status": "At Risk"})
+        assert "N/A" in subject
+
+    def test_pipeline_v2_health_score_def_to_json_report_sink(self):
+        """DFT-HS-04: LangGraph pipeline_v2 defines health_score in calculate_health_node -> build_json_report_node."""
+        pipeline_v2 = _load_pipeline_v2_module()
+        now = datetime(2026, 3, 15, 12, 0, 0, tzinfo=timezone.utc)
+        state = {
+            "project_id": "proj-dft-v2",
+            "project_name": "Kavach-V2",
+            "as_of": now.isoformat(),
+            "contributor_analysis": {"has_data": True, "domain_score": 85.0, "total_contributors": 3},
+            "commit_analysis": {"has_data": True, "domain_score": 80.0, "commit_count": 10, "days_since_latest_commit": 0.5},
+            "pull_request_analysis": {"has_data": True, "domain_score": 75.0, "total_prs": 2, "open_prs": 0, "first_review_latency_hours": {"median": 12.0}},
+            "issue_analysis": {"has_data": True, "domain_score": 90.0, "open_issues": 1, "closed_issues": 4},
+            "sprint_analysis": {"has_data": True, "domain_score": 88.0},
+            "telemetry_counts": {},
+            "risk_factors": [],
+            "recommendations": [],
+            "report_narrative": {"executive_summary": "Healthy", "strengths": [], "weaknesses": []},
+        }
+        health_update = pipeline_v2.calculate_health_node(state)
+        state.update(health_update)
+        health_analysis = state["health_analysis"]
+        assert isinstance(health_analysis["score"], (int, float))
+        assert health_analysis["status"] in {"healthy", "needs_attention", "at_risk"}
+
+        json_update = pipeline_v2.build_json_report_node(state)
+        final_report = json_update["report"]
+        assert final_report["project_health"]["score"] == health_analysis["score"]
+        assert final_report["project_health"]["status"] == health_analysis["status"]
+
+
+# ===========================================================================
+# 5. Data-Flow Testing (Def-Use) — active_flags
+# ===========================================================================
+
+
+class TestDataFlowDefUseActiveFlags:
+    """
+    Def-Use chains for `active_flags` across health_summary, metric_router
+    appeal suppression, recommendation_service, and delivery_dispatcher.
+    """
+
+    def test_active_flags_def_to_appeal_suppression_filter_in_metric_router(self):
+        """DFT-AF-01: health_summary defines active_flags; metric_router removes approved appeals."""
+        now = datetime.now(timezone.utc)
+        telemetry = _build_zero_score_telemetry(now)
+        project_id = str(ObjectId())
+        project = {"_id": project_id, "name": "Kavach", "owner_id": "u-1"}
+
+        raw_summary = build_health_summary(project=project, **telemetry, now=now)
+        raw_flag_ids = [f["id"] for f in raw_summary["active_flags"]]
+        assert "flag_bottleneck_aging_prs" in raw_flag_ids
+        suppressed_target = "flag_bottleneck_aging_prs"
+
+        app = FastAPI()
+        app.include_router(metric_router)
+        app.dependency_overrides[get_current_user] = lambda: {"id": "u-1", "role": "admin"}
+
+        with (
+            patch("Backend.routers.metric_router.get_project", return_value=project),
+            patch("Backend.routers.metric_router.get_project_pull_requests", return_value=telemetry["pull_requests"]),
+            patch("Backend.routers.metric_router.get_project_contributors", return_value=telemetry["contributors"]),
+            patch("Backend.routers.metric_router.get_project_commits", return_value=telemetry["commits"]),
+            patch("Backend.routers.metric_router.get_project_issues", return_value=telemetry["issues"]),
+            patch("Backend.routers.metric_router.get_project_sprints", return_value=telemetry["sprints"]),
+            patch("Backend.routers.metric_router.get_approved_appeal_flag_ids", return_value={suppressed_target}),
+        ):
+            client = TestClient(app)
+            resp = client.get(f"/api/projects/{project_id}/health-summary")
+            assert resp.status_code == 200
+            body = resp.json()
+
+        remaining_ids = [f["id"] for f in body["active_flags"]]
+        assert suppressed_target not in remaining_ids
+        assert body["flags_count"]["total"] == len(raw_flag_ids) - 1
+
+    def test_active_flags_def_to_recommendation_service_grounded_mapping_and_mismatch(self):
+        """
+        DFT-AF-02: Matched flags (flag_bottleneck_aging_prs, flag_stale_issues_detected) map to
+        grounded recommendations, while schedule-risk flags from health_summary
+        (flag_schedule_slippage_overdue, flag_slow_sprint_velocity) are unmatched in
+        _FLAG_RECOMMENDATIONS (which expects flag_schedule_stalled_velocity).
+        """
+        metrics_matched = {
+            "indicators": {
+                "bottlenecks": {
+                    "flags": [{"id": "flag_bottleneck_aging_prs", "severity": "high", "message": "Aging PRs"}]
+                },
+                "stale_issues": {
+                    "flags": [{"id": "flag_stale_issues_detected", "severity": "medium", "message": "Stale issues"}]
+                },
+            }
+        }
+        collected = _collect_active_flags(metrics_matched)
+        assert len(collected) == 2
+
+        recs = generate_recommendations(metrics_matched, api_key=None)
+        assert len(recs) == 2
+        assert {r.category for r in recs} == {"code_review", "issue_hygiene"}
+
+        # Known flag-ID contract mismatch defect: health_summary emits
+        # flag_schedule_slippage_overdue / flag_slow_sprint_velocity, but
+        # recommendation_service._FLAG_RECOMMENDATIONS only maps flag_schedule_stalled_velocity.
+        metrics_unmatched_schedule = {
+            "indicators": {
+                "schedule_risk": {
+                    "flags": [
+                        {"id": "flag_schedule_slippage_overdue", "severity": "high", "message": "Overdue"},
+                        {"id": "flag_slow_sprint_velocity", "severity": "medium", "message": "Slow"},
+                    ]
+                }
+            }
+        }
+        assert generate_recommendations(metrics_unmatched_schedule, api_key=None) == []
+
+    def test_active_flags_empty_and_non_empty_delivery_dispatcher_sinks(self):
+        """DFT-AF-03: active_flags branches correctly for empty vs non-empty lists in email & Slack."""
+        empty_report = {
+            "project_name": "Kavach",
+            "status": "Good",
+            "health_score": 90.0,
+            "active_flags": [],
+        }
+        _subj, empty_plain, _html = build_report_email_content(empty_report)
+        assert "Active Risk Flags: 0" in empty_plain
+        assert "• [" not in empty_plain
+
+        flagged_report = {
+            "project_name": "Kavach",
+            "status": "At Risk",
+            "health_score": 40.0,
+            "active_flags": [
+                {"id": "flag_stale_issues", "severity": "high", "message": "10 stale issues"}
+            ],
+        }
+        _subj2, flagged_plain, _html2 = build_report_email_content(flagged_report)
+        assert "Active Risk Flags: 1" in flagged_plain
+        assert "[HIGH] (flag): 10 stale issues" in flagged_plain
+
+        slack_payload = build_slack_blocks(flagged_report)
+        assert "10 stale issues" in str(slack_payload)
+
+    def test_active_flags_none_severity_email_vs_slack_resilience(self):
+        """
+        DFT-AF-04: Characterization of severity=None defect: build_slack_blocks casts
+        severity with str(...), whereas build_report_email_content raises AttributeError.
+        """
+        malformed_flag_report = {
+            "project_name": "Kavach",
+            "status": "Caution",
+            "health_score": 65.0,
+            "active_flags": [{"id": "flag_custom", "severity": None, "message": "Missing severity"}],
+        }
+        slack_payload = build_slack_blocks(malformed_flag_report)
+        assert "Missing severity" in str(slack_payload)
+
+        with pytest.raises(AttributeError):
+            build_report_email_content(malformed_flag_report)
+
+
+# ===========================================================================
+# 6. Data-Flow Testing (Def-Use) — jwt_token
+# ===========================================================================
+
+
+class TestDataFlowDefUseJwtToken:
+    """
+    Def-Use chains for `jwt_token` across auth/security, auth/dependencies,
+    auth/router, and audit_middleware.
+    """
+
+    def test_jwt_token_def_to_decode_and_auth_me_sink(self):
+        """DFT-JWT-01: create_access_token -> decode_access_token -> get_current_user -> /auth/me."""
+        user_id = str(ObjectId())
+        token = create_access_token({"sub": user_id, "email": "dev@kavach.io", "role": "admin"})
+        payload = decode_access_token(token)
+        assert payload["sub"] == user_id
+        assert payload["email"] == "dev@kavach.io"
+        assert payload["role"] == "admin"
+        assert "exp" in payload
+
+        app = FastAPI()
+        app.include_router(auth_router)
+
+        with patch(
+            "Backend.auth.dependencies.get_user",
+            return_value={
+                "_id": user_id,
+                "name": "Dev",
+                "email": "dev@kavach.io",
+                "role": "admin",
+                "is_verified": True,
+            },
+        ):
+            client = TestClient(app)
+            resp = client.get("/auth/me", headers={"Authorization": f"Bearer {token}"})
+            assert resp.status_code == 200
+            assert resp.json()["email"] == "dev@kavach.io"
+            assert resp.json()["role"] == "admin"
+
+    def test_jwt_token_expired_rejected_at_auth_me(self):
+        """DFT-JWT-02: Expired JWT fails decode_access_token and yields HTTP 401 on /auth/me."""
+        expired_token = create_access_token(
+            {"sub": "u-expired", "email": "expired@kavach.io"},
+            expires_delta=timedelta(minutes=-5),
+        )
+        with pytest.raises(Exception):
+            decode_access_token(expired_token)
+
+        app = FastAPI()
+        app.include_router(auth_router)
+        client = TestClient(app)
+        resp = client.get("/auth/me", headers={"Authorization": f"Bearer {expired_token}"})
+        assert resp.status_code == 401
+
+    @pytest.mark.parametrize(
+        "bad_token",
+        [
+            "not-a-jwt",
+            jwt.encode({"sub": "u1", "exp": datetime.now(timezone.utc) + timedelta(minutes=5)}, "wrong-secret", algorithm=_ALGORITHM),
+            jwt.encode({"email": "nosub@kavach.io", "exp": datetime.now(timezone.utc) + timedelta(minutes=5)}, _SECRET_KEY, algorithm=_ALGORITHM),
+        ],
+    )
+    def test_jwt_token_tampered_or_missing_sub_rejected(self, bad_token: str):
+        """DFT-JWT-03: Malformed, wrong-secret, or sub-less JWT is rejected with HTTP 401."""
+        app = FastAPI()
+        app.include_router(auth_router)
+        client = TestClient(app)
+        resp = client.get("/auth/me", headers={"Authorization": f"Bearer {bad_token}"})
+        assert resp.status_code == 401
+
+    def test_jwt_token_deleted_user_lookup_returns_401(self):
+        """DFT-JWT-04: Valid JWT whose subject no longer exists in DB returns HTTP 401."""
+        token = create_access_token({"sub": "deleted-user-id", "email": "gone@kavach.io"})
+        app = FastAPI()
+        app.include_router(auth_router)
+
+        with patch("Backend.auth.dependencies.get_user", return_value=None):
+            client = TestClient(app)
+            resp = client.get("/auth/me", headers={"Authorization": f"Bearer {token}"})
+            assert resp.status_code == 401
+
+    def test_jwt_token_stateless_logout_empty_signup_token_and_audit_scheme_case(self):
+        """
+        DFT-JWT-05: Confirms stateless /auth/logout behavior (no server denylist) and
+        audit_middleware case-sensitive 'Bearer ' prefix mismatch vs HTTPBearer.
+        """
+        user_id = str(ObjectId())
+        token = create_access_token({"sub": user_id, "email": "user@kavach.io"})
+
+        app = FastAPI()
+        app.include_router(auth_router)
+        with patch(
+            "Backend.auth.dependencies.get_user",
+            return_value={"_id": user_id, "name": "User", "email": "user@kavach.io", "role": "user"},
+        ):
+            client = TestClient(app)
+            logout_resp = client.post("/auth/logout", headers={"Authorization": f"Bearer {token}"})
+            assert logout_resp.status_code == 200
+            # Token remains accepted by /auth/me until exp (stateless JWT).
+            me_resp = client.get("/auth/me", headers={"Authorization": f"Bearer {token}"})
+            assert me_resp.status_code == 200
+
+        # audit_middleware uses case-sensitive `startswith("Bearer ")`:
+        mock_req_title = MagicMock()
+        mock_req_title.state.user_id = None
+        mock_req_title.headers = {"Authorization": f"Bearer {token}"}
+        assert extract_authenticated_user_id(mock_req_title) == user_id
+
+        mock_req_lower = MagicMock()
+        mock_req_lower.state.user_id = None
+        mock_req_lower.headers = {"Authorization": f"bearer {token}"}
+        assert extract_authenticated_user_id(mock_req_lower) is None
