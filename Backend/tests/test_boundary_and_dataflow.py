@@ -5,6 +5,7 @@ Def-Use Tests for GitHub Issue #183.
 Covers:
   1. Health Score BVA & EP (health_summary, ReportResponseSchema, LangGraph V2)
   2. Commit Ingestion Limits BVA & EP (github_commits, commit_service, data_sync_router)
+  3. Review Delay Thresholds BVA & EP (LangGraph V2, health_summary, bottleneck_engine)
 
 All external dependencies (GitHub API, MongoDB, LLM providers) are mocked or
 stubbed cleanly so tests are 100% deterministic and offline-safe.
@@ -15,6 +16,7 @@ from __future__ import annotations
 import importlib.util
 import sys
 import types
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
@@ -26,6 +28,7 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from Backend.ai.schemas import ReportResponseSchema
+from Backend.analysis.bottleneck_engine import detect_bottlenecks
 from Backend.analysis.health_summary import (
     STATUS_AT_RISK,
     STATUS_CAUTION,
@@ -33,6 +36,7 @@ from Backend.analysis.health_summary import (
     STATUS_INSUFFICIENT,
     _classify_score,
     aggregate_health_score,
+    compute_bottlenecks_indicator,
 )
 from Backend.auth.dependencies import get_current_user
 from Backend.externalservies.commit_service import sync_project_commits
@@ -428,3 +432,187 @@ class TestCommitIngestionLimitsBVAAndEP:
         )
         assert len(partial_commits) == 142
         assert len(partial_session.calls) == 2
+
+
+# ===========================================================================
+# 3. Review Delay Thresholds — BVA & EP
+# ===========================================================================
+
+
+def _make_pr_with_review_latency(
+    pr_number: int,
+    created_at: datetime,
+    review_offsets: list[timedelta] | None = None,
+    *,
+    state: str = "closed",
+) -> dict[str, Any]:
+    reviews = []
+    for offset in review_offsets or []:
+        reviews.append({"submitted_at": (created_at + offset).isoformat()})
+    return {
+        "number": pr_number,
+        "title": f"PR #{pr_number}",
+        "state": state,
+        "created_at": created_at.isoformat(),
+        "updated_at": created_at.isoformat(),
+        "reviews": reviews,
+    }
+
+
+def _run_pr_latency_pipeline(
+    pull_requests: list[dict[str, Any]],
+    as_of: datetime,
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    pipeline_v2 = _load_pipeline_v2_module()
+    state = {
+        "project_id": "proj-rd-bva",
+        "as_of": as_of.isoformat(),
+        "pull_requests": pull_requests,
+    }
+    norm_update = pipeline_v2.validate_and_normalize_node(state)
+    state.update(norm_update)
+    pr_update = pipeline_v2.analyze_pull_requests_node(state)
+    pr_analysis = pr_update["pull_request_analysis"]
+    risks = pipeline_v2._build_risk_factors(
+        contributor={"has_data": True},
+        commit={"commit_count": 1, "days_since_latest_commit": 0.0},
+        pull_request=pr_analysis,
+        issue={"has_data": False},
+        sprint={"has_data": False},
+    )
+    return pr_analysis, risks
+
+
+class TestReviewDelayThresholdsBVAAndEP:
+    """
+    BVA & EP for PR review delay thresholds across LangGraph V2,
+    health_summary.compute_bottlenecks_indicator, and bottleneck_engine.detect_bottlenecks.
+    """
+
+    @pytest.mark.parametrize(
+        "offset,expected_median,expect_slow_flag,expected_penalty",
+        [
+            (timedelta(hours=0), 0.0, False, 0.0),
+            (timedelta(hours=24), 24.0, False, 6.25),
+            (timedelta(hours=48), 48.0, False, 12.5),
+            (timedelta(hours=48, minutes=1), 48.02, True, (48.0166666667 / 96.0) * 25.0),
+            (timedelta(hours=72), 72.0, True, 18.75),
+            (timedelta(hours=96), 96.0, True, 25.0),
+            (timedelta(hours=120), 120.0, True, 25.0),
+        ],
+    )
+    def test_review_latency_boundary_values_and_strict_48h_flag(
+        self,
+        offset: timedelta,
+        expected_median: float,
+        expect_slow_flag: bool,
+        expected_penalty: float,
+    ):
+        """RD-BVA-01: BVA at 0h, 24h, 48h, 48h+1m, 72h, 96h, 120h (strict > 48h)."""
+        pipeline_v2 = _load_pipeline_v2_module()
+        assert pipeline_v2.SLOW_REVIEW_HOURS == 48
+
+        base_time = datetime(2026, 3, 1, 12, 0, 0, tzinfo=timezone.utc)
+        pr = _make_pr_with_review_latency(1, base_time, [offset])
+        pr_analysis, risks = _run_pr_latency_pipeline([pr], base_time + timedelta(days=1))
+
+        latency_stats = pr_analysis["first_review_latency_hours"]
+        assert latency_stats["measured_prs"] == 1
+        assert latency_stats["median"] == pytest.approx(expected_median, abs=0.02)
+
+        slow_risks = [r for r in risks if r["risk_id"] == "slow_review_latency"]
+        assert bool(slow_risks) is expect_slow_flag
+
+        # Single closed PR => open_pr_count=0, overdue=0, no stale/blocked penalty.
+        expected_domain_score = round(100.0 - expected_penalty, 2)
+        assert pr_analysis["domain_score"] == pytest.approx(expected_domain_score, abs=0.05)
+
+    def test_review_latency_missing_or_invalid_timestamps_partition(self):
+        """RD-BVA-02: PRs with no reviews or invalid review timestamps leave latency as None."""
+        base_time = datetime(2026, 3, 1, 12, 0, 0, tzinfo=timezone.utc)
+        prs = [
+            _make_pr_with_review_latency(1, base_time, []),
+            {
+                "number": 2,
+                "title": "Invalid review timestamp",
+                "state": "closed",
+                "created_at": base_time.isoformat(),
+                "reviews": [{"submitted_at": "not-a-timestamp"}, {"submitted_at": None}],
+            },
+        ]
+        pr_analysis, risks = _run_pr_latency_pipeline(prs, base_time + timedelta(days=1))
+
+        latency_stats = pr_analysis["first_review_latency_hours"]
+        assert latency_stats["measured_prs"] == 0
+        assert latency_stats["median"] is None
+        assert latency_stats["mean"] is None
+        assert latency_stats["max"] is None
+        assert not any(r["risk_id"] == "slow_review_latency" for r in risks)
+
+    def test_review_latency_negative_delta_clamped_to_zero(self):
+        """RD-BVA-03: Review timestamp earlier than PR creation clamps latency to 0.0h."""
+        base_time = datetime(2026, 3, 1, 12, 0, 0, tzinfo=timezone.utc)
+        pr = _make_pr_with_review_latency(1, base_time, [timedelta(hours=-5)])
+        pr_analysis, risks = _run_pr_latency_pipeline([pr], base_time + timedelta(days=1))
+
+        latency_stats = pr_analysis["first_review_latency_hours"]
+        assert latency_stats["measured_prs"] == 1
+        assert latency_stats["median"] == 0.0
+        assert latency_stats["max"] == 0.0
+        assert not any(r["risk_id"] == "slow_review_latency" for r in risks)
+
+    def test_review_latency_uses_earliest_review_and_multi_pr_median(self):
+        """RD-BVA-04: Earliest review per PR is selected; odd/even PR counts compute median."""
+        base_time = datetime(2026, 3, 1, 12, 0, 0, tzinfo=timezone.utc)
+        # Earliest review per PR: 10h, 48h, 72h -> median = 48.0 (<= 48, no flag)
+        prs_odd = [
+            _make_pr_with_review_latency(1, base_time, [timedelta(hours=90), timedelta(hours=10)]),
+            _make_pr_with_review_latency(2, base_time, [timedelta(hours=48), timedelta(hours=80)]),
+            _make_pr_with_review_latency(3, base_time, [timedelta(hours=72)]),
+        ]
+        pr_analysis_odd, risks_odd = _run_pr_latency_pipeline(
+            prs_odd, base_time + timedelta(days=5)
+        )
+        assert pr_analysis_odd["first_review_latency_hours"]["measured_prs"] == 3
+        assert pr_analysis_odd["first_review_latency_hours"]["median"] == 48.0
+        assert not any(r["risk_id"] == "slow_review_latency" for r in risks_odd)
+
+        # Even PR count: [48h, 50h] -> median = 49.0 (> 48, triggers slow_review_latency)
+        prs_even = [
+            _make_pr_with_review_latency(1, base_time, [timedelta(hours=48)]),
+            _make_pr_with_review_latency(2, base_time, [timedelta(hours=50)]),
+        ]
+        pr_analysis_even, risks_even = _run_pr_latency_pipeline(
+            prs_even, base_time + timedelta(days=5)
+        )
+        assert pr_analysis_even["first_review_latency_hours"]["measured_prs"] == 2
+        assert pr_analysis_even["first_review_latency_hours"]["median"] == 49.0
+        assert any(r["risk_id"] == "slow_review_latency" for r in risks_even)
+
+    def test_aging_pr_threshold_48h_boundary_distinct_from_review_latency(self):
+        """RD-BVA-05: PR aging (> 48h open) is distinct from review_latency_hours (unused 24.0h)."""
+        now = datetime(2026, 3, 10, 12, 0, 0, tzinfo=timezone.utc)
+        pr_at_48h = {
+            "number": 10,
+            "title": "PR open 48h",
+            "state": "open",
+            "created_at": (now - timedelta(hours=48)).isoformat(),
+            "updated_at": (now - timedelta(hours=48)).isoformat(),
+        }
+        pr_over_48h = {
+            "number": 11,
+            "title": "PR open 48h 1m",
+            "state": "open",
+            "created_at": (now - timedelta(hours=48, minutes=1)).isoformat(),
+            "updated_at": (now - timedelta(hours=48, minutes=1)).isoformat(),
+        }
+
+        ind_at_48 = compute_bottlenecks_indicator([pr_at_48h], now=now)
+        ind_over_48 = compute_bottlenecks_indicator([pr_over_48h], now=now)
+        assert ind_at_48["details"]["aging_prs_count"] == 0
+        assert ind_over_48["details"]["aging_prs_count"] == 1
+
+        det_at_48 = detect_bottlenecks([pr_at_48h], now=now)
+        det_over_48 = detect_bottlenecks([pr_over_48h], now=now)
+        assert len(det_at_48["aging_prs"]) == 0
+        assert len(det_over_48["aging_prs"]) == 1
