@@ -1,0 +1,29 @@
+{
+  "generated_at": "2026-12-02T12:59:23.346993+00:00",
+  "base_url": "http://127.0.0.1:8001",
+  "concurrency": 10,
+  "requests_per_endpoint": 200,
+  "warmup_requests_per_endpoint": 10,
+  "results": [
+    {
+      "endpoint": "GET /api/projects",
+      "requests": 200,
+      "successful": 200,
+      "failed": 0,
+      "elapsed_seconds": 0.176,
+      "p50_ms": 6.95,
+      "p95_ms": 18.09,
+      "throughput_rps": 1135.4
+    },
+    {
+      "endpoint": "GET /api/projects/{id}/health-summary",
+      "requests": 200,
+      "successful": 200,
+      "failed": 0,
+      "elapsed_seconds": 1.817,
+      "p50_ms": 87.42,
+      "p95_ms": 133.31,
+      "throughput_rps": 110.08
+    }
+  ]
+}
