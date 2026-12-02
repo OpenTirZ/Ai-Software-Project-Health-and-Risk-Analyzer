@@ -38,6 +38,9 @@ def _load_pipeline_v3():
     return module
 
 
+for _optional_pkg in ("langgraph", "langchain_core", "langchain_openai"):
+    pytest.importorskip(_optional_pkg)
+
 pipeline_v3 = _load_pipeline_v3()
 
 NOW = datetime(2026, 11, 4, 12, 0, 0, tzinfo=timezone.utc)
