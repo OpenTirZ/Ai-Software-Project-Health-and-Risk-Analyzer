@@ -426,3 +426,64 @@ def test_generate_pdf_raises_when_pdf_creation_fails(
 
     with pytest.raises(ValueError, match="Failed to generate PDF"):
         generate_report_pdf(sample_report)
+
+
+def test_pdf_clearance_status_partial_telemetry_for_40_percent_coverage(sample_report):
+    sample_report["metricsSnapshot"]["project_health"]["coverage_ratio"] = 0.4
+    sample_report["metricsSnapshot"]["project_health"]["confidence"] = "low"
+
+    pdf_bytes = generate_report_pdf(sample_report)
+    reader = PdfReader(BytesIO(pdf_bytes))
+    cover_text = " ".join((reader.pages[0].extract_text() or "").split())
+
+    assert "Partial Telemetry (40% Coverage)" in cover_text
+    assert "Audited & Verified" not in cover_text
+
+
+def test_pdf_clearance_status_low_confidence_never_shows_audited_and_verified(sample_report):
+    sample_report["metricsSnapshot"]["project_health"].pop("coverage_ratio", None)
+    sample_report["metricsSnapshot"]["project_health"]["confidence"] = "low"
+
+    pdf_bytes = generate_report_pdf(sample_report)
+    reader = PdfReader(BytesIO(pdf_bytes))
+    cover_text = " ".join((reader.pages[0].extract_text() or "").split())
+
+    assert "Partial Telemetry (Low Confidence)" in cover_text
+    assert "Audited & Verified" not in cover_text
+
+
+def test_pdf_clearance_status_full_coverage_and_high_confidence_shows_audited_and_verified(sample_report):
+    sample_report["metricsSnapshot"]["project_health"]["coverage_ratio"] = 1.0
+    sample_report["metricsSnapshot"]["project_health"]["confidence"] = "high"
+
+    pdf_bytes = generate_report_pdf(sample_report)
+    reader = PdfReader(BytesIO(pdf_bytes))
+    cover_text = " ".join((reader.pages[0].extract_text() or "").split())
+
+    assert "Audited & Verified" in cover_text
+
+
+@pytest.mark.parametrize(
+    "coverage_ratio,confidence,expected_text",
+    [
+        (None, None, "Unverified Telemetry"),
+        ("invalid", 123, "Unverified Telemetry"),
+        (1.0, "medium", "Full Telemetry (Medium Confidence)"),
+        (1.5, "medium", "Telemetry Assessed (Medium Confidence)"),
+    ],
+)
+def test_pdf_clearance_status_handles_missing_and_invalid_fields_safely(
+    sample_report,
+    coverage_ratio,
+    confidence,
+    expected_text,
+):
+    sample_report["metricsSnapshot"]["project_health"]["coverage_ratio"] = coverage_ratio
+    sample_report["metricsSnapshot"]["project_health"]["confidence"] = confidence
+
+    pdf_bytes = generate_report_pdf(sample_report)
+    reader = PdfReader(BytesIO(pdf_bytes))
+    cover_text = " ".join((reader.pages[0].extract_text() or "").split())
+
+    assert expected_text in cover_text
+    assert "Audited & Verified" not in cover_text

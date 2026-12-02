@@ -37,9 +37,21 @@ function ReportStats({ healthScore, healthStatus, risksCount, bottlenecksCount, 
 }
 
 function ReportDetails({ report }: { report: GeneratedReport }) {
+  const coveragePct =
+    typeof report.coverageRatio === 'number' && Number.isFinite(report.coverageRatio)
+      ? Math.round(report.coverageRatio * 100)
+      : null;
+
   return (
     <>
-      <ReportStats {...report} bottleneckLabel="Bottlenecks · PRs awaiting review" />
+      <div className="space-y-2">
+        <p className="text-xs text-[#5F7C79]">
+          Generated report health score — LangGraph V3 deterministic weighted heuristic
+          {coveragePct !== null && ` · Telemetry coverage: ${coveragePct}%`}
+          {report.confidence && ` · Confidence: ${report.confidence}`}
+        </p>
+        <ReportStats {...report} bottleneckLabel="Bottlenecks · PRs awaiting review" />
+      </div>
       <div>
         <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-[#3F5F5C]">Executive summary</h3>
         <p className="text-sm leading-6 text-[#3F5F5C]">{report.executiveSummary}</p>
@@ -178,7 +190,10 @@ export function Reports({ project, syncRevision }: ReportsProps) {
       <section aria-label="Current project health" className="space-y-4 rounded-xl border border-[#9ED4C8] bg-white p-5 md:p-7">
         <div>
           <h2 className="text-lg font-bold text-[#0E2A2A]">Current project health</h2>
-          {health?.evaluated_at && <p className="mt-1 text-xs text-[#5F7C79]">Evaluated {new Date(health.evaluated_at).toLocaleString()}</p>}
+          <p className="mt-1 text-xs text-[#5F7C79]">
+            Dashboard health score — live indicator-based health summary
+            {health?.evaluated_at ? ` · Evaluated ${new Date(health.evaluated_at).toLocaleString()}` : ''}
+          </p>
         </div>
         {healthError ? <p role="alert" className="text-sm text-[#CC1F2E]">{healthError}</p> : health ? (
           <>

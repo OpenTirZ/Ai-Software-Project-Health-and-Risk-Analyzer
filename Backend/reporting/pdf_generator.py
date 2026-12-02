@@ -281,6 +281,40 @@ def _normalize_recommendation(item: Any) -> Dict[str, str]:
     }
 
 
+def _resolve_clearance_status(health: Dict[str, Any]) -> str:
+    """Compute a truthful PDF cover clearance status from health coverage and confidence."""
+    raw_confidence = health.get("confidence")
+    confidence = (
+        raw_confidence.strip().lower()
+        if isinstance(raw_confidence, str)
+        else ""
+    )
+
+    raw_coverage = health.get("coverage_ratio")
+    coverage_pct: Optional[int] = None
+    if (
+        isinstance(raw_coverage, (int, float))
+        and not isinstance(raw_coverage, bool)
+    ):
+        val = float(raw_coverage)
+        if val == val and 0.0 <= val <= 1.0:  # finite and in [0, 1]
+            coverage_pct = round(val * 100)
+
+    if coverage_pct is not None and coverage_pct < 100:
+        return f"Partial Telemetry ({coverage_pct}% Coverage)"
+    if confidence == "low":
+        return "Partial Telemetry (Low Confidence)"
+    if coverage_pct == 100 and confidence == "high":
+        return "Audited & Verified"
+    if coverage_pct == 100:
+        if confidence:
+            return f"Full Telemetry ({confidence.title()} Confidence)"
+        return "Full Telemetry (100% Coverage)"
+    if confidence:
+        return f"Telemetry Assessed ({confidence.title()} Confidence)"
+    return "Unverified Telemetry"
+
+
 def generate_report_pdf(
     report: Dict[str, Any],
     project_name: Optional[str] = None,
@@ -305,6 +339,7 @@ def generate_report_pdf(
         "health_status": str(
             health.get("status") or "Not available"
         ).replace("_", " ").title(),
+        "clearance_status": _resolve_clearance_status(health),
         "executive_summary": (
             report.get("summary") or "No executive summary available."
         ),
