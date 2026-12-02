@@ -87,6 +87,7 @@ MAX_NODE_STEPS = 50
 MAX_NODE_REVISITS = 5
 LLM_MAX_RETRIES = 3
 LLM_RETRY_BASE_DELAY_SECONDS = 0.5
+DEFAULT_LLM_MAX_TOKENS = 2048
 MAX_PROMPT_TEXT_LENGTH = 400
 MAX_PROMPT_IDENTIFIER_LENGTH = 120
 MAX_PROMPT_EVIDENCE_LENGTH = 800
@@ -246,6 +247,7 @@ class ProjectHealthState(TypedDict, total=False):
     verify_attempts: int
     max_verify_retries: int
     math_verification: dict[str, Any]
+    verification_feedback: str
 
     # Final result
     report: dict[str, Any]
@@ -1456,11 +1458,29 @@ def _build_risk_factors(
                 "evidence": f"{overdue} open milestone(s) are past their due date.",
                 "recommendation": "Re-plan overdue milestones: re-scope, extend the date, or split them into achievable increments.",
             })
-        if float(sprint.get("open_milestone_avg_completion_pct", 0)) < MILESTONE_LOW_COMPLETION_PCT:
+        open_milestone_count = int(sprint.get("open_milestones", 0))
+        open_avg = sprint.get("open_milestone_avg_completion_pct")
+        milestone_rows = sprint.get("milestones")
+        has_open_issue_rates = (
+            any(
+                str(m.get("state") or "").strip().lower() == "open"
+                and (int(m.get("open_issues", 0)) + int(m.get("closed_issues", 0))) > 0
+                for m in milestone_rows
+                if isinstance(m, dict)
+            )
+            if isinstance(milestone_rows, list) and milestone_rows
+            else True
+        )
+        if (
+            open_milestone_count > 0
+            and open_avg is not None
+            and has_open_issue_rates
+            and float(open_avg) < MILESTONE_LOW_COMPLETION_PCT
+        ):
             risks.append({
                 "risk_id": "low_sprint_completion",
                 "severity": "medium",
-                "evidence": f"Open milestones average only {sprint.get('open_milestone_avg_completion_pct')}% completion.",
+                "evidence": f"Open milestones average only {open_avg}% completion.",
                 "recommendation": "Reduce milestone scope to match team velocity and track completion weekly.",
             })
 
@@ -1470,6 +1490,19 @@ def _build_risk_factors(
 # ---------------------------------------------------------------------------
 # AI narrative — OpenRouter / Gemini chat models with deterministic fallback
 # ---------------------------------------------------------------------------
+
+def _resolve_llm_max_tokens() -> int:
+    """Resolve OpenRouter output max_tokens (default 2048 to avoid over-reserving credits)."""
+    raw = os.getenv("OPENROUTER_MAX_TOKENS", "").strip()
+    if raw:
+        try:
+            val = int(raw)
+            if 256 <= val <= 8192:
+                return val
+        except ValueError:
+            pass
+    return DEFAULT_LLM_MAX_TOKENS
+
 
 def _build_chat_model():
     """Return (provider_name, model_name, chat_model) or (None, model, None).
@@ -1506,7 +1539,7 @@ def _build_chat_model():
         temperature=0.7,
         timeout=45,
         max_retries=0,
-        max_tokens=4096,
+        max_tokens=_resolve_llm_max_tokens(),
         # OpenRouter-compatible JSON mode. The pipeline still validates the
         # response and falls back if a provider ignores this option.
         model_kwargs={"response_format": {"type": "json_object"}},
@@ -1649,6 +1682,40 @@ def _validate_ai_payload(parsed: Any, known_risk_ids: list[str]) -> dict[str, An
         return None
 
 
+_NON_RETRYABLE_HTTP_STATUS_CODES = frozenset({400, 401, 402, 403, 404, 422})
+
+
+def _extract_http_status_code(exc: BaseException) -> int | None:
+    """Walk exception chain (bounded) to extract an HTTP status code if present."""
+    seen: set[int] = set()
+    cur: BaseException | None = exc
+    for _ in range(5):
+        if cur is None or id(cur) in seen:
+            break
+        seen.add(id(cur))
+        status = getattr(cur, "status_code", None)
+        if isinstance(status, int) and not isinstance(status, bool):
+            return status
+        response = getattr(cur, "response", None)
+        if response is not None:
+            resp_status = getattr(response, "status_code", None)
+            if isinstance(resp_status, int) and not isinstance(resp_status, bool):
+                return resp_status
+        cur = cur.__cause__ or cur.__context__
+    return None
+
+
+def _is_non_retryable_llm_error(exc: BaseException) -> bool:
+    """Return True for non-transient client/auth/billing errors (e.g. 401/402/403)."""
+    status = _extract_http_status_code(exc)
+    if status is not None and status in _NON_RETRYABLE_HTTP_STATUS_CODES:
+        return True
+    type_name = type(exc).__name__
+    if type_name in ("AuthenticationError", "PermissionDeniedError", "BadRequestError"):
+        return True
+    return False
+
+
 def _invoke_with_retry(
     chat_model: Any,
     messages: list,
@@ -1685,6 +1752,8 @@ def _invoke_with_retry(
         except Exception as exc:
             last_exc = exc
             retry_errors.append(_redact_secrets(f"attempt {attempt}: {type(exc).__name__}: {str(exc)[:180]}"))
+            if _is_non_retryable_llm_error(exc):
+                raise LLMRetryExhaustedError(last_exc, attempts=attempt, retry_errors=retry_errors)
             if attempt < max_attempts:
                 delay = float(base_delay) * (2 ** (attempt - 1))
                 if delay > 0:
@@ -2121,6 +2190,20 @@ def generate_ai_report_node(state: ProjectHealthState) -> dict[str, Any]:
         messages = REPORT_PROMPT.format_messages(
             metrics_json=json.dumps(metrics_payload, ensure_ascii=False, default=str)
         )
+        verification_feedback = state.get("verification_feedback")
+        if (
+            isinstance(verification_feedback, str)
+            and verification_feedback.strip()
+            and _to_non_negative_int(state.get("verify_attempts", 0)) > 0
+            and messages
+        ):
+            safe_feedback = _redact_secrets(_sanitize_prompt_text(verification_feedback, limit=1200))
+            if safe_feedback:
+                messages[-1].content = (
+                    f"{messages[-1].content}\n\n"
+                    "VERIFICATION RETRY FEEDBACK (fix every mismatch listed below using only the supplied metrics JSON):\n"
+                    f"{safe_feedback}"
+                )
         known_risk_ids = [
             str(risk.get("risk_id"))
             for risk in health.get("risk_factors", [])
@@ -2596,6 +2679,33 @@ def _math_verify_safeguard_fallback(
     }
 
 
+def _format_verification_feedback(mismatches: list[dict[str, Any]]) -> str:
+    """Summarize math_verify mismatches into a compact, secret-safe retry instruction string."""
+    if not isinstance(mismatches, list) or not mismatches:
+        return ""
+    lines: list[str] = []
+    for item in mismatches[:8]:
+        if not isinstance(item, dict):
+            continue
+        mtype = str(item.get("type") or "mismatch")
+        if mtype == "numeric_claim_mismatch":
+            lines.append(
+                f"- Numeric claim mismatch ({item.get('field')}, metric={item.get('metric')}): "
+                f"claimed={item.get('claimed')}, expected={item.get('expected')}"
+            )
+        elif mtype == "score_mismatch":
+            lines.append(
+                f"- Health score mismatch: reported={item.get('actual')}, expected={item.get('expected')}"
+            )
+        elif mtype == "unknown_risk_id":
+            ids = ", ".join(str(x) for x in (item.get("unknown_risk_ids") or [])[:5])
+            lines.append(f"- Unknown risk ID(s): {ids}")
+        else:
+            lines.append(f"- {mtype}: {item.get('detail') or 'verification mismatch'}")
+    joined = " | ".join(lines)
+    return _redact_secrets(_sanitize_prompt_text(joined, limit=1200))
+
+
 @_observed_node(
     "math_verify",
     required_keys=("health_analysis", "ai_analysis"),
@@ -2730,6 +2840,7 @@ def math_verify_node(state: ProjectHealthState) -> dict[str, Any]:
         "will_retry": will_retry,
         "llm_fallback": is_llm_fallback,
     }
+    feedback_text = _format_verification_feedback(mismatches) if will_retry else ""
     if state.get("debug", False):
         print(
             f"  Math verification: status={status_label}, verified={verified}, "
@@ -2738,6 +2849,7 @@ def math_verify_node(state: ProjectHealthState) -> dict[str, Any]:
     return {
         "math_verification": verification_result,
         "verify_attempts": next_attempts,
+        "verification_feedback": feedback_text,
     }
 
 
@@ -2957,6 +3069,7 @@ def run_analysis(
         "execution_stats": _normalize_execution_stats(None),
         "step_count": 0,
         "verify_attempts": 0,
+        "verification_feedback": "",
     }
     if as_of:
         state_input["as_of"] = as_of

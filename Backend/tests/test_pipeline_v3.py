@@ -1196,3 +1196,304 @@ class TestMutationGapHardening:
         assert "commits_in_last_7_days" in mismatch_metrics
         assert "total_milestones" in mismatch_metrics
         assert [c for c in checks if c["status"] == "unverified"] == []
+
+
+class TestVerifiedBugFixes:
+    """Focused regression tests for BUG-1 through BUG-5."""
+
+    def test_bug1_sprint_completion_risk_cases_1_to_4(self, monkeypatch):
+        monkeypatch.setattr(pipeline_v3, "_build_chat_model", lambda: (None, "none", None))
+        base_contribs = [
+            {"github_username": "a", "contributions": 40},
+            {"github_username": "b", "contributions": 30},
+            {"github_username": "c", "contributions": 30},
+        ]
+        base_commits = [
+            {"sha": f"s{i:039x}", "author": "a", "github_username": "a", "timestamp": (NOW - timedelta(days=i)).isoformat(), "message": "feat: x"}
+            for i in range(4)
+        ]
+
+        # Case 1: open_milestones = 0, closed milestones exist -> low_sprint_completion NOT present.
+        rep_closed_only = pipeline_v3.run_analysis(
+            base_contribs,
+            base_commits,
+            [],
+            [],
+            [{"milestone_id": "m1", "title": "Done", "state": "closed", "open_issues": 0, "closed_issues": 10, "due_on": (NOW - timedelta(days=1)).isoformat()}],
+            as_of=AS_OF,
+        )
+        assert rep_closed_only["sprint_report"]["metrics"]["open_milestones"] == 0
+        assert "low_sprint_completion" not in [r["risk_id"] for r in rep_closed_only["project_health"]["risk_factors"]]
+
+        # Case 2: open_milestones > 0 with low completion -> low_sprint_completion present.
+        rep_open_low = pipeline_v3.run_analysis(
+            base_contribs,
+            base_commits,
+            [],
+            [],
+            [{"milestone_id": "m2", "title": "Slow", "state": "open", "open_issues": 8, "closed_issues": 2, "due_on": (NOW + timedelta(days=5)).isoformat()}],
+            as_of=AS_OF,
+        )
+        assert "low_sprint_completion" in [r["risk_id"] for r in rep_open_low["project_health"]["risk_factors"]]
+
+        # Case 3: open_milestones > 0 with healthy completion -> low_sprint_completion absent.
+        rep_open_healthy = pipeline_v3.run_analysis(
+            base_contribs,
+            base_commits,
+            [],
+            [],
+            [{"milestone_id": "m3", "title": "OnTrack", "state": "open", "open_issues": 2, "closed_issues": 8, "due_on": (NOW + timedelta(days=5)).isoformat()}],
+            as_of=AS_OF,
+        )
+        assert "low_sprint_completion" not in [r["risk_id"] for r in rep_open_healthy["project_health"]["risk_factors"]]
+
+        # Case 4: empty milestone data -> no crash, not_assessed includes sprint.
+        rep_empty_ms = pipeline_v3.run_analysis(base_contribs, base_commits, [], [], [], as_of=AS_OF)
+        assert rep_empty_ms["sprint_report"]["metrics"]["total_milestones"] == 0
+        assert "low_sprint_completion" not in [r["risk_id"] for r in rep_empty_ms["project_health"]["risk_factors"]]
+
+    def test_bug2_math_verify_retry_includes_mismatch_feedback_and_caps_at_one(self, monkeypatch):
+        dummy = pipeline_v3.make_dummy_data(now=NOW)
+        captured_prompts = []
+
+        def fake_invoke(_m, msgs):
+            captured_prompts.append(msgs[-1].content)
+            if len(captured_prompts) == 1:
+                return _mock_response(_valid_ai_json(commit_summary="999 commit(s) recorded."))
+            return _mock_response(_valid_ai_json(commit_summary="12 commit(s) recorded."))
+
+        monkeypatch.setattr(pipeline_v3, "_build_chat_model", lambda: ("openrouter", "test-model", MagicMock()))
+        monkeypatch.setattr(pipeline_v3, "_invoke_chat_model", fake_invoke)
+
+        rep = pipeline_v3.run_analysis(
+            dummy["contributors"], dummy["commits"], dummy["pull_requests"],
+            dummy["issues"], dummy["milestones"], as_of=AS_OF,
+        )
+        assert len(captured_prompts) == 2
+        assert captured_prompts[0] != captured_prompts[1]
+        assert "VERIFICATION RETRY FEEDBACK" in captured_prompts[1]
+        assert "999" in captured_prompts[1] and "12" in captured_prompts[1]
+        assert rep["diagnostics"]["math_verification"]["verified"] is True
+        assert rep["diagnostics"]["math_verification"]["verify_attempts"] == 2
+        assert (rep["diagnostics"]["math_verification"]["verify_attempts"] - 1) <= pipeline_v3.MAX_VERIFY_RETRIES
+
+    def test_bug4_non_transient_http_errors_do_not_retry_while_transient_retry(self, monkeypatch):
+        import httpx
+        import openai
+
+        dummy = pipeline_v3.make_dummy_data(now=NOW)
+
+        def _make_api_status_err(status_code: int, message: str):
+            req = httpx.Request("POST", "https://openrouter.ai/api/v1/chat/completions")
+            resp = httpx.Response(status_code, request=req)
+            if status_code == 401:
+                return openai.AuthenticationError(message, response=resp, body=None)
+            if status_code == 403:
+                return openai.PermissionDeniedError(message, response=resp, body=None)
+            if status_code == 429:
+                return openai.RateLimitError(message, response=resp, body=None)
+            return openai.APIStatusError(message, response=resp, body=None)
+
+        # Non-transient: 401, 402, 403 -> fail fast in 1 attempt + valid strict JSON fallback.
+        for code in (401, 402, 403):
+            calls = {"n": 0}
+            sleeps = []
+
+            def fail_non_transient(_m, _msgs, code=code, calls=calls):
+                calls["n"] += 1
+                raise _make_api_status_err(code, f"HTTP {code} api_key=sk-secret-value-12345")
+
+            monkeypatch.setattr(pipeline_v3, "_build_chat_model", lambda: ("openrouter", "test-model", MagicMock()))
+            monkeypatch.setattr(pipeline_v3, "_invoke_chat_model", fail_non_transient)
+            monkeypatch.setattr(pipeline_v3, "_sleep", lambda s, sl=sleeps: sl.append(s))
+
+            rep = pipeline_v3.run_analysis(
+                dummy["contributors"], dummy["commits"], dummy["pull_requests"],
+                dummy["issues"], dummy["milestones"], as_of=AS_OF,
+            )
+            assert calls["n"] == 1
+            assert sleeps == []
+            assert rep["llm"]["attempts"] == 1
+            assert rep["llm"]["retried"] is False
+            assert rep["llm"]["status"] == "fallback_llm_error"
+            assert "sk-secret-value-12345" not in json.dumps(rep, allow_nan=False)
+
+        # Transient: 429, 500, ConnectionError, TimeoutError -> retry all 3 attempts.
+        for exc_factory in (
+            lambda: _make_api_status_err(429, "rate limited"),
+            lambda: _make_api_status_err(500, "internal server error"),
+            lambda: ConnectionError("connection reset"),
+            lambda: TimeoutError("read timeout"),
+        ):
+            calls = {"n": 0}
+            sleeps = []
+
+            def fail_transient(_m, _msgs, exc_factory=exc_factory, calls=calls):
+                calls["n"] += 1
+                raise exc_factory()
+
+            monkeypatch.setattr(pipeline_v3, "_build_chat_model", lambda: ("openrouter", "test-model", MagicMock()))
+            monkeypatch.setattr(pipeline_v3, "_invoke_chat_model", fail_transient)
+            monkeypatch.setattr(pipeline_v3, "_sleep", lambda s, sl=sleeps: sl.append(s))
+
+            rep = pipeline_v3.run_analysis(
+                dummy["contributors"], dummy["commits"], dummy["pull_requests"],
+                dummy["issues"], dummy["milestones"], as_of=AS_OF,
+            )
+            assert calls["n"] == pipeline_v3.LLM_MAX_RETRIES == 3
+            assert sleeps == [0.5, 1.0]
+            assert rep["llm"]["attempts"] == 3
+            assert rep["llm"]["retried"] is True
+            json.dumps(rep, allow_nan=False)
+
+    def test_bug4b_max_tokens_2048_handles_dense_multi_risk_report_without_truncation(self, monkeypatch):
+        monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test-key-placeholder")
+        monkeypatch.delenv("OPENROUTER_MAX_TOKENS", raising=False)
+        prov, _, model = pipeline_v3._build_chat_model()
+        assert prov == "openrouter"
+        assert model.max_tokens == 2048
+
+        dummy = pipeline_v3.make_dummy_data(now=NOW)
+        # Validate a dense multi-risk structured JSON response (~5k+ chars) passes strict Pydantic cleanly.
+        monkeypatch.setattr(pipeline_v3, "_build_chat_model", lambda: ("openrouter", "test-model", MagicMock()))
+        rich_payload = {
+            "executive_summary": "Detailed executive assessment. " * 20,
+            "contributor_summary": "Contributor breakdown. " * 15,
+            "commit_summary": "Commit cadence review. " * 15,
+            "pull_request_summary": "PR flow evaluation. " * 15,
+            "issue_summary": "Issue backlog assessment. " * 15,
+            "sprint_summary": "Sprint velocity assessment. " * 15,
+            "risk_explanations": [
+                {"risk_id": rid, "explanation": f"Detailed remediation for {rid}. " * 6}
+                for rid in ("contributor_concentration", "unreviewed_pr_bottleneck", "stale_open_prs", "stale_issue_backlog", "growing_backlog", "overdue_milestones", "low_sprint_completion")
+            ],
+            "recommendations": [f"Actionable recommendation item #{i}" for i in range(10)],
+            "limitations": ["Telemetry snapshot represents synced window only."],
+        }
+        monkeypatch.setattr(pipeline_v3, "_invoke_chat_model", lambda _m, _msgs: _mock_response(json.dumps(rich_payload), prompt_tokens=1800))
+        rep = pipeline_v3.run_analysis(
+            dummy["contributors"], dummy["commits"], dummy["pull_requests"],
+            dummy["issues"], dummy["milestones"], as_of=AS_OF,
+        )
+        assert rep["llm"]["used"] is True
+        assert len(rep["risk_explanations"]) == 7
+        assert len(rep["recommendations"]) == 10
+        json.dumps(rep, allow_nan=False)
+
+    def test_bug3a_persistence_stores_sanitized_diagnostics_without_secrets(self, monkeypatch):
+        import mongomock
+        from bson import ObjectId
+        from Backend import persistence_reports
+
+        fake_client = mongomock.MongoClient()
+        fake_reports = fake_client["test_db"]["reports"]
+        monkeypatch.setattr(persistence_reports, "reports_collection", fake_reports)
+        monkeypatch.setattr(pipeline_v3, "_build_chat_model", lambda: ("openrouter", "test-model", MagicMock()))
+
+        secret_tok = "sk-or-v1-neverpersistsecret999"
+        monkeypatch.setattr(
+            pipeline_v3,
+            "_invoke_chat_model",
+            lambda _m, _msgs: (_ for _ in ()).throw(RuntimeError(f"Bearer {secret_tok} api_key={secret_tok}")),
+        )
+        dummy = pipeline_v3.make_dummy_data(now=NOW)
+        report = pipeline_v3.run_analysis(
+            dummy["contributors"], dummy["commits"], dummy["pull_requests"],
+            dummy["issues"], dummy["milestones"], as_of=AS_OF,
+        )
+        pid = str(ObjectId())
+        report_id = pipeline_v3.export_report_to_persistence(report, pid)
+        saved = persistence_reports.get_report(report_id)
+
+        assert saved is not None
+        assert saved["pipelineVersion"] == "3.0.0"
+        assert "diagnostics" in saved and isinstance(saved["diagnostics"], dict)
+        diag = saved["diagnostics"]
+        assert diag["pipeline_version"] == "3.0.0"
+        assert diag["step_count"] == 11
+        assert "math_verification" in diag
+        assert "compaction_info" in diag
+        assert "execution_stats" in diag
+        assert len(diag["node_trace"]) == 11
+        assert "llm" in diag
+        dumped_saved = json.dumps(saved, allow_nan=False)
+        assert secret_tok not in dumped_saved
+
+    def test_bug3b_report_router_executes_v3_with_rbac_and_v2_toggle(self, monkeypatch):
+        import mongomock
+        from bson import ObjectId
+        from fastapi import FastAPI
+        from fastapi.testclient import TestClient
+        from Backend import persistence, persistence_reports
+        from Backend.auth.security import create_access_token
+        from Backend.routers import report_router
+
+        fake_client = mongomock.MongoClient()
+        fake_db = fake_client["router_v3_test"]
+        monkeypatch.setattr(persistence, "users_collection", fake_db["users"])
+        monkeypatch.setattr(persistence, "projects_collection", fake_db["projects"])
+        monkeypatch.setattr(persistence_reports, "reports_collection", fake_db["reports"])
+
+        owner_oid = ObjectId()
+        outsider_oid = ObjectId()
+        proj_oid = ObjectId()
+        fake_db["users"].insert_many([
+            {"_id": owner_oid, "name": "PM", "email": "pm@example.com", "role": "project_manager", "is_verified": True},
+            {"_id": outsider_oid, "name": "OtherDev", "email": "dev@example.com", "role": "developer", "is_verified": True},
+        ])
+        fake_db["projects"].insert_one({
+            "_id": proj_oid,
+            "name": "Router V3 Project",
+            "ownerId": owner_oid,
+            "members": [{"userId": owner_oid, "role": "owner"}],
+            "status": "active",
+            "is_active": True,
+        })
+
+        # Ensure V3 router path loads V3 without external network
+        v3_mod = report_router._load_pipeline_v3()
+        monkeypatch.delenv("LANGGRAPH_PIPELINE_VERSION", raising=False)
+        monkeypatch.setattr(v3_mod, "load_project_telemetry", lambda _pid: pipeline_v3.make_dummy_data(now=NOW))
+        monkeypatch.setattr(v3_mod, "_build_chat_model", lambda: (None, "none", None))
+
+        app = FastAPI()
+        app.include_router(report_router.router)
+        client = TestClient(app)
+
+        pm_headers = {"Authorization": f"Bearer {create_access_token({'sub': str(owner_oid), 'role': 'project_manager'})}"}
+        outsider_headers = {"Authorization": f"Bearer {create_access_token({'sub': str(outsider_oid), 'role': 'developer'})}"}
+        bad_headers = {"Authorization": "Bearer not.a.valid.jwt"}
+
+        # Security / Auth checks preserved: 401 unauthenticated/invalid, 403 non-member
+        assert client.post(f"/api/projects/{proj_oid}/reports/generate").status_code == 401
+        assert client.post(f"/api/projects/{proj_oid}/reports/generate", headers=bad_headers).status_code == 401
+        assert client.post(f"/api/projects/{proj_oid}/reports/generate", headers=outsider_headers).status_code == 403
+
+        # Authorized V3 execution
+        res = client.post(f"/api/projects/{proj_oid}/reports/generate", headers=pm_headers)
+        assert res.status_code == 200, res.text
+        body = res.json()
+        assert body["pipelineVersion"] == "3.0.0"
+        assert body["report"]["pipeline_version"] == "3.0.0"
+        assert "diagnostics" in body["report"]
+        assert body["report"]["diagnostics"]["math_verification"]["status"] == "deterministic_fallback"
+
+        persisted = client.get(f"/api/projects/{proj_oid}/reports/{body['report_id']}", headers=pm_headers)
+        assert persisted.status_code == 200
+        assert persisted.json()["report"]["pipelineVersion"] == "3.0.0"
+        assert "diagnostics" in persisted.json()["report"]
+
+        # Feature flag keeps V2 support intact
+        monkeypatch.setenv("LANGGRAPH_PIPELINE_VERSION", "v2")
+        assert report_router._load_pipeline().PIPELINE_VERSION == "2.0.0"
+        monkeypatch.delenv("LANGGRAPH_PIPELINE_VERSION", raising=False)
+        assert report_router._load_pipeline().PIPELINE_VERSION == "3.0.0"
+
+    def test_bug5_manual_v3_test_module_executes_cleanly(self, monkeypatch):
+        from Backend import manual_v3_test
+
+        monkeypatch.setenv("OPENROUTER_API_KEY", "")
+        monkeypatch.setenv("GOOGLE_API_KEY", "")
+        # Ensure offline execution succeeds deterministically without network
+        rc = manual_v3_test.main()
+        assert rc == 0

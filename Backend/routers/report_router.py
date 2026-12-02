@@ -59,11 +59,12 @@ router = APIRouter(
 
 
 _PIPELINE_MODULE_NAME = "pipeline_v2_langgraph"
+_PIPELINE_V3_MODULE_NAME = "pipeline_v3_langgraph"
 
 
-def _load_pipeline_v2():
-    """Import pipeline_v2.py from Backend/externalservies/LangGraph by path."""
-    module = sys.modules.get(_PIPELINE_MODULE_NAME)
+def _load_pipeline_by_filename(module_name: str, filename: str):
+    """Import a LangGraph pipeline module from Backend/externalservies/LangGraph by path."""
+    module = sys.modules.get(module_name)
     if module is not None:
         return module
 
@@ -72,17 +73,35 @@ def _load_pipeline_v2():
         "externalservies",
         "LangGraph",
     )
-    module_path = os.path.join(langgraph_dir, "pipeline_v2.py")
+    module_path = os.path.join(langgraph_dir, filename)
     if not os.path.isfile(module_path):
-        raise FileNotFoundError(f"pipeline_v2.py not found at {module_path}")
+        raise FileNotFoundError(f"{filename} not found at {module_path}")
 
-    spec = importlib.util.spec_from_file_location(_PIPELINE_MODULE_NAME, module_path)
+    spec = importlib.util.spec_from_file_location(module_name, module_path)
     if spec is None or spec.loader is None:
         raise ImportError(f"Could not create import spec for {module_path}")
     module = importlib.util.module_from_spec(spec)
-    sys.modules[_PIPELINE_MODULE_NAME] = module
+    sys.modules[module_name] = module
     spec.loader.exec_module(module)
     return module
+
+
+def _load_pipeline_v2():
+    """Import pipeline_v2.py from Backend/externalservies/LangGraph by path."""
+    return _load_pipeline_by_filename(_PIPELINE_MODULE_NAME, "pipeline_v2.py")
+
+
+def _load_pipeline_v3():
+    """Import pipeline_v3.py from Backend/externalservies/LangGraph by path."""
+    return _load_pipeline_by_filename(_PIPELINE_V3_MODULE_NAME, "pipeline_v3.py")
+
+
+def _load_pipeline(version: Optional[str] = None):
+    """Select LangGraph pipeline (defaults to V3; set LANGGRAPH_PIPELINE_VERSION=v2 for V2)."""
+    selected = (version or os.getenv("LANGGRAPH_PIPELINE_VERSION", "v3")).strip().lower()
+    if selected in ("v2", "2", "2.0", "2.0.0"):
+        return _load_pipeline_v2()
+    return _load_pipeline_v3()
 
 
 def _require_project_member(project_id: str, current_user: dict) -> dict:
@@ -109,8 +128,8 @@ def _require_project_member(project_id: str, current_user: dict) -> dict:
 
 
 def _generate_and_persist_report(project_id: str) -> dict:
-    """Run the V2 pipeline over persisted telemetry and store the report."""
-    pipeline = _load_pipeline_v2()
+    """Run the configured LangGraph pipeline (V3 by default) over persisted telemetry."""
+    pipeline = _load_pipeline()
     telemetry = pipeline.load_project_telemetry(project_id)
     report = pipeline.run_analysis(
         telemetry.get("contributors") or [],
@@ -155,6 +174,7 @@ class GeneratedReportResponse(BaseModel):
     success: bool
     project_id: str
     report_id: str
+    pipelineVersion: Optional[str] = None
     generated_at: str
     health_score: int
     health_status: str
@@ -188,7 +208,7 @@ class SimpleSuccessResponse(BaseModel):
 @router.post(
     "/generate",
     response_model=GeneratedReportResponse,
-    summary="Run the LangGraph V2 analysis and persist a validated status report",
+    summary="Run the LangGraph V3 analysis (or configured pipeline version) and persist a validated status report",
 )
 def generate_project_report(
     project_id: str,
@@ -218,6 +238,7 @@ def generate_project_report(
         "success": True,
         "project_id": project_id,
         "report_id": generated["report_id"],
+        "pipelineVersion": report.get("pipeline_version"),
         "generated_at": report.get("generated_at"),
         "health_score": int(health.get("score", 0)),
         "health_status": health.get("status", "unknown"),
@@ -396,6 +417,7 @@ def run_schedule(
         "project_id": project_id,
         "schedule_id": schedule_id,
         "report_id": generated["report_id"],
+        "pipelineVersion": report.get("pipeline_version"),
         "generated_at": report.get("generated_at"),
         "health_score": int(health.get("score", 0)),
         "health_status": health.get("status", "unknown"),
