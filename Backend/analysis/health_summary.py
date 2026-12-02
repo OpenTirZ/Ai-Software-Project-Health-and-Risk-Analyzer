@@ -658,9 +658,11 @@ def aggregate_health_score(
         "workload": _norm(workload),
         "stale_issues": _norm(stale_issues),
         "schedule_risk": _norm(schedule_risk),
-        "development_momentum": _norm(development_momentum),
-        "ci_cd_health": _norm(ci_cd_health),
     }
+    if development_momentum is not None:
+        indicators["development_momentum"] = _norm(development_momentum)
+    if ci_cd_health is not None:
+        indicators["ci_cd_health"] = _norm(ci_cd_health)
 
     # Allow passing additional indicators via kwargs (e.g. ci_health=...)
     for k, v in kwargs.items():
