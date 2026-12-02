@@ -1,5 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
 
+import { DevelopmentMomentumCard } from '../components/dashboard/DevelopmentMomentumCard';
+import { CiCdHealthCard } from '../components/dashboard/CiCdHealthCard';
+import { Panel, getStatusBadge } from '../components/dashboard/MetricPanel';
+import { metricService, type WorkflowActivity } from '../services/metricService';
 import type { PageView } from '../types';
 
 import {
@@ -86,22 +90,6 @@ const getStatusColor = (status: string) => {
   }
 };
 
-const getStatusBadge = (status: string) => {
-  switch (status) {
-    case 'Good':
-    case 'Low':
-      return 'border-[#86EFAC] bg-[#DCFCE7] text-[#15803D]';
-    case 'Caution':
-    case 'Medium':
-      return 'border-amber-200 bg-amber-50 text-amber-800';
-    case 'At Risk':
-    case 'High':
-      return 'border-[#F8A9A9] bg-[#FEE2E2] text-[#CC1F2E]';
-    default:
-      return 'border-slate-200 bg-slate-50 text-slate-600';
-  }
-};
-
 const getSeverityLabel = (severity: string) => {
   const level = String(severity || '').toLowerCase();
   if (level === 'high' || level === 'critical') return 'High';
@@ -151,32 +139,6 @@ const initialsOf = (name: string) =>
     .slice(0, 2)
     .join('')
     .toUpperCase() || 'U';
-
-const Panel: React.FC<{
-  title: string;
-  subtitle?: string;
-  action?: React.ReactNode;
-  className?: string;
-  children: React.ReactNode;
-}> = ({ title, subtitle, action, className = '', children }) => (
-  <section
-    className={`flex flex-col rounded-2xl border bg-white p-5 sm:p-6 ${className}`}
-    style={{ borderColor: BORDER }}
-  >
-    <header className="flex items-start justify-between gap-3">
-      <div className="min-w-0">
-        <h2 className="font-display text-lg font-semibold leading-tight text-slate-900">
-          {title}
-        </h2>
-        {subtitle && (
-          <p className="mt-1 text-xs text-slate-500">{subtitle}</p>
-        )}
-      </div>
-      {action}
-    </header>
-    <div className="mt-5 flex min-h-0 flex-1 flex-col">{children}</div>
-  </section>
-);
 
 const PanelLink: React.FC<{ label: string; onClick: () => void }> = ({
   label,
@@ -351,11 +313,12 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({
     useState<HealthSummaryData | null>(null);
   const [metricsBreakdown, setMetricsBreakdown] =
     useState<MetricsBreakdownData | null>(null);
+  const [ciRuns, setCiRuns] = useState<WorkflowActivity | null>(null);
   const [commits, setCommits] = useState<any[]>([]);
   const [prs, setPrs] = useState<any[]>([]);
   const [issues, setIssues] = useState<any[]>([]);
   const [contributors, setContributors] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -368,16 +331,18 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({
     setError(null);
 
     try {
-      const [summary, breakdown, commitList, prList, issueList, people] =
+      const [summary, breakdown, commitList, prList, issueList, people, runs] =
         await Promise.all([
           metricsApi.getHealthSummary(projectId).catch(() => null),
           metricsApi.getMetricsBreakdown(projectId).catch(() => null),
-          dataSyncApi.getCommits(projectId, 500).catch(() => []),
+          dataSyncApi.getCommits(projectId).catch(() => []),
           dataSyncApi.getPRs(projectId, 'all').catch(() => []),
           dataSyncApi.getIssues(projectId, 'all').catch(() => []),
           dataSyncApi.getContributors(projectId).catch(() => []),
+          metricService.fetchWorkflowActivity(projectId).catch(() => null),
         ]);
 
+      setCiRuns(runs);
       setHealthSummary(summary);
       setMetricsBreakdown(breakdown);
       setCommits(asList(commitList));
@@ -431,9 +396,10 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({
         dataSyncApi.syncIssues(project.id),
         dataSyncApi.syncContributors(project.id),
         dataSyncApi.syncMilestones(project.id),
+        dataSyncApi.syncCiRuns(project.id),
       ]);
 
-      const serviceNames = ['Commits', 'PRs', 'Issues', 'Contributors', 'Milestones'];
+      const serviceNames = ['Commits', 'PRs', 'Issues', 'Contributors', 'Milestones', 'GitHub Actions'];
       const failedServices = results
         .map((res, idx) => (res.status === 'rejected' ? serviceNames[idx] : null))
         .filter((name): name is string => name !== null);
@@ -491,7 +457,8 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({
       if (bucket) bucket.count += 1;
     });
 
-    const total = cells.reduce((sum, cell) => sum + cell.count, 0);
+    const periodTotal = cells.reduce((sum, cell) => sum + cell.count, 0);
+    const total = commits.length;
     const peak = cells.reduce((max, cell) => Math.max(max, cell.count), 0);
     const activeDays = cells.filter((cell) => cell.count > 0).length;
 
@@ -506,7 +473,7 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({
       total,
       peak,
       activeDays,
-      busiest: total > 0 ? WEEKDAYS[busiestIndex] : null,
+      busiest: periodTotal > 0 ? WEEKDAYS[busiestIndex] : null,
     };
   }, [commits]);
 
@@ -957,7 +924,7 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({
                   className="grid min-w-[500px] grid-flow-col grid-rows-7 gap-[3px] sm:gap-1"
                   style={{ gridAutoColumns: 'minmax(0, 1fr)' }}
                   role="img"
-                  aria-label={`${heatmap.total} commits over the last ${HEATMAP_WEEKS} weeks`}
+                  aria-label={`Daily commit activity over the last ${HEATMAP_WEEKS} weeks`}
                 >
                   {heatmap.cells.map((cell) => {
                     const level =
@@ -1070,6 +1037,10 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({
             </button>
           )}
         </Panel>
+
+        <DevelopmentMomentumCard momentum={metricsBreakdown?.indicators?.development_momentum} loading={isLoading} />
+
+        <CiCdHealthCard ci={metricsBreakdown?.indicators?.ci_cd_health} loading={isLoading} activity={ciRuns} />
 
         <Panel
           title="Recent activity"

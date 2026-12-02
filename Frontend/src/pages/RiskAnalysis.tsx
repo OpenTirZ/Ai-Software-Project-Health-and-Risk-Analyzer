@@ -218,7 +218,7 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
           ))}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-3">
           {statCards.map((stat) => (
             <div
               key={stat.label}
@@ -347,74 +347,98 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
           )}
         </section>
 
-        <aside className="rounded-xl border border-[#9ED4C8] bg-white p-5 lg:sticky lg:top-6 lg:col-span-4">
-          <div className="flex items-center gap-2 border-b border-[#9ED4C8] pb-4">
-            <Info className="h-5 w-5 text-[#0B6B63]" />
-            <h2 className="text-base font-semibold text-[#0E2A2A]">
-              Explainable Risk Details
-            </h2>
-          </div>
-
-          {selectedRisk ? (
-            <div className="space-y-5 pt-4">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-[#5F7C79]">
-                  Active Flag
-                </p>
-                <p className="mt-1 text-sm font-semibold leading-6 text-[#0E2A2A]">
-                  {selectedRisk.message}
-                </p>
-                <span
-                  className={`mt-2 inline-flex rounded-md border px-2 py-1 text-xs font-bold ${severityStyles(
-                    selectedRisk.severity,
-                  )}`}
-                >
-                  {selectedRisk.severity.toUpperCase()} SEVERITY
-                </span>
-              </div>
-
-              <div className="rounded-lg border border-[#9ED4C8] bg-[#EAF8F3] p-4">
-                <p className="mb-2 text-sm font-semibold text-[#0E2A2A]">
-                  Risk Description &amp; Evidence
-                </p>
-                <p className="text-sm leading-6 text-[#3F5F5C]">
-                  This flag was triggered because repository activity exceeded
-                  the project SLA threshold. Review the evidence parameters and
-                  inspect individual items in Activity.
-                </p>
-              </div>
-
-              <div>
-                <p className="mb-3 text-sm font-semibold text-[#0E2A2A]">
-                  Recommended Next Steps
-                </p>
-                <ul className="list-disc space-y-2 pl-5 text-sm leading-5 text-[#3F5F5C]">
-                  <li>
-                    Review aging PR queues or reassign pending code reviews.
-                  </li>
-                  <li>
-                    Verify if stale issues can be resolved, closed, or
-                    reprioritized.
-                  </li>
-                  <li>
-                    Review project threshold settings if this behavior is
-                    expected.
-                  </li>
-                </ul>
-              </div>
-
-              <button
-                onClick={() => onNavigate('activity')}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#0B6B63] px-4 py-3 text-sm font-semibold text-white hover:bg-[#084F49] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B6B63]"
-              >
-                Inspect in Activity Logs
-                <ChevronRight className="h-4 w-4" />
-              </button>
+        <aside className="min-w-0 space-y-5 lg:col-span-4">
+          <section className="rounded-xl border border-[#9ED4C8] bg-white p-5">
+            <div className="flex items-center gap-2 border-b border-[#9ED4C8] pb-4">
+              <Info className="h-5 w-5 text-[#0B6B63]" />
+              <h2 className="text-base font-semibold text-[#0E2A2A]">
+                Explainable Risk Details
+              </h2>
             </div>
-          ) : (
-            <p className="py-8 text-center text-sm text-[#5F7C79]">
-              Select a risk flag to inspect its evidence.
-            </p>
+
+            {selectedRisk ? (
+              <div className="space-y-5 pt-4">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#5F7C79]">
+                    Active Flag
+                  </p>
+                  <p className="mt-1 text-sm font-semibold leading-6 text-[#0E2A2A]">
+                    {selectedRisk.message}
+                  </p>
+                  <span
+                    className={`mt-2 inline-flex rounded-md border px-2 py-1 text-xs font-bold ${severityStyles(
+                      selectedRisk.severity,
+                    )}`}
+                  >
+                    {selectedRisk.severity.toUpperCase()} SEVERITY
+                  </span>
+                </div>
+
+                <div className="rounded-lg border border-[#9ED4C8] bg-[#EAF8F3] p-4">
+                  <p className="mb-2 text-sm font-semibold text-[#0E2A2A]">
+                    Risk Description &amp; Evidence
+                  </p>
+                  <p className="text-sm leading-6 text-[#3F5F5C]">
+                    This flag was triggered because repository activity exceeded
+                    the project SLA threshold. Review the evidence parameters and
+                    inspect individual items in Activity.
+                  </p>
+                </div>
+
+                <div>
+                  <p className="mb-3 text-sm font-semibold text-[#0E2A2A]">
+                    Recommended Next Steps
+                  </p>
+                  <ul className="list-disc space-y-2 pl-5 text-sm leading-5 text-[#3F5F5C]">
+                    <li>
+                      Review aging PR queues or reassign pending code reviews.
+                    </li>
+                    <li>
+                      Verify if stale issues can be resolved, closed, or
+                      reprioritized.
+                    </li>
+                    <li>
+                      Review project threshold settings if this behavior is
+                      expected.
+                    </li>
+                  </ul>
+                </div>
+
+                <button
+                  onClick={() => onNavigate('activity')}
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#0B6B63] px-4 py-3 text-sm font-semibold text-white hover:bg-[#084F49] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B6B63]"
+                >
+                  Inspect in Activity Logs
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <p className="py-8 text-center text-sm text-[#5F7C79]">
+                Select a risk flag to inspect its evidence.
+              </p>
+            )}
+          </section>
+
+          {healthSummary && (
+            <section className="rounded-xl border border-[#9ED4C8] bg-white p-5">
+              <h2 className="border-b border-[#9ED4C8] pb-4 text-base font-semibold text-[#0E2A2A]">
+                Stale Issues{healthSummary.stale_issues && ` (${healthSummary.stale_issues.length})`}
+              </h2>
+              {healthSummary.data_availability?.issues === 'insufficient_data' || !healthSummary.stale_issues ? (
+                <p className="mt-4 text-sm text-[#3F5F5C]">Issue data is unavailable.</p>
+              ) : healthSummary.stale_issues.length === 0 ? (
+                <p className="mt-4 text-sm text-[#3F5F5C]">No stale issues.</p>
+              ) : (
+                <ul className="mt-3 max-h-80 divide-y divide-[#CDEFE6] overflow-y-auto text-sm">
+                  {healthSummary.stale_issues.map((issue, index) => (
+                    <li key={issue.number ?? index} className="flex justify-between gap-4 py-2">
+                      <span className="min-w-0 break-words">{issue.number && `#${issue.number} `}{issue.title}</span>
+                      <span className="shrink-0 text-[#3F5F5C]">{issue.inactive_days}d inactive</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
           )}
         </aside>
       </div>

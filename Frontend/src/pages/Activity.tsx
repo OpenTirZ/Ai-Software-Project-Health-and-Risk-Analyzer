@@ -41,7 +41,7 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
 
     try {
       if (tab === 'commits') {
-        const data = await dataSyncApi.getCommits(projectId, 100);
+        const data = await dataSyncApi.getCommits(projectId);
         setCommits(Array.isArray(data) ? data : []);
       } else if (tab === 'pull-requests') {
         const data = await dataSyncApi.getPRs(projectId);

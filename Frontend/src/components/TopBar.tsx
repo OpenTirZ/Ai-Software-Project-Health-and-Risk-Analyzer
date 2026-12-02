@@ -60,7 +60,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       case 'admin':
         return 'Admin Panel';
       default:
-        return 'Dashboard';
+        return 'Workspace';
     }
   };
 

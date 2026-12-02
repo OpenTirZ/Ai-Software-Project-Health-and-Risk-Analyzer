@@ -82,7 +82,7 @@ class SyncContributorsRequest(BaseModel):
 class SyncCommitsRequest(BaseModel):
     repo_url: Optional[str] = None
     branch: Optional[str] = None
-    max_commits: int = 100
+    max_commits: Optional[int] = None
 
 
 class SyncIssuesRequest(BaseModel):

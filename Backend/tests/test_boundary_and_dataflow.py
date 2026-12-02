@@ -69,6 +69,7 @@ from Backend.reporting.delivery_dispatcher import (
 )
 from Backend.routers.data_sync_router import SyncCommitsRequest, router as data_sync_router
 from Backend.routers.metric_router import router as metric_router
+from Backend.tests.test_health_summary import client
 
 
 # ---------------------------------------------------------------------------
@@ -415,9 +416,9 @@ class TestCommitIngestionLimitsBVAAndEP:
         assert resp.status_code == 400
         assert "max_commits" in resp.json()["detail"]
 
-    @pytest.mark.parametrize("invalid_payload", ["abc", 12.5, None])
+    @pytest.mark.parametrize("invalid_payload", ["abc", 12.5])
     def test_commit_limits_router_invalid_types_return_422(self, data_sync_client, invalid_payload):
-        """CM-EP-07: Non-integer max_commits values fail Pydantic validation with HTTP 422."""
+        """CM-EP-07: Invalid max_commits types fail Pydantic validation with HTTP 422."""
         client, _ = data_sync_client
         project_id = str(ObjectId())
         resp = client.post(
