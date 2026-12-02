@@ -60,9 +60,25 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playpen+Sans:wght@400;600;700&family=Sahitya:wght@400;700&family=Saira+Semi+Condensed:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+      .startup-loader { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.5rem; text-align: center; background: linear-gradient(135deg, #cdefe6, #eaf8f3, #fee2e2); color: #032826; font: 600 clamp(1.5rem, 4vw, 1.875rem)/1.2 system-ui, sans-serif; }
+      .startup-loader svg { max-width: 85vw; color: #0b6b63; }
+      @media (prefers-reduced-motion: no-preference) {
+        .startup-loader path:last-child { animation: startup-trace 2.6s ease-in-out infinite; }
+        @keyframes startup-trace { from { stroke-dashoffset: 26; } to { stroke-dashoffset: -100; } }
+      }
+    </style>
   </head>
   <body class="bg-[#0f172a] text-slate-100 antialiased font-['Inter',sans-serif]">
-    <div id="root"></div>
+    <div id="root">
+      <div role="status" class="startup-loader">
+        <svg aria-hidden="true" viewBox="0 0 240 96" width="240" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+          <path pathLength="100" d="M12 68H56Q62 68 66 62L84 38Q88 32 93 38L111 57Q115 62 120 56L151 22Q155 18 160 22L176 34Q181 38 187 35L207 26H228" opacity=".22" />
+          <path pathLength="100" d="M12 68H56Q62 68 66 62L84 38Q88 32 93 38L111 57Q115 62 120 56L151 22Q155 18 160 22L176 34Q181 38 187 35L207 26H228" stroke-dasharray="26 100" />
+        </svg>
+        Getting your workspace ready…
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
