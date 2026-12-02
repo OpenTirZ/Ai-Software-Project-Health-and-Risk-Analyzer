@@ -38,7 +38,6 @@ from Backend.analysis.health_summary import (
     aggregate_health_score,
     build_metrics_breakdown,
     compute_bottlenecks_indicator,
-    compute_schedule_risk_indicator,
     compute_stale_issues_indicator,
     compute_workload_indicator,
 )

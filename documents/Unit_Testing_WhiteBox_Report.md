@@ -23,7 +23,7 @@ The objective of Issue #181 is to perform formal, source-grounded white-box stru
 # 2. Scope
 
 ### Production Targets (Unmodified)
-- `Backend/analysis/health_summary.py` (`261` executable statements, `110` branches) — implements `_parse_datetime`, `_classify_score`, `compute_bottlenecks_indicator`, `compute_workload_indicator`, `compute_stale_issues_indicator`, `compute_schedule_risk_indicator`, `aggregate_health_score`, `build_health_summary`, and `build_metrics_breakdown`.
+- `Backend/analysis/health_summary.py` (`261` executable statements, `110` branches at Issue #181 snapshot) — implements `_parse_datetime`, `_classify_score`, `compute_bottlenecks_indicator`, `compute_workload_indicator`, `compute_stale_issues_indicator`, `aggregate_health_score`, `build_health_summary`, and `build_metrics_breakdown` *(note: `compute_schedule_risk_indicator` / `CFG-6` was subsequently retired in favor of `development_momentum` and `ci_cd_health`)*.
 - `Backend/routers/threshold_router.py` (`75` executable statements, `30` branches) — implements `_is_user_authorized_for_threshold_update`, `GET /api/projects/{project_id}/thresholds`, and `PUT /api/projects/{project_id}/thresholds`.
 
 ### Test & Verification Artifacts

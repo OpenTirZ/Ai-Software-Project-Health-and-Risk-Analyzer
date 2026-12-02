@@ -199,14 +199,14 @@ def _classify_score(score):
 
 The same 75/50 ladder is duplicated in `development_momentum_engine.py:34–41` and `ci_health_engine.py` so every indicator shares one scale.
 
-### 3.2 Aggregation with dynamic re-weighting (`aggregate_health_score`, `health_summary.py:637–726`)
+### 3.2 Aggregation with dynamic re-weighting (`aggregate_health_score`, `health_summary.py`)
 
-Six indicators — `bottlenecks`, `workload`, `stale_issues`, `schedule_risk`, `development_momentum`, `ci_cd_health` (the last two included when their engines are importable, lines 662–665). Each indicator returns `score ∈ [0,100]` or `None` (= insufficient data). Weights are **re-normalised equally over valid indicators only** — missing sources are excluded rather than scored as zero (the module docstring, lines 16–17, states this rationale explicitly):
+Five active indicators — `bottlenecks`, `workload`, `stale_issues`, `development_momentum`, and `ci_cd_health` (the last two included via `development_momentum_engine.py` and `ci_health_engine.py`; legacy `schedule_risk` was removed from the active pipeline). Each indicator returns `score ∈ [0,100]` or `None` (= insufficient data). Weights are **re-normalised equally over valid indicators only** — missing sources are excluded rather than scored as zero:
 
 ```python
-# health_summary.py:693-704
+# health_summary.py
 num_valid = len(valid_indicators)              # indicators whose score is not None
-normalized_weight = round(1.0 / num_valid, 4)  # e.g. 6 valid → 0.1667 each
+normalized_weight = round(1.0 / num_valid, 4)  # e.g. 5 valid → 0.20 each
 weighted_score = 0.0
 for name in indicators:
     if name in valid_indicators:
@@ -261,14 +261,6 @@ score = 100 − stale_ratio × 70 − min(stale_count, 6) × 3      (clamp 0–1
 ```
 
 Flag `flag_stale_issues_detected`: **high** if `stale_ratio ≥ 0.50`, else medium (line 496). Empty repository (no issues at all) scores a perfect 100 with `data_status: "no_issues"` (lines 420–432); zero open issues also 100 (lines 475–488).
-
-**Schedule risk** (`compute_schedule_risk_indicator`, lines 585–615): overdue = open milestone/sprint past `due_on`/`end_date` with uncompleted work (lines 567–583). Priority ladder:
-
-| Condition | Score | Flag |
-|---|---|---|
-| ≥ 1 overdue item | `max(20.0, 100 − overdue_count × 35)` | `flag_schedule_slippage_overdue` (high) |
-| else `total_planned > 0` | `completion_ratio × 100`, `completion_ratio = total_completed / total_planned` | `flag_slow_sprint_velocity` (medium) if ratio < 0.40 |
-| else (milestones without tasks) | `80.0` | — |
 
 **Development momentum** (`development_momentum_engine.py:110–186`), three components totalling 100:
 

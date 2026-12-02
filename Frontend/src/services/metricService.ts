@@ -268,7 +268,8 @@ function formatIndicatorLabel(key: string): string {
     bottlenecks: 'Delivery Bottlenecks',
     workload: 'Workload Distribution',
     stale_issues: 'Stale Issues',
-    schedule_risk: 'Schedule Risk',
+    development_momentum: 'Development Momentum',
+    ci_cd_health: 'CI/CD Pipeline Health',
   };
   return labels[key] || key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }

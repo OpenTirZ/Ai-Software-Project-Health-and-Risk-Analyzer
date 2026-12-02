@@ -25,7 +25,6 @@ from Backend.analysis.health_summary import (
     build_health_summary,
     build_metrics_breakdown,
     compute_bottlenecks_indicator,
-    compute_schedule_risk_indicator,
     compute_stale_issues_indicator,
     compute_workload_indicator,
 )
@@ -468,117 +467,6 @@ class TestStaleIssuesIndicatorWhiteBox:
 
 
 # ===========================================================================
-# 5. Schedule Risk Indicator (CFG-6 Basis Paths & Condition Coverage)
-# ===========================================================================
-
-
-class TestScheduleRiskIndicatorWhiteBox:
-    """Covers sprints, milestones, 4-way/3-way compound conditions, and completion ratios."""
-
-    def test_milestone_compound_condition_all_false_branches(self):
-        # A=False: missing due_on -> not overdue
-        # B=False: due_on == NOW (due_on < current_time is False) -> not overdue
-        # C=False: state == "closed" even when past due -> not overdue
-        # D=False: open_issues == 0 even when past due & open -> not overdue
-        milestones = [
-            {"title": "No Due", "state": "open", "open_issues": 2, "closed_issues": 8},
-            {"title": "Boundary Now", "state": "open", "due_on": NOW.isoformat(), "open_issues": 2, "closed_issues": 8},
-            {"title": "Closed Past", "state": "closed", "due_on": (NOW - timedelta(days=5)).isoformat(), "open_issues": 2, "closed_issues": 8},
-            {"title": "Zero Open", "state": "open", "due_on": (NOW - timedelta(days=5)).isoformat(), "open_issues": 0, "closed_issues": 10},
-        ]
-        res = compute_schedule_risk_indicator(milestones=milestones, now=NOW)
-        # total_planned = 10 + 10 + 10 + 10 = 40; total_completed = 34 -> 85.0%
-        assert res["details"]["overdue_count"] == 0
-        assert res["score"] == 85.0
-        assert res["status"] == STATUS_GOOD
-        assert res["flags"] == []
-
-        # A=True, B=True, C=True, D=True -> overdue milestone (line 556)
-        res_overdue_ms = compute_schedule_risk_indicator(
-            milestones=[
-                {
-                    "title": "Overdue M1",
-                    "state": "open",
-                    "due_on": (NOW - timedelta(days=2)).isoformat(),
-                    "open_issues": 3,
-                    "closed_issues": 2,
-                }
-            ],
-            now=NOW,
-        )
-        assert res_overdue_ms["details"]["overdue_count"] == 1
-        assert res_overdue_ms["score"] == 65.0
-        assert res_overdue_ms["flags"][0]["id"] == "flag_schedule_slippage_overdue"
-
-    def test_sprint_compound_condition_and_overdue_branches(self):
-        # Covers lines 563-567: sprint loop & 3-condition compound check
-        # A=False (no end_date), B=False (end_date == NOW), C=False (status != active)
-        sprints_on_track = [
-            {"name": "S1", "total_points": 10, "completed_points": 5, "status": "active"},
-            {"name": "S2", "total_points": 10, "completed_points": 5, "end_date": NOW.isoformat(), "status": "active"},
-            {"name": "S3", "planned_tasks": 10, "completed_tasks": 5, "end_date": (NOW - timedelta(days=2)).isoformat(), "status": "completed"},
-        ]
-        res_ok = compute_schedule_risk_indicator(sprints=sprints_on_track, now=NOW)
-        assert res_ok["details"]["sprints_count"] == 3
-        assert res_ok["details"]["overdue_count"] == 0
-        assert res_ok["score"] == 50.0
-        assert res_ok["status"] == STATUS_CAUTION
-        assert res_ok["flags"] == []
-
-        # A=True, B=True, C=True -> overdue active sprint!
-        overdue_sprints = [
-            {"name": "S-Late-1", "total_points": 10, "completed_points": 2, "end_date": (NOW - timedelta(days=1)).isoformat(), "status": "active"},
-            {"name": "S-Late-2", "total_points": 10, "completed_points": 2, "end_date": (NOW - timedelta(days=2)).isoformat(), "status": "active"},
-            {"name": "S-Late-3", "total_points": 10, "completed_points": 2, "end_date": (NOW - timedelta(days=3)).isoformat(), "status": "active"},
-        ]
-        res_overdue = compute_schedule_risk_indicator(sprints=overdue_sprints, now=NOW)
-        assert res_overdue["details"]["overdue_count"] == 3
-        # Floor clamp: max(20.0, 100.0 - 3 * 35.0) = 20.0
-        assert res_overdue["score"] == 20.0
-        assert res_overdue["status"] == STATUS_AT_RISK
-        assert res_overdue["flags"][0]["id"] == "flag_schedule_slippage_overdue"
-
-    def test_sprint_velocity_boundary_below_and_at_40_percent_and_zero_planned(self):
-        # Lines 585-598: completion_ratio < 0.40 (0.39) -> flag_slow_sprint_velocity
-        res_slow = compute_schedule_risk_indicator(
-            sprints=[{"name": "Slow", "total_points": 100, "completed_points": 39, "status": "planned"}],
-            now=NOW,
-        )
-        assert res_slow["score"] == 39.0
-        assert res_slow["status"] == STATUS_AT_RISK
-        assert res_slow["flags"][0]["id"] == "flag_slow_sprint_velocity"
-
-        # Boundary: completion_ratio == 0.40 (< 0.40 is False) -> NO velocity flag
-        res_at_40 = compute_schedule_risk_indicator(
-            sprints=[{"name": "Borderline", "total_points": 10, "completed_points": 4, "status": "planned"}],
-            now=NOW,
-        )
-        assert res_at_40["score"] == 40.0
-        assert res_at_40["flags"] == []
-
-        # Lines 599-601: milestone/sprint configured but total_planned == 0 -> score = 80.0
-        res_empty_tasks = compute_schedule_risk_indicator(
-            milestones=[{"title": "Empty", "open_issues": 0, "closed_issues": 0}],
-            now=NOW,
-        )
-        assert res_empty_tasks["score"] == 80.0
-        assert res_empty_tasks["status"] == STATUS_GOOD
-        assert res_empty_tasks["flags"] == []
-
-        # Condition (not sprints_list and not milestones_list) = (False, False): both provided
-        res_both = compute_schedule_risk_indicator(
-            sprints=[{"name": "S-Both", "total_points": 10, "completed_points": 8, "status": "planned"}],
-            milestones=[{"title": "M-Both", "open_issues": 2, "closed_issues": 8, "state": "open"}],
-            now=NOW,
-        )
-        assert res_both["details"]["sprints_count"] == 1
-        assert res_both["details"]["milestones_count"] == 1
-        assert res_both["details"]["total_planned_items"] == 20
-        assert res_both["details"]["total_completed_items"] == 16
-        assert res_both["score"] == 80.0
-
-
-# ===========================================================================
 # 6. Composite Aggregator & High-Level Orchestrators (CFG-5)
 # ===========================================================================
 
@@ -592,24 +480,23 @@ class TestAggregatorAndOrchestratorsWhiteBox:
         at_risk = {"score": 30.0, "flags": [{"id": "f1", "severity": "high"}]}
         insufficient = {"score": None, "flags": []}
 
-        # STATUS_AT_RISK with all 4 valid -> no "Note: ... insufficient" suffix (line 685)
-        res_risk = aggregate_health_score(at_risk, at_risk, at_risk, at_risk)
+        # STATUS_AT_RISK with all 3 valid -> no "Note: ... insufficient" suffix
+        res_risk = aggregate_health_score(at_risk, at_risk, at_risk)
         assert res_risk["status"] == STATUS_AT_RISK
         assert res_risk["health_score"] == 30.0
         assert "At Risk" in res_risk["summary_statement"]
         assert "insufficient" not in res_risk["summary_statement"]
 
-        # STATUS_CAUTION with 1 valid (weight=1.0) + 3 missing
-        res_caution = aggregate_health_score(insufficient, caution, insufficient, insufficient)
+        # STATUS_CAUTION with 1 valid (weight=1.0) + 2 missing
+        res_caution = aggregate_health_score(insufficient, caution, insufficient)
         assert res_caution["status"] == STATUS_CAUTION
         assert res_caution["weights_used"]["workload"] == 1.0
-        assert "Note: bottlenecks, stale_issues, schedule_risk data currently insufficient." in res_caution["summary_statement"]
+        assert "Note: bottlenecks, stale_issues data currently insufficient." in res_caution["summary_statement"]
 
         # STATUS_GOOD with 3 valid (weight=0.3333)
-        res_good = aggregate_health_score(good, good, good, insufficient)
+        res_good = aggregate_health_score(good, good, good)
         assert res_good["status"] == STATUS_GOOD
         assert res_good["weights_used"]["bottlenecks"] == 0.3333
-        assert res_good["weights_used"]["schedule_risk"] == 0.0
 
     def test_build_health_summary_freshness_boundaries_and_non_dict_settings(self):
         # Unknown freshness when all timestamp fields missing or invalid (lines 746-747)

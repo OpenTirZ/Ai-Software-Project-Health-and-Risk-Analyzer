@@ -444,9 +444,9 @@ class TestReportServiceFallback:
         monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
         metrics = _make_metrics()
         result = generate_report(metrics)  # no LLM configured → fallback
-        # schedule_risk is insufficient; caveat must mention milestone/sprint velocity
+        # development_momentum / ci_cd_health not in _make_metrics(); caveats must mention them
         assert any(
-            "milestone" in c.lower() or "sprint" in c.lower() or "velocity" in c.lower()
+            "momentum" in c.lower() or "ci/cd" in c.lower()
             for c in result.missing_data_caveats
         )
 

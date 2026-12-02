@@ -157,14 +157,24 @@ export const HealthAnalysis: React.FC<HealthAnalysisProps> = ({
         : 'Telemetry not synced',
     },
     {
-      id: 'schedule_risk',
-      title: 'Schedule & Milestone Velocity',
-      indicator: metricsBreakdown?.indicators?.schedule_risk,
+      id: 'development_momentum',
+      title: 'Development Momentum',
+      indicator: metricsBreakdown?.indicators?.development_momentum,
       description:
-        'Milestone target dates and sprint task completion velocities.',
-      evidence: metricsBreakdown?.indicators?.schedule_risk?.details
-        ? `${metricsBreakdown.indicators.schedule_risk.details.total_completed_items ?? 0}/${metricsBreakdown.indicators.schedule_risk.details.total_planned_items ?? 0} tasks completed`
-        : 'Milestones not configured',
+        '14-day commit cadence compared against prior 14-day baseline and 30-day active commit days.',
+      evidence: metricsBreakdown?.indicators?.development_momentum?.details
+        ? `${metricsBreakdown.indicators.development_momentum.details.commits_last_14_days ?? 0} commits (14d) vs ${metricsBreakdown.indicators.development_momentum.details.commits_prev_14_days ?? 0} prev 14d`
+        : 'Telemetry not synced',
+    },
+    {
+      id: 'ci_cd_health',
+      title: 'CI/CD Pipeline Health',
+      indicator: metricsBreakdown?.indicators?.ci_cd_health,
+      description:
+        'GitHub Actions workflow pass rate, build failures, and average CI run duration.',
+      evidence: metricsBreakdown?.indicators?.ci_cd_health?.details
+        ? `${metricsBreakdown.indicators.ci_cd_health.details.total_runs ?? 0} workflow run(s), pass rate: ${metricsBreakdown.indicators.ci_cd_health.details.workflow_success_rate ?? 0}%`
+        : 'CI/CD telemetry not synced',
     },
   ];
 

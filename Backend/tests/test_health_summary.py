@@ -50,7 +50,6 @@ with patch("pymongo.MongoClient", return_value=_mock_client):
         build_health_summary,
         build_metrics_breakdown,
         compute_bottlenecks_indicator,
-        compute_schedule_risk_indicator,
         compute_stale_issues_indicator,
         compute_workload_indicator,
     )
@@ -278,31 +277,6 @@ def test_stale_issues_detection():
 # 4. Schedule Risk Indicator Tests
 # ===========================================================================
 
-def test_schedule_risk_missing_data():
-    """No milestone or sprint data yields Insufficient Data without error."""
-    res = compute_schedule_risk_indicator(sprints=[], milestones=[], now=NOW)
-    assert res["status"] == STATUS_INSUFFICIENT
-    assert res["score"] is None
-    assert res["data_status"] == "insufficient_data"
-
-
-def test_schedule_risk_overdue_milestones():
-    """Open milestones past due date produce high schedule risk."""
-    milestones = [
-        {
-            "title": "Sprint 1 Release",
-            "state": "open",
-            "due_on": (NOW - timedelta(days=5)).isoformat(),
-            "open_issues": 4,
-            "closed_issues": 1,
-        }
-    ]
-    res = compute_schedule_risk_indicator(milestones=milestones, now=NOW)
-    assert res["status"] == STATUS_AT_RISK or res["status"] == STATUS_CAUTION
-    assert res["score"] <= 65.0
-    assert any(f["id"] == "flag_schedule_slippage_overdue" for f in res["flags"])
-
-
 # ===========================================================================
 # 5. Composite Health Aggregation Tests
 # ===========================================================================
@@ -312,9 +286,9 @@ def test_aggregate_health_all_available():
     bottlenecks = {"score": 100.0, "status": STATUS_GOOD, "flags": []}
     workload = {"score": 80.0, "status": STATUS_GOOD, "flags": []}
     stale_issues = {"score": 90.0, "status": STATUS_GOOD, "flags": []}
-    schedule_risk = {"score": 90.0, "status": STATUS_GOOD, "flags": []}
+    development_momentum = {"score": 90.0, "status": STATUS_GOOD, "flags": []}
 
-    res = aggregate_health_score(bottlenecks, workload, stale_issues, schedule_risk)
+    res = aggregate_health_score(bottlenecks, workload, stale_issues, development_momentum)
     assert res["status"] == STATUS_GOOD
     assert res["health_score"] == 90.0
     assert res["weights_used"]["bottlenecks"] == 0.25
@@ -323,19 +297,17 @@ def test_aggregate_health_all_available():
 
 def test_aggregate_health_partial_insufficient():
     """
-    Missing milestones and PRs must re-weight remaining indicators to 0.50 each
+    Missing PRs must re-weight remaining indicators to 0.50 each
     without manufacturing fake 0 scores.
     """
     bottlenecks = {"score": None, "status": STATUS_INSUFFICIENT, "flags": []}
     workload = {"score": 80.0, "status": STATUS_GOOD, "flags": []}
     stale_issues = {"score": 100.0, "status": STATUS_GOOD, "flags": []}
-    schedule_risk = {"score": None, "status": STATUS_INSUFFICIENT, "flags": []}
 
-    res = aggregate_health_score(bottlenecks, workload, stale_issues, schedule_risk)
+    res = aggregate_health_score(bottlenecks, workload, stale_issues)
     assert res["status"] == STATUS_GOOD
     assert res["health_score"] == 90.0
     assert res["weights_used"]["bottlenecks"] == 0.0
-    assert res["weights_used"]["schedule_risk"] == 0.0
     assert res["weights_used"]["workload"] == 0.50
     assert res["weights_used"]["stale_issues"] == 0.50
 
@@ -465,7 +437,7 @@ def test_health_summary_missing_milestones_and_prs_handled_gracefully(test_app):
         assert resp.status_code == 200
         data = resp.json()
         assert data["data_availability"]["pull_requests"] == "insufficient_data"
-        assert data["data_availability"]["schedule_risk"] == "insufficient_data"
+        assert data["data_availability"]["ci_cd_health"] == "insufficient_data"
         assert data["data_availability"]["commits"] == "available"
         assert data["health_score"] is not None
         assert data["status"] in (STATUS_GOOD, STATUS_CAUTION)
@@ -522,9 +494,10 @@ def test_metrics_breakdown_success(test_app):
         assert "bottlenecks" in data["indicators"]
         assert "workload" in data["indicators"]
         assert "stale_issues" in data["indicators"]
-        assert "schedule_risk" in data["indicators"]
+        assert "development_momentum" in data["indicators"]
+        assert "ci_cd_health" in data["indicators"]
         assert "weights_used" in data
-        assert data["indicators"]["schedule_risk"]["status"] == STATUS_INSUFFICIENT
+        assert data["indicators"]["ci_cd_health"]["status"] == STATUS_INSUFFICIENT
 
 def test_metrics_breakdown_includes_recommendations(test_app):
     """Metrics breakdown response includes generated advisory recommendations."""
@@ -600,15 +573,14 @@ def test_dynamic_reweighting_no_github_actions_no_penalty():
     b = compute_bottlenecks_indicator(prs, now=NOW)
     w = compute_workload_indicator(commits)
     s = compute_stale_issues_indicator(issues, now=NOW)
-    sr = compute_schedule_risk_indicator(sprints=[], milestones=[], now=NOW)
     dm = compute_development_momentum_indicator(commits, now=NOW)
     ci_none = compute_ci_health_indicator([], now=NOW)
 
     assert ci_none["score"] is None
     assert ci_none["data_status"] == "insufficient_data"
 
-    with_ci_missing = aggregate_health_score(b, w, s, sr, dm, ci_none)
-    without_ci_arg = aggregate_health_score(b, w, s, sr, dm)
+    with_ci_missing = aggregate_health_score(b, w, s, dm, ci_none)
+    without_ci_arg = aggregate_health_score(b, w, s, dm)
 
     assert with_ci_missing["weights_used"]["ci_cd_health"] == 0.0
     assert with_ci_missing["health_score"] == without_ci_arg["health_score"]
