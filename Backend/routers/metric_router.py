@@ -97,6 +97,7 @@ class HealthSummaryResponse(BaseModel):
     )
     summary_statement: str
     flags_count: FlagsCountSchema
+    stale_issues: List[Dict[str, Any]] = Field(default_factory=list)
     active_flags: List[FlagDetailSchema]
     evaluated_at: str
 

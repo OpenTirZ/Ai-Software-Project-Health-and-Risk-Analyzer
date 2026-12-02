@@ -928,6 +928,7 @@ export interface HealthSummaryData {
     medium: number;
     low: number;
   };
+  stale_issues?: Array<{ number: number | null; title: string; inactive_days: number }>;
   active_flags: Array<{
     id: string;
     type: string;

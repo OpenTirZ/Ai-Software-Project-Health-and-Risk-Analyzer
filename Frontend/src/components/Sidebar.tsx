@@ -3,7 +3,6 @@ import type { PageView, UserProfileData } from '../types';
 import {
   FolderGit2,
   LayoutDashboard,
-  Gauge,
   HeartPulse,
   ShieldAlert,
   Users,
@@ -54,7 +53,6 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
       label: 'Active project',
       items: [
         { id: 'overview', label: 'Project Overview', icon: LayoutDashboard },
-        { id: 'dashboard', label: 'Dashboard', icon: Gauge },
         { id: 'health-analysis', label: 'Health Analysis', icon: HeartPulse },
         { id: 'risk-analysis', label: 'Risk and Vulnerability', icon: ShieldAlert },
         { id: 'contributors', label: 'Team and Contributors', icon: Users },

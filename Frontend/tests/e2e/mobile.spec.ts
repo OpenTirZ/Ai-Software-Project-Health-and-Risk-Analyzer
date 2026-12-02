@@ -277,7 +277,6 @@ const AUTH_ROUTES = [
   { name: 'create_project', path: '/projects/create', file: 'mobile_create_project_default.png' },
   { name: 'connect_repo', path: '/projects/connect', file: 'mobile_connect_repo_default.png' },
   { name: 'overview', path: '/projects/proj-1/overview', file: 'mobile_overview_default.png' },
-  { name: 'dashboard', path: '/projects/proj-1/dashboard', file: 'mobile_dashboard_default.png' },
   { name: 'health', path: '/projects/proj-1/health', file: 'mobile_health_default.png' },
   { name: 'risk', path: '/projects/proj-1/risk', file: 'mobile_risk_default.png' },
   { name: 'contributors', path: '/projects/proj-1/contributors', file: 'mobile_contributors_default.png' },

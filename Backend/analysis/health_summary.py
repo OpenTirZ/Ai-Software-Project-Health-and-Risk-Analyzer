@@ -816,6 +816,7 @@ def build_health_summary(
         "summary_statement": composite["summary_statement"],
         "flags_count": flags_count,
         "active_flags": flags,
+        "stale_issues": [issue for flag in stale_issues["flags"] for issue in flag["evidence"]["stale_issues"]],
         "evaluated_at": datetime.now(timezone.utc).isoformat(),
     }
 

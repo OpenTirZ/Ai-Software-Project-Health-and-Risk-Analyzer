@@ -7,7 +7,6 @@ export type PageView =
   | 'create-project'
   | 'connect-repo'
   | 'overview'
-  | 'dashboard'
   | 'health-analysis'
   | 'risk-analysis'
   | 'contributors'
