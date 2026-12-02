@@ -202,6 +202,10 @@ uv run --with-requirements requirements.txt --with mongomock pytest Backend/test
 cd Frontend && npm test && npm run build
 ```
 
+**Verification & Traceability Documentation:**
+* [Requirements Traceability Matrix (RTM)](documents/Requirements_Traceability_Matrix_RTM.md)
+* [Issue #184 Regression Test Execution Summary](documents/Regression_Test_Execution_Summary_Issue_184.md)
+
 ---
 
 ## 🔌 API Overview
