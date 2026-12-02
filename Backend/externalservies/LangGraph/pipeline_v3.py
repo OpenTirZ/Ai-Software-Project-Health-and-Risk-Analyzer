@@ -1506,6 +1506,7 @@ def _build_chat_model():
         temperature=0.7,
         timeout=45,
         max_retries=0,
+        max_tokens=4096,
         # OpenRouter-compatible JSON mode. The pipeline still validates the
         # response and falls back if a provider ignores this option.
         model_kwargs={"response_format": {"type": "json_object"}},
