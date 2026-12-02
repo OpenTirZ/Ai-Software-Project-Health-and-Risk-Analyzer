@@ -2,7 +2,6 @@
 
 import json
 from datetime import datetime, timedelta, timezone
-from importlib.util import find_spec
 from io import BytesIO
 from unittest.mock import Mock
 
@@ -90,9 +89,6 @@ def github(monkeypatch):
 
 
 def stub_chat_model(monkeypatch):
-    for package in ("langgraph", "langchain_core", "langchain_openai"):
-        if find_spec(package) is None:
-            pytest.skip(f"The report pipeline requires the optional package {package}")
     pipeline = report_router._load_pipeline_v2()
     model = Mock()
     model.invoke.return_value.content = json.dumps({
