@@ -58,28 +58,48 @@ _SECRET_PATTERN = re.compile(
 _REDACTED = r"\1=<REDACTED>"
 
 
+
 class _SecretMaskingFilter(logging.Filter):
-    """Strip accidental secret values from log records before they are emitted."""
+    """Strip accidental secret values from log records before emission."""
 
     def filter(self, record: logging.LogRecord) -> bool:
-        record.msg = _SECRET_PATTERN.sub(_REDACTED, str(record.msg))
-        record.args = tuple(
-            _SECRET_PATTERN.sub(_REDACTED, str(a)) if isinstance(a, str) else a
-            for a in (record.args or ())
-        )
+        # Format the complete message first so secrets passed through
+        # logging arguments are also included in the redaction check.
+        try:
+            message = record.getMessage()
+        except (TypeError, ValueError):
+            message = str(record.msg)
+
+        record.msg = _SECRET_PATTERN.sub(_REDACTED, message)
+
+        # The message is now fully formatted and redacted.
+        # Clear arguments to prevent accidental reformatting or leakage.
+        record.args = ()
+
         return True
+
 
 
 def _configure_logging() -> None:
     log_level = os.environ.get("LOG_LEVEL", "INFO").upper()
+
     logging.basicConfig(
         level=log_level,
         format="%(asctime)s | %(levelname)-8s | %(name)s | %(message)s",
         datefmt="%Y-%m-%dT%H:%M:%S",
     )
-    # Apply secret-masking filter to the root logger so every handler inherits it.
+
+    # Attach the masking filter to every root handler.
+    # Handler filters also process records propagated from child loggers.
+    root_logger = logging.getLogger()
     secret_filter = _SecretMaskingFilter()
-    logging.getLogger().addFilter(secret_filter)
+
+    for handler in root_logger.handlers:
+        if not any(
+            isinstance(existing_filter, _SecretMaskingFilter)
+            for existing_filter in handler.filters
+        ):
+            handler.addFilter(secret_filter)
 
 
 _configure_logging()

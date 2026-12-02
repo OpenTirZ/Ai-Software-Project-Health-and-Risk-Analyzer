@@ -51,6 +51,7 @@ ADMIN_ACTIONS = [
 ]
 
 
+
 class TestAdminAccessControl:
     @pytest.mark.parametrize("method,path,payload", ADMIN_ACTIONS)
     @pytest.mark.parametrize("headers", [
@@ -61,15 +62,38 @@ class TestAdminAccessControl:
     def test_admin_actions_require_valid_bearer(self, method, path, payload, headers):
         uid, _ = _make_user(is_active=not path.endswith("/activate"))
         before = persistence.get_user(uid)
-        response = client.request(method, path.format(uid=uid), headers=headers, json=payload)
+        response = client.request(
+            method, path.format(uid=uid), headers=headers, json=payload
+        )
         assert response.status_code == 401
         assert response.headers["WWW-Authenticate"] == "Bearer"
         assert persistence.get_user(uid) == before
 
     def test_expired_admin_token_is_rejected(self):
         admin_id, _ = _make_user("admin")
-        expired = create_access_token({"sub": admin_id, "role": "admin"}, timedelta(minutes=-1))
+        expired = create_access_token(
+            {"sub": admin_id, "role": "admin"},
+            timedelta(minutes=-1),
+        )
         response = client.get("/api/admin/users", headers=_auth(expired))
+        assert response.status_code == 401
+
+    def test_tampered_admin_token_is_rejected(self):
+        admin_id, token = _make_user("admin")
+
+        # Change the JWT signature without changing the payload.
+        parts = token.split(".")
+        tampered_signature = (
+            "A" if parts[2][0] != "A" else "B"
+        ) + parts[2][1:]
+        tampered_token = ".".join(
+            [parts[0], parts[1], tampered_signature]
+        )
+
+        response = client.get(
+            "/api/admin/users",
+            headers=_auth(tampered_token),
+        )
         assert response.status_code == 401
 
     @pytest.mark.parametrize("role", ["developer", "project_manager"])
@@ -78,7 +102,9 @@ class TestAdminAccessControl:
         _, token = _make_user(role)
         uid, _ = _make_user(is_active=not path.endswith("/activate"))
         before = persistence.get_user(uid)
-        response = client.request(method, path.format(uid=uid), headers=_auth(token), json=payload)
+        response = client.request(
+            method, path.format(uid=uid), headers=_auth(token), json=payload
+        )
         assert response.status_code == 403
         assert persistence.get_user(uid) == before
 
@@ -86,7 +112,11 @@ class TestAdminAccessControl:
     def test_non_admin_cannot_promote_self(self, role):
         uid, token = _make_user(role)
         headers = _auth(token)
-        response = client.patch(f"/api/admin/users/{uid}/role", json={"role": "admin"}, headers=headers)
+        response = client.patch(
+            f"/api/admin/users/{uid}/role",
+            json={"role": "admin"},
+            headers=headers,
+        )
         assert response.status_code == 403
         assert persistence.get_user(uid)["role"] == role
         assert client.get("/api/admin/users", headers=headers).status_code == 403

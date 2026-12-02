@@ -387,19 +387,16 @@ class TestSecretRedaction:
         sample = "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.payload.sig"
         assert pattern.search(sample)
 
+
     def test_secret_pattern_matches_mongo_uri(self, masking_ns):
         pattern = masking_ns["_SECRET_PATTERN"]
         sample = "mongo_uri=mongodb+srv://user:pass@cluster.mongodb.net/db"
         assert pattern.search(sample)
 
-    def test_filter_redacts_token_in_msg(self, masking_ns, caplog):
-        """
-        A log record whose msg contains a raw token value is masked
-        before it would be written to any handler.
-        """
-        FilterCls = masking_ns["_SecretMaskingFilter"]
-        flt = FilterCls()
 
+    def test_filter_redacts_token_in_msg(self, masking_ns, caplog):
+        """A raw token in the log message is redacted."""
+        FilterCls = masking_ns["_SecretMaskingFilter"]
         record = logging.LogRecord(
             name="test.secret",
             level=logging.ERROR,
@@ -409,17 +406,14 @@ class TestSecretRedaction:
             args=(),
             exc_info=None,
         )
-        result = flt.filter(record)
-
-        assert result is True, "filter() must always return True (never suppress records)"
+        result = FilterCls().filter(record)
+        assert result is True
         assert "ghp_SECRETTOKEN_abc123" not in record.msg
         assert "<REDACTED>" in record.msg
 
     def test_filter_redacts_token_in_args(self, masking_ns):
-        """String args containing secrets are also redacted."""
+        """Secrets passed through logging arguments are redacted."""
         FilterCls = masking_ns["_SecretMaskingFilter"]
-        flt = FilterCls()
-
         token = "ghp_SECRETARG_xyz789"
         record = logging.LogRecord(
             name="test.secret.args",
@@ -430,16 +424,13 @@ class TestSecretRedaction:
             args=(f"key=token={token}",),
             exc_info=None,
         )
-        flt.filter(record)
-
-        for arg in record.args:
-            if isinstance(arg, str):
-                assert token not in arg, "Secret must be redacted in args too"
+        FilterCls().filter(record)
+        assert token not in record.getMessage()
+        assert "<REDACTED>" in record.getMessage()
+        assert record.args == ()
 
     def test_filter_leaves_safe_messages_unchanged(self, masking_ns):
         FilterCls = masking_ns["_SecretMaskingFilter"]
-        flt = FilterCls()
-
         record = logging.LogRecord(
             name="test.safe",
             level=logging.INFO,
@@ -450,13 +441,11 @@ class TestSecretRedaction:
             exc_info=None,
         )
         original_msg = record.msg
-        flt.filter(record)
-        assert record.msg == original_msg, "Safe messages must not be altered"
+        FilterCls().filter(record)
+        assert record.msg == original_msg
 
     def test_filter_redacts_password_field(self, masking_ns):
         FilterCls = masking_ns["_SecretMaskingFilter"]
-        flt = FilterCls()
-
         record = logging.LogRecord(
             name="test.password",
             level=logging.DEBUG,
@@ -466,6 +455,84 @@ class TestSecretRedaction:
             args=(),
             exc_info=None,
         )
-        flt.filter(record)
+        FilterCls().filter(record)
         assert "SuperSecret!99" not in record.msg
         assert "<REDACTED>" in record.msg
+
+    @pytest.mark.parametrize(
+        "sample",
+        [
+            "GITHUB_TOKEN=ghp_GitHubSecret123",
+            "JWT_SECRET_KEY=JwtSecret123",
+            "MONGO_URI=mongodb://user:MongoSecret123@localhost/db",
+        ],
+    )
+    def test_required_environment_secrets_are_detected(self, masking_ns, sample):
+        pattern = masking_ns["_SECRET_PATTERN"]
+        assert pattern.search(sample), f"Secret not detected: {sample}"
+
+    @pytest.mark.parametrize(
+        "sample,secret",
+        [
+            ("GITHUB_TOKEN=ghp_GitHubSecret123", "ghp_GitHubSecret123"),
+            ("JWT_SECRET_KEY=JwtSecret123", "JwtSecret123"),
+            (
+                "MONGO_URI=mongodb://user:MongoSecret123@localhost/db",
+                "MongoSecret123",
+            ),
+        ],
+    )
+    def test_required_environment_secrets_are_redacted(
+        self, masking_ns, sample, secret
+    ):
+        FilterCls = masking_ns["_SecretMaskingFilter"]
+        record = logging.LogRecord(
+            name="test.required.secrets",
+            level=logging.ERROR,
+            pathname=__file__,
+            lineno=0,
+            msg=sample,
+            args=(),
+            exc_info=None,
+        )
+        FilterCls().filter(record)
+        assert secret not in record.msg
+        assert "<REDACTED>" in record.msg
+
+    def test_child_logger_secrets_are_redacted_by_root_handlers(self):
+        import io
+        from Backend import main as main_module
+
+        root = logging.getLogger()
+        original_handlers = root.handlers[:]
+        original_filters = root.filters[:]
+        original_level = root.level
+
+        stream = io.StringIO()
+        test_handler = logging.StreamHandler(stream)
+
+        try:
+            root.handlers = [test_handler]
+            root.filters = []
+            root.setLevel(logging.DEBUG)
+
+            main_module._configure_logging()
+
+            child_logger = logging.getLogger("issue185.child")
+            child_logger.handlers = []
+            child_logger.setLevel(logging.ERROR)
+            child_logger.propagate = True
+
+            secret = "ghp_CHILDLOGGER_SECRET_123"
+            child_logger.error("GITHUB_TOKEN=%s", secret)
+
+            test_handler.flush()
+            output = stream.getvalue()
+
+            assert secret not in output
+            assert "<REDACTED>" in output
+
+        finally:
+            root.handlers = original_handlers
+            root.filters = original_filters
+            root.setLevel(original_level)
