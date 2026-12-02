@@ -1,6 +1,12 @@
+<div align="center">
+
+<img src="Logos/OpenTirZ.png" alt="OpenTirZ" width="130" valign="middle"/>&nbsp;&nbsp;<b>×</b>&nbsp;&nbsp;<img src="Logos/kavach_logo.png" alt="कVaच (KAVACH)" width="130" valign="middle"/>
+
 # कVaच (KAVACH) — AI Software Project Health & Risk Analyzer
 
-> **See the Risks. Strengthen the Project.**
+### 🛡️ *See the Risks. Strengthen the Project.* 🛡️
+
+**An end-to-end Software Project Health & Risk Intelligence platform that connects to GitHub repositories, evaluates engineering delivery health with deterministic scoring engines, generates grounded GenAI executive insights, and exports branded multi-page PDF audit reports.**
 
 [![CI Pipeline](https://github.com/OpenTirZ/Ai-Software-Project-Health-and-Risk-Analyzer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/OpenTirZ/Ai-Software-Project-Health-and-Risk-Analyzer/actions/workflows/ci.yml)
 [![Backend Tests](https://github.com/OpenTirZ/Ai-Software-Project-Health-and-Risk-Analyzer/actions/workflows/backend-tests.yml/badge.svg?branch=main)](https://github.com/OpenTirZ/Ai-Software-Project-Health-and-Risk-Analyzer/actions/workflows/backend-tests.yml)
@@ -11,92 +17,162 @@
 [![MongoDB Atlas](https://img.shields.io/badge/MongoDB_Atlas-Cloud_DB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/atlas)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
 
-**कVaच (KAVACH)** is an end-to-end **Software Project Health & Risk Intelligence platform** that connects to GitHub repositories, evaluates engineering delivery health using deterministic scoring engines, generates grounded GenAI executive insights, and exports branded multi-page PDF audit reports.
+---
+
+**🌐 Read this README in:**
+
+[🌍 English](#readme) | [हिन्दी](Languages/README.hi.md) | [简体中文](Languages/README.zh-CN.md) | [한국어](Languages/README.ko.md) | [Español](Languages/README.es.md) | [Français](Languages/README.fr.md) | [Deutsch](Languages/README.de.md) | [日本語](Languages/README.ja.md) | [Português](Languages/README.pt-BR.md)
 
 ---
+
+</div>
 
 ## 📖 Table of Contents
 
 1. [What Problem Does It Solve?](#-what-problem-does-it-solve)
-2. [How KAVACH Works (In 4 Steps)](#-how-kavach-works-in-4-steps)
+2. [How KAVACH Works](#-how-kavach-works)
 3. [Core Features](#-core-features)
-4. [Health Index & Risk Scoring Model](#-health-index--risk-scoring-model)
-5. [System Architecture](#-system-architecture)
-6. [Tech Stack](#-tech-stack)
-7. [Quick Start & Setup Guide](#-quick-start--setup-guide)
+4. [App Tour — Screenshots](#-app-tour--screenshots)
+5. [Health Index & Risk Scoring Model](#-health-index--risk-scoring-model)
+6. [System Architecture](#-system-architecture)
+7. [Tech Stack](#-tech-stack)
 8. [API Overview](#-api-overview)
-9. [Project Structure](#-project-structure)
-10. [Team OpenTirZ](#-team-opentirz)
+9. [Quick Start & Setup Guide](#-quick-start--setup-guide)
+10. [Docker Deployment Guide](#-docker-deployment-guide)
+11. [Project Structure](#-project-structure)
+12. [Documentation Library](#-documentation-library)
+13. [Team OpenTirZ](#-team-opentirz)
+14. [Translations & Contributing](#-translations--contributing)
+15. [License](#-license)
 
 ---
 
 ## 🎯 What Problem Does It Solve?
 
-Engineering leads and project managers often miss early warning signs because repository telemetry is scattered across commits, pull requests, issues, and milestones:
+Engineering leads and project managers often miss early warning signs because repository telemetry is scattered across commits, pull requests, issues, and milestones. Signals that matter — a pull request aging in review, one teammate quietly carrying the whole codebase, a sprint drifting past its deadline — are buried inside dashboards nobody has time to correlate. KAVACH turns that scattered raw telemetry into a single, explainable, actionable health picture:
 
 | Challenge | How KAVACH Solves It |
 | :--- | :--- |
 | **Hidden Review Bottlenecks** | Flags aging open pull requests (`> 48h`) and review queue delays. |
 | **Bus Factor & Burnout Risk** | Detects contributor workload concentration when a single developer owns too much activity. |
 | **Stale & Forgotten Issues** | Tracks unresolved issues with no recent activity beyond project thresholds. |
+| **Schedule Drift & Missed Targets** | Scores milestone/sprint completion and overdue release targets as schedule risk. |
+| **CI Pipeline Blind Spots** | Monitors workflow run success rates so failing builds never go unnoticed. |
 | **Vanity Metrics Without Context** | Pairs deterministic 0–100 scores with traceable evidence, AI summaries, and PDF reports. |
+
+> 🧭 **Fairness by design:** Activity-derived indicators describe observable repository patterns only — they are never presented as judgments of individual performance. Every flag ships with evidence, a plain-language explanation, and an appeal path.
 
 ---
 
-## ⚡ How KAVACH Works (In 4 Steps)
+## ⚡ How KAVACH Works
 
-```text
-1. Connect Repo  ──▶  2. Sync Telemetry  ──▶  3. Analyze & Score  ──▶  4. Report & Act
-(GitHub URL)          (Commits, PRs,          (0–100 Health Index      (Dashboard, Branded PDF,
-                       Issues, Milestones)     & Risk Flags)            AI Insights, Slack/Email)
+```mermaid
+flowchart LR
+    A["🔗 Connect<br/>GitHub Repo"] --> B["🔄 Sync<br/>Telemetry"]
+    B --> C["🧮 Analyze &<br/>Score 0–100"]
+    C --> D["🚩 Emit<br/>Risk Flags"]
+    D --> E["🤖 GenAI<br/>Insights"]
+    E --> F["📄 PDF / Email<br/>/ Slack Delivery"]
 ```
 
-1. **Create Account & Verify Email:** Users sign up, verify their email via Gmail REST API link, and sign in with JWT authentication.
-2. **Connect & Sync GitHub Repository:** KAVACH ingests commits, contributors, pull requests, issues, and milestones via the GitHub REST API (plus live GitHub Webhooks).
-3. **Evaluate Health & Risk:** Deterministic engines compute a **0–100 Composite Health Index** (`Good`, `Caution`, `At Risk`) with dynamic re-weighting when optional data is missing.
-4. **Export & Deliver Reports:** Generate AI-assisted executive summaries, download branded multi-page PDF audit reports, or deliver reports via Email and Slack.
+1. **Create Account & Verify Email** — Users sign up, verify their email via a Gmail REST API (OAuth2 over HTTPS 443) link or a 6-digit OTP, and sign in with JWT authentication (brute-force lockout after 5 failed attempts).
+2. **Connect & Sync GitHub Repository** — KAVACH ingests commits, contributors, pull requests, issues, and milestones via the GitHub REST API (paginated, rate-limit aware) plus live GitHub Webhooks — deduplicated by compound unique indexes in MongoDB.
+3. **Evaluate Health & Risk** — Deterministic engines compute a **0–100 Composite Health Index** (`Good`, `Caution`, `At Risk`) across four indicators, with dynamic re-weighting when optional data is missing — never fabricated, never silently zeroed.
+4. **Report & Act** — Generate AI-assisted executive summaries through the LangGraph pipeline, download branded multi-page PDF audit reports, schedule recurring reports, or deliver them via Email and Slack Block Kit.
 
 ---
 
 ## ✨ Core Features
 
 ### 1. Security, Auth & Governance
-* **Email Verification & OTP Auth:** Signup requires email verification via **Gmail REST API (OAuth2 over HTTPS)** before login is permitted; supports 6-digit OTP verification and brute-force lockout protection.
-* **Role-Based Access Control (RBAC):** Supports `admin`, `project_manager`, and `developer` roles with protected routes.
-* **Appeals & Audit Logs:** Developers can submit appeals on flagged risks; admins can review appeals, manage users, and inspect immutable audit logs.
-* **Secret Redaction:** Logging filters automatically mask tokens, passwords, API keys, and MongoDB URIs.
+* **Email Verification & OTP Auth** — Signup requires email verification via the Gmail REST API (OAuth2 over HTTPS 443, works on free hosting tiers) before login; supports 6-digit OTP verification and brute-force lockout protection.
+* **Role-Based Access Control (RBAC)** — `admin`, `project_manager`, and `developer` roles with protected routes; users without permission never see restricted individual data.
+* **Appeals & Audit Logs** — Developers can submit appeals on flagged risks; admins review appeals, manage users, and inspect immutable, access-restricted audit logs.
+* **Secret Redaction** — Logging filters automatically mask tokens, passwords, API keys, and MongoDB URIs before anything hits the console.
 
 ### 2. GitHub Telemetry & Sync
-* Syncs **Commits**, **Contributors**, **Pull Requests**, **Issues**, and **Milestones** with MongoDB compound unique indexing to prevent duplicates.
-* Supports manual sync triggers and automated **GitHub Webhooks**.
-* Configurable per-project risk thresholds (PR aging hours, stale issue days, bus factor limits).
+* Syncs **Commits**, **Contributors**, **Pull Requests**, **Issues**, **Milestones**, and **CI workflow runs** with compound unique indexing (`(projectId, sha)`, `(projectId, number)`, …) to prevent duplicates.
+* Supports manual sync triggers, automated **GitHub Webhooks**, and branch-aware analysis of the default or a configured branch.
+* Configurable per-project risk thresholds — PR aging hours, stale-issue days, bus factor limits — validated before saving.
 
 ### 3. Deterministic Health Engine & Grounded GenAI
-* **Composite 0–100 Health Score** with transparent weights and zero-penalty dynamic re-weighting (`insufficient_data` handling).
-* **LangGraph / LLM Report Pipeline:** Translates quantitative telemetry and risk flags into structured executive summaries and actionable recommendations.
+* **Composite 0–100 Health Score** with transparent weights and zero-penalty dynamic re-weighting (`insufficient_data` handling) — partial-telemetry projects are scored fairly, not punished with zeros.
+* **LangGraph / LLM Report Pipeline** — Translates quantitative telemetry and risk flags into structured executive summaries and actionable recommendations; every AI claim is grounded in real metrics and fails gracefully to deterministic output if the LLM is unavailable.
+* **AI Safety** — Prompt-guard filtering, secret redaction in prompts, and fallback paths keep the GenAI layer predictable and auditable.
 
 ### 4. Branded Multi-Page PDF Reports & Delivery
-* **Branded PDF Export (`xhtml2pdf` + Jinja2):** Generates a multi-page technical audit report featuring a custom cover page, watermarked inner pages, metric tables, risk flags, and executive recommendations.
-* **Multi-Channel Delivery:** Dispatches reports to Email and Slack Block Kit webhooks with delivery attempt tracking.
+* **Branded PDF Export (`xhtml2pdf` + Jinja2)** — Multi-page technical audit report with a custom cover page, watermarked inner pages, metric tables, risk flags, and executive recommendations.
+* **Multi-Channel Delivery** — Dispatches reports to Email and Slack Block Kit webhooks with delivery attempt tracking and a background report-worker scheduler (daily / weekly / end-of-sprint cadence).
 
 ### 5. Interactive React Dashboard
-* Project Overview with Health Shield gauge, 4 indicator plates, commit activity heatmap, and risk flags.
-* Dedicated pages for **Health Analysis**, **Risk Analysis**, **Contributors**, **Activity**, **Reports**, **Appeals**, **Project Settings**, **Profile**, and **Admin Panel / Audit Logs**.
+* Project Overview with Health Shield gauge, four indicator plates, commit activity heatmap, and risk flags.
+* Dedicated pages for **Health Analysis**, **Risk Analysis**, **Contributors**, **Activity**, **Reports**, **Appeals**, **Project Settings**, **Profile**, and **Admin Panel / Audit Logs** — fully responsive on desktop and mobile.
 
 ---
 
+<!-- 
+## 📱 App Tour — Screenshots
+
+> All screens live in [`documents/screenshots/mobile/`](documents/screenshots/mobile/) — here is a quick visual tour of the app:
+
+<table>
+  <tr>
+    <td align="center"><img src="documents/screenshots/mobile/mobile_dashboard_default.png" alt="Dashboard" width="260"/><br/><b>📊 Dashboard</b></td>
+    <td align="center"><img src="documents/screenshots/mobile/mobile_overview_default.png" alt="Project Overview" width="260"/><br/><b>🏠 Project Overview</b></td>
+    <td align="center"><img src="documents/screenshots/mobile/mobile_health_default.png" alt="Health Analysis" width="260"/><br/><b>🩺 Health Analysis</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="documents/screenshots/mobile/mobile_risk_default.png" alt="Risk Analysis" width="260"/><br/><b>🚨 Risk Analysis</b></td>
+    <td align="center"><img src="documents/screenshots/mobile/mobile_reports_default.png" alt="Reports" width="260"/><br/><b>📄 Reports</b></td>
+    <td align="center"><img src="documents/screenshots/mobile/mobile_contributors_default.png" alt="Contributors" width="260"/><br/><b>👥 Contributors</b></td>
+  </tr>
+</table>
+
+--- -->
+
 ## 📊 Health Index & Risk Scoring Model
 
-KAVACH computes a weighted **0–100 Health Score** across 4 core dimensions:
+KAVACH ships **two independent, fully deterministic scoring systems** — auditable, reproducible, and testable without an LLM (formulas documented in [`documents/HEALTH_SCORE_DOCUMENTATION.md`](documents/HEALTH_SCORE_DOCUMENTATION.md)):
 
-| Indicator | What It Evaluates | Status Thresholds |
+| | **System A — Report Pipeline Composite** | **System B — Dashboard Composite Health Index** |
 | :--- | :--- | :--- |
-| **Review Flow (`bottlenecks`)** | Open pull requests and PRs waiting in review beyond SLA (`> 48h`). | **Good:** `>= 75` |
-| **Workload (`workload`)** | Contribution distribution across developers (flags high Bus Factor concentration). | **Caution:** `50 – 74` |
-| **Issue Freshness (`stale_issues`)** | Unresolved issues inactive beyond configured threshold days (`> 14d`). | **At Risk:** `< 50` |
-| **Schedule Velocity (`schedule_risk`)** | Milestone/sprint task completion and overdue release targets. | **Insufficient Data:** Excluded & re-weighted |
+| **Trigger** | `POST /api/projects/{id}/reports/generate` | `GET /api/projects/{id}/health-summary` |
+| **Weighting** | Fixed domain weights **25 / 15 / 25 / 20 / 15**, re-scaled over available domains | Equal weights `1/n` over indicators with data |
+| **Bands** | `healthy ≥ 80` · `needs_attention ≥ 60` · `at_risk < 60` | `Good ≥ 75` · `Caution 50–74` · `At Risk < 50` |
+| **Output** | Full JSON report with narrative | `health_score` + `active_flags` for the UI |
 
-> **Dynamic Re-Weighting:** If an optional source (e.g., Milestones) is not configured in a repository, its weight is automatically redistributed across the available indicators so the project is never unfairly penalized.
+### Dashboard Health Index — Four Indicators
+
+| Indicator | What It Evaluates | Default Thresholds |
+| :--- | :--- | :--- |
+| 🧵 **Review Flow** (`bottlenecks`) | Open pull requests and PRs waiting in review beyond SLA | PR aging `> 48h` |
+| ⚖️ **Workload** (`workload`) | Contribution distribution across developers (Bus Factor concentration) | top-share configurable |
+| 🗂 **Issue Freshness** (`stale_issues`) | Unresolved issues with no recent activity | inactivity `> 14 days` |
+| 📅 **Schedule Velocity** (`schedule_risk`) | Milestone/sprint completion and overdue release targets | per milestone config |
+
+### Report Pipeline — Fixed Domain Weights
+
+```text
+Activity & Recency 25 ─┐
+Distribution 15       ─┤
+Pull Requests 25      ─┼──▶  Score = clamp( Σ w·s / Σ w )  ──▶  0–100
+Issues 20             ─┤        (present domains only)
+Sprint 15             ─┘
+```
+
+```mermaid
+flowchart LR
+    S["Score 0–100"] -->|"≥ 80"| H["🟢 healthy"]
+    S -->|"60–79"| N["🟡 needs_attention"]
+    S -->|"< 60"| R["🔴 at_risk"]
+    C["coverage_ratio<br/>= covered domains / 5"] -->|"1.0 & commits ≥ 5"| CH["confidence: high"]
+    C -->|"≥ 0.6"| CM["confidence: medium"]
+    C -->|"< 0.6"| CL["confidence: low"]
+```
+
+> **Dynamic Re-Weighting:** If an optional source (e.g., Milestones) is not configured in a repository, its weight is automatically redistributed across the available indicators and the missing domain is reported as `insufficient_data` — so a project is never unfairly penalized, and scores are never fabricated from missing data.
+
+> **Confidence ≠ certainty of prediction:** the confidence level measures *telemetry completeness*, not model certainty. All formulas are deterministic weighted heuristics — explicitly *not* trained ML predictions.
 
 ---
 
@@ -129,6 +205,8 @@ KAVACH computes a weighted **0–100 Health Score** across 4 core dimensions:
 └─────────────────────────────┘ └──────────────────────────┘
 ```
 
+The backend is organized as a 7-layer architecture — Client, Gateway/Routing, Interceptor/Middleware, Security, Business Logic/Diagnostic Engines, External Integration/GenAI, and Persistence — detailed in [`documents/12_System_Architecture.md`](documents/12_System_Architecture.md).
+
 ---
 
 ## 🛠 Tech Stack
@@ -136,12 +214,35 @@ KAVACH computes a weighted **0–100 Health Score** across 4 core dimensions:
 | Layer | Technologies |
 | :--- | :--- |
 | **Frontend** | React 19, TypeScript, Vite 8, Tailwind CSS v4, React Router v7, Recharts, Lucide Icons |
-| **Backend** | Python 3.12+, FastAPI, Pydantic v2, Uvicorn, PyMongo |
+| **Backend** | Python 3.12+, FastAPI 0.135, Pydantic v2, Uvicorn, PyMongo |
 | **Database** | MongoDB Atlas (with compound unique indexes across collections) |
 | **AI & Reporting** | LangGraph, OpenRouter / OpenAI-compatible LLMs, Jinja2, `xhtml2pdf` |
 | **Auth & Email** | JWT (`python-jose`), `bcrypt`, Gmail REST API (OAuth2 over HTTPS 443) |
 | **Testing & CI** | `pytest`, `mongomock`, `vitest`, Playwright, GitHub Actions |
 | **Deployment** | Docker, Docker Compose, Nginx, Render Cloud |
+
+---
+
+## 🔌 API Overview
+
+Interactive API documentation is available at `/docs` (Swagger UI) and `/redoc`. The full machine-readable spec lives in [`documents/openapi.json`](documents/openapi.json).
+
+| Module | Endpoint(s) | Purpose |
+| :--- | :--- | :--- |
+| **System Health** | `GET /api/health` | Service health check |
+| **Authentication** | `POST /api/auth/signup` · `POST /api/auth/login` · `POST /api/auth/logout` · `POST /api/auth/request-otp` · `POST /api/auth/verify-otp` | Signup, login, OTP verification, session lifecycle |
+| **Profile & Settings** | `GET /api/auth/me` · `GET\|PATCH /api/auth/me/settings` | Current user profile and preferences |
+| **Projects** | `GET\|POST /api/projects` · `GET\|PATCH /api/projects/{project_id}` · `POST /api/projects/{id}/archive` · `DELETE /api/projects/{id}` | Project CRUD, archival & lifecycle |
+| **Repositories** | `POST /api/repositories/connect` · `GET /api/repositories` · `GET /api/repositories/branches` | Connect GitHub repos, list branches |
+| **Data Sync** | `POST /api/projects/{id}/sync-commits` · `sync-contributors` · `sync-prs` · `sync-issues` · `sync-milestones` | Pull telemetry from GitHub |
+| **Telemetry Browsing** | `GET /api/projects/{id}/commits` · `contributors` · `prs` · `issues` · `milestones` | Inspect synchronized records |
+| **Health & Metrics** | `GET /api/projects/{id}/health-summary` · `GET /api/projects/{id}/metrics/breakdown` | Composite score, indicator breakdown |
+| **Thresholds** | `GET\|PUT /api/projects/{id}/thresholds` | Configure per-project risk thresholds |
+| **Reports** | `GET\|POST /api/projects/{id}/reports` · `POST .../reports/generate` · `GET .../reports/latest` · `GET .../reports/{report_id}/pdf` | AI reports & branded PDF export |
+| **Report Schedules** | `POST\|GET .../reports/schedules` · `PATCH\|DELETE .../schedules/{schedule_id}` · `POST .../schedules/{schedule_id}/run` | Recurring report delivery (daily/weekly/sprint) |
+| **Appeals** | `POST\|GET /api/projects/{id}/appeals` · `PATCH .../appeals/{appeal_id}` | Submit & review risk-flag appeals |
+| **Admin & Audit** | `GET /api/admin/users` · `PATCH /api/admin/users/{user_id}/role` · `POST .../activate` · `.../deactivate` · `GET /api/admin/audit-logs` | User management & immutable audit trail |
+| **Webhooks** | `POST /api/webhooks/github` | Real-time GitHub webhook ingestion |
 
 ---
 
@@ -177,6 +278,8 @@ docker compose up --build
 * **Backend API Docs (Swagger):** [http://localhost:8000/docs](http://localhost:8000/docs)
 * **Health Check:** [http://localhost:8000/api/health](http://localhost:8000/api/health)
 
+*(Full deployment details — services, volumes, every environment variable — in the [Docker Deployment Guide](#-docker-deployment-guide) below and in [`DOCKER_SETUP_GUIDE.md`](DOCKER_SETUP_GUIDE.md).)*
+
 ### 3. Run Locally Without Docker
 **Backend:**
 ```bash
@@ -204,20 +307,45 @@ cd Frontend && npm test && npm run build
 
 ---
 
-## 🔌 API Overview
+## 🐳 Docker Deployment Guide
 
-Interactive API documentation is available at `/docs` (Swagger UI) and `/redoc`.
+`docker-compose.yml` orchestrates **four services** on a shared network:
 
-| Module | Prefix | Key Capabilities |
+| Service | Container | Image | Port | Role |
+| :--- | :--- | :--- | :--- | :--- |
+| `backend` | `kavach_backend` | `kavach-backend:latest` (built from `Dockerfile`) | `8000` | FastAPI API, auth, engines, PDF generation; `/api/health` healthcheck every 15s |
+| `frontend` | `kavach_frontend` | `kavach-frontend:latest` (multi-stage Vite + Nginx) | `3000 → 80` | SPA static server; Nginx reverse-proxies `/api/` & `/auth/` to the backend |
+| `mongodb` | `kavach_mongo` | `mongo:7.0` | `27017` | Local DB with `mongo_data` named volume (skipped automatically if `MONGO_URI` points to Atlas) |
+| `report-worker` | `kavach_report_worker` | `kavach-backend:latest` | — | Runs `Backend.reporting.scheduler`, polling every 60s (`SCHEDULER_POLL_INTERVAL`) to dispatch scheduled reports |
+
+```bash
+docker compose up --build -d     # start in detached mode
+docker compose logs -f backend   # follow backend logs
+docker compose down              # stop everything
+```
+
+### Environment Variable Reference
+
+| Variable | Example / Default | Purpose |
 | :--- | :--- | :--- |
-| **Authentication** | `/api/auth` | Signup, email verification (`GET`/`POST /verify-email`), resend link, login, OTP, profile (`/me`) |
-| **Projects** | `/api/projects` | Create, list, update, archive/restore projects & connect GitHub repositories |
-| **Data Sync** | `/api/projects/{id}/sync-*` | Sync commits, contributors, pull requests, issues, and milestones from GitHub |
-| **Health & Metrics** | `/api/projects/{id}` | `health-summary`, `metrics/breakdown`, activity timelines, and recommendations |
-| **Reports** | `/api/projects/{id}/reports` | Generate AI executive reports, export branded PDFs, and deliver via Email/Slack |
-| **Thresholds & Appeals** | `/api/projects/{id}` | Configure project thresholds and submit/review risk flag appeals |
-| **Admin & Audit** | `/api/admin` | User role management, system stats, and audit logs |
-| **Webhooks** | `/api/webhooks` | Real-time GitHub webhook ingestion |
+| `MONGO_URI` | `mongodb://mongodb:27017/kavach_db` | MongoDB connection (local container or Atlas) |
+| `MONGO_DATABASE` | `kavach_db` / `project_health` | Database name |
+| `JWT_SECRET_KEY` | *strong random secret* | JWT signing key — **must change in production** |
+| `JWT_ALGORITHM` | `HS256` | JWT signing algorithm |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | `1440` | JWT lifetime (24 h) |
+| `GITHUB_TOKEN` | *(GitHub PAT)* | GitHub REST API access for sync & webhooks |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:3000` | Comma-separated allowed frontend origins |
+| `LOG_LEVEL` | `INFO` | `DEBUG` / `INFO` / `WARNING` / `ERROR` |
+| `REQUIRE_EMAIL_VERIFICATION` | `true` | Gate login behind email verification |
+| `GMAIL_TOKEN_JSON` | *(OAuth2 token JSON)* | Gmail REST API credentials for verification/report email |
+| `GMAIL_SENDER_EMAIL` | `kavachofficial18@gmail.com` | Sender address for emails |
+| `FRONTEND_URL` | `http://localhost:3000` | Public frontend URL (used inside verification links) |
+| `OPENROUTER_API_KEY` | *(key)* | LLM provider key for the GenAI report pipeline |
+| `OPENROUTER_BASE_URL` | *(optional override)* | OpenAI-compatible endpoint override |
+| `DEFAULT_CHAT_MODEL` | *(model id)* | Default LLM model for report generation |
+| `SCHEDULER_POLL_INTERVAL` | `60` | Report-worker polling interval (seconds) |
+
+> 🔐 Generate a strong JWT secret with: `python -c "import secrets; print(secrets.token_hex(32))"` — and never commit your real `.env`.
 
 ---
 
@@ -247,7 +375,9 @@ Ai-Software-Project-Health-and-Risk-Analyzer/
 │   │   └── App.tsx          # Routing & auth state management
 │   ├── Dockerfile           # Multi-stage Vite + Nginx build
 │   └── nginx.conf           # SPA routing & API reverse proxy
-├── documents/               # Agile SCRUM specs, requirements, user stories & sprint plans
+├── Logos/                   # OpenTirZ & KAVACH brand logos
+├── documents/               # Agile SCRUM specs, requirements, architecture, testing reports & screenshots
+├── Languages/               # Translated READMEs (हिन्दी, 简体中文, 한국어, …)
 ├── .github/workflows/       # CI pipelines (Backend pytest + Frontend build/test)
 ├── docker-compose.yml       # Backend, Frontend, MongoDB & Report Worker orchestration
 ├── Dockerfile               # Backend Python 3.12 production container
@@ -257,9 +387,28 @@ Ai-Software-Project-Health-and-Risk-Analyzer/
 
 ---
 
+## 📚 Documentation Library
+
+The [`documents/`](documents/) folder holds the full engineering dossier of this project:
+
+| Document | Contents |
+| :--- | :--- |
+| [`Complete_Requirements_Specification.md`](documents/Complete_Requirements_Specification.md) | Consolidated SRS — 21 FRs, 11 NFRs, 8 detailed use cases |
+| [`12_System_Architecture.md`](documents/12_System_Architecture.md) | 7-layer system architecture document |
+| [`HEALTH_SCORE_DOCUMENTATION.md`](documents/HEALTH_SCORE_DOCUMENTATION.md) | Every health-score formula, weight, normalization & heuristic rule |
+| [`03_OpenAPI_Reference_Specification.md`](documents/03_OpenAPI_Reference_Specification.md) · [`openapi.json`](documents/openapi.json) | Full REST API reference (53 endpoints) |
+| [`MongoDB_Database_Design.md`](documents/MongoDB_Database_Design.md) | Collections, indexes & data model |
+| [`LANGGRAPH_PIPELINE_DOCUMENTATION.md`](documents/LANGGRAPH_PIPELINE_DOCUMENTATION.md) · [`LangGraph_Versions_and_Enhancements.md`](documents/LangGraph_Versions_and_Enhancements.md) | GenAI report pipeline design & evolution |
+| [`9_Sprint_Plan.md`](documents/9_Sprint_Plan.md) · [`8_Product_Epics.md`](documents/8_Product_Epics.md) · [`6_User_Stories_and_Acceptance_Criteria.md`](documents/6_User_Stories_and_Acceptance_Criteria.md) | Agile planning artifacts |
+| [`CI_CD_Pipeline_Report.md`](documents/CI_CD_Pipeline_Report.md) · [`Unit_Testing_WhiteBox_Report.md`](documents/Unit_Testing_WhiteBox_Report.md) · [`Mutation_Testing_Report.md`](documents/Mutation_Testing_Report.md) · [`GUI_Testing_Report.md`](documents/GUI_Testing_Report.md) | Testing & CI/CD quality reports |
+| [`screenshots/`](documents/screenshots/mobile/) | 22 mobile UI screenshots used in the gallery above |
+| [`DOCKER_SETUP_GUIDE.md`](DOCKER_SETUP_GUIDE.md) | Step-by-step Docker & cloud deployment guide |
+
+---
+
 ## 👥 Team OpenTirZ
 
-Developed for the Software Engineering Practicum by **Team OpenTirZ**:
+Developed for the Software Engineering Practicum (IT314) by **Team OpenTirZ**:
 
 | Member | Role & Focus |
 | :--- | :--- |
@@ -276,6 +425,36 @@ Developed for the Software Engineering Practicum by **Team OpenTirZ**:
 
 ---
 
+## 🌍 Translations & Contributing
+
+This README is available in 9 languages:
+
+| Language | File |
+| :--- | :--- |
+| 🌍 English *(primary)* | [`README.md`](README.md) |
+| हिन्दी Hindi | [`Languages/README.hi.md`](Languages/README.hi.md) |
+| 简体中文 Chinese | [`Languages/README.zh-CN.md`](Languages/README.zh-CN.md) |
+| 한국어 Korean | [`Languages/README.ko.md`](Languages/README.ko.md) |
+| Español Spanish | [`Languages/README.es.md`](Languages/README.es.md) |
+| Français French | [`Languages/README.fr.md`](Languages/README.fr.md) |
+| Deutsch German | [`Languages/README.de.md`](Languages/README.de.md) |
+| 日本語 Japanese | [`Languages/README.ja.md`](Languages/README.ja.md) |
+| Português Portuguese | [`Languages/README.pt-BR.md`](Languages/README.pt-BR.md) |
+
+> 💡 **Want to add another language?** Copy [`Languages/README.hi.md`](Languages/README.hi.md) as a template, translate it, add your language to the switcher row in every README, and open a pull request.
+
+Found a bug or want to suggest a feature? Open an [issue](https://github.com/OpenTirZ/Ai-Software-Project-Health-and-Risk-Analyzer/issues) — all flags and AI recommendations in KAVACH are advisory, and so are ours. 😄
+
+---
+
 ## 📜 License
 
-Submitted for academic evaluation under the Software Engineering Curriculum. All rights reserved by **Team OpenTirZ**.
+Submitted for academic evaluation under the Software Engineering Curriculum (IT314). All rights reserved by **Team OpenTirZ**.
+
+<div align="center">
+
+**कVaच — See the Risks. Strengthen the Project.** 🛡️
+
+<img src="Logos/kavach_logo.png" alt="कVaच" width="90"/>
+
+</div>
