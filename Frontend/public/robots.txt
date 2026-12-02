@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Allow: /login
+Allow: /signup
+Disallow: /projects
+Disallow: /profile
+Disallow: /admin
+Disallow: /verify-email
+Disallow: /api/
+Disallow: /auth/
+
+Sitemap: https://kavach-frontend-61js.onrender.com/sitemap.xml

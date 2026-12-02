@@ -14,6 +14,8 @@ import type { PageView, Repository, UserProfileData } from './types';
 import { projectApi, authApi, dataSyncApi, type ProjectResponse, type User } from './services/api';
 import { Layout } from './components/Layout';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { applyRouteSeo } from './seo/routeSeo';
+import { initGa4, trackPageView } from './analytics/ga4';
 import { Login } from './pages/Login';
 import { SignUp } from './pages/SignUp';
 import { Projects } from './pages/Projects';
@@ -209,10 +211,21 @@ function AppRoutes() {
   const [projects, setProjects] = useState<ProjectResponse[]>([]);
   const [activeProject, setActiveProject] = useState<ProjectResponse | null>(null);
   const activeProjectIdRef = useRef<string | undefined>(undefined);
+  const lastTrackedRouteRef = useRef<string | null>(null);
 
   useEffect(() => {
     activeProjectIdRef.current = activeProject?.id;
   }, [activeProject?.id]);
+
+  useEffect(() => {
+    applyRouteSeo(location.pathname);
+    initGa4();
+    const routeSignature = `${location.key}:${location.pathname}`;
+    if (lastTrackedRouteRef.current !== routeSignature) {
+      lastTrackedRouteRef.current = routeSignature;
+      trackPageView(location.pathname);
+    }
+  }, [location.key, location.pathname]);
   const [loadingProjects, setLoadingProjects] = useState<boolean>(false);
   const [syncRevision, setSyncRevision] = useState(0);
   const [isGlobalSyncing, setIsGlobalSyncing] = useState<boolean>(false);
