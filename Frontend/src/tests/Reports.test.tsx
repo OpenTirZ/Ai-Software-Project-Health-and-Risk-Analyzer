@@ -120,4 +120,19 @@ describe('project reports', () => {
     expect(await screen.findByText('No reports have been generated for API health.')).toBeVisible();
     expect(fetcher.mock.calls.some(([url]) => url.endsWith('/generate'))).toBe(false);
   });
+
+  it('shows a descriptive timeout/network error if generating a report fails with Failed to fetch', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      if (url.endsWith('/reports/generate')) throw new TypeError('Failed to fetch');
+      if (url.endsWith('/health-summary')) return Response.json(summary(88, 0));
+      if (url.endsWith('/metrics/breakdown')) return Response.json(breakdown(0));
+      return Response.json({ reports: [] });
+    }));
+    render(<Reports project={project} syncRevision={0} />);
+    await screen.findByText('No reports have been generated for API health.');
+    await userEvent.click(screen.getByRole('button', { name: 'Generate Status Report' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Unable to reach the backend server or the report request timed out. Please try again.'
+    );
+  });
 });

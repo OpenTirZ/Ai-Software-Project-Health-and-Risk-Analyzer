@@ -1259,18 +1259,47 @@ function toReport(record: ReportRecord, project: string): GeneratedReport {
   };
 }
 
+async function fetchReportEndpoint(
+  url: string,
+  options: RequestInit,
+  fallbackError: string
+): Promise<any> {
+  let res: Response;
+  try {
+    res = await fetch(url, options);
+  } catch (err: any) {
+    const msg = err?.message || '';
+    if (
+      err instanceof TypeError ||
+      msg.includes('Failed to fetch') ||
+      msg.includes('NetworkError') ||
+      msg.includes('Load failed')
+    ) {
+      throw new Error(
+        'Unable to reach the backend server or the report request timed out. Please try again.'
+      );
+    }
+    throw err;
+  }
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(extractErrorMessage(err, `${fallbackError} (${res.status})`));
+  }
+
+  return res.json();
+}
+
 export const reportApi = {
   async generateReport(projectId: string, projectName = projectId): Promise<GeneratedReport> {
-    const res = await fetch(`${API_BASE_URL}/projects/${projectId}/reports/generate`, {
-      method: 'POST',
-      headers: authHeaders(),
-    });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(extractErrorMessage(err, `Report generation failed (${res.status})`));
-    }
-
-    const data = await res.json();
+    const data = await fetchReportEndpoint(
+      `${API_BASE_URL}/projects/${projectId}/reports/generate`,
+      {
+        method: 'POST',
+        headers: authHeaders(),
+      },
+      'Report generation failed'
+    );
     return toReport({
       ...data.report,
       report_id: data.report_id,
@@ -1281,13 +1310,11 @@ export const reportApi = {
   },
 
   async getReports(projectId: string, projectName = projectId): Promise<GeneratedReport[]> {
-    const res = await fetch(`${API_BASE_URL}/projects/${projectId}/reports`, { headers: authHeaders() });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(extractErrorMessage(err, `Failed to load report history (${res.status})`));
-    }
-
-    const data = await res.json();
+    const data = await fetchReportEndpoint(
+      `${API_BASE_URL}/projects/${projectId}/reports`,
+      { headers: authHeaders() },
+      'Failed to load report history'
+    );
     const records: ReportRecord[] = Array.isArray(data) ? data : data.reports;
     if (!Array.isArray(records)) throw new Error('Report history could not be read.');
     return records.map(record => toReport(record, projectName));

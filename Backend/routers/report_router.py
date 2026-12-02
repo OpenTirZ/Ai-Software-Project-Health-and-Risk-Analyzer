@@ -210,6 +210,12 @@ def generate_project_report(
         raise HTTPException(status_code=500, detail=str(exc))
     except ValueError as exc:
         raise _map_value_error(exc)
+    except Exception as exc:
+        logger.exception("Unexpected error during report generation for project %s", project_id)
+        raise HTTPException(
+            status_code=500,
+            detail="Report generation failed unexpectedly. Please try again.",
+        ) from exc
 
     report = generated["report"]
     health = report.get("project_health") or {}
@@ -388,6 +394,12 @@ def run_schedule(
         raise
     except ValueError as exc:
         raise _map_value_error(exc)
+    except Exception as exc:
+        logger.exception("Unexpected error running report schedule %s for project %s", schedule_id, project_id)
+        raise HTTPException(
+            status_code=500,
+            detail="Scheduled report generation failed unexpectedly. Please try again.",
+        ) from exc
 
     report = generated["report"]
     health = report.get("project_health") or {}
