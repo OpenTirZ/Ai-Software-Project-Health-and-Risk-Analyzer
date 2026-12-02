@@ -1023,16 +1023,16 @@ export const dataSyncApi = {
     return res.json();
   },
 
-  async getCommits(projectId: string, limit = 50): Promise<any[]> {
+  async getCommits(projectId: string): Promise<any[]> {
     const token = localStorage.getItem('aegis_token');
-    const res = await fetch(`${API_BASE_URL}/projects/${projectId}/commits?limit=${limit}`, {
+    const res = await fetch(`${API_BASE_URL}/projects/${projectId}/commits`, {
       headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     });
     if (!res.ok) throw new Error(`Failed to fetch commits (${res.status})`);
     return res.json();
   },
 
-  async syncCommits(projectId: string, branch = 'main', maxCommits = 100): Promise<any> {
+  async syncCommits(projectId: string, branch = 'main'): Promise<any> {
     const token = localStorage.getItem('aegis_token');
     const res = await fetch(`${API_BASE_URL}/projects/${projectId}/sync-commits`, {
       method: 'POST',
@@ -1040,7 +1040,7 @@ export const dataSyncApi = {
         'Content-Type': 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: JSON.stringify({ branch, max_commits: maxCommits }),
+      body: JSON.stringify({ branch }),
     });
     if (!res.ok) throw new Error(`Failed to sync commits (${res.status})`);
     return res.json();

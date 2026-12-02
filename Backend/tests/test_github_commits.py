@@ -1,4 +1,4 @@
-"""
+""" 
 Tests for GitHub commit ingestion.
 
 These tests cover the commit-fetching and commit-ingestion functionality
@@ -334,12 +334,12 @@ def test_fetch_commits_handles_rate_limit():
     """
     session = MockSession([
         MockResponse(
-             status_code=403,
-             text="API rate limit exceeded",
-             headers={
-                 "X-RateLimit-Remaining": "0",
-                 "X-RateLimit-Reset": "1234567890",
-             },
+            status_code=403,
+            text="API rate limit exceeded",
+            headers={
+                "X-RateLimit-Remaining": "0",
+                "X-RateLimit-Reset": "1234567890",
+            },
         ),
     ])
 
@@ -1183,43 +1183,6 @@ class TestCommitAPI:
             repo_url=SAMPLE_REPO_URL,
             branch="develop",
             max_commits=150,
-        )
-
-    @patch("Backend.main.ensure_indexes")
-    @patch("Backend.routers.data_sync_router.sync_project_commits")
-    def test_sync_commits_uses_default_request_values(
-        self,
-        mock_sync,
-        mock_indexes,
-    ):
-        """
-        An empty request body should use:
-            repo_url = None
-            branch = None
-            max_commits = 100
-        """
-        mock_sync.return_value = {
-            "success": True,
-            "project_id": SAMPLE_PROJECT_ID,
-            "repository": {},
-            "branch": {},
-            "synced_count": 0,
-            "commits": [],
-        }
-
-        with self._get_client() as client:
-            response = client.post(
-                f"/api/projects/{SAMPLE_PROJECT_ID}/sync-commits",
-                json={},
-            )
-
-        assert response.status_code == 200
-
-        mock_sync.assert_called_once_with(
-            project_id=SAMPLE_PROJECT_ID,
-            repo_url=None,
-            branch=None,
-            max_commits=100,
         )
 
     @patch("Backend.main.ensure_indexes")

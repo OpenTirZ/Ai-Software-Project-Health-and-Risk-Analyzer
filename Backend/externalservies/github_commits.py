@@ -159,7 +159,7 @@ def _fetch_commits(
     owner: str,
     repo: str,
     branch: str,
-    max_commits: int,
+    max_commits: Optional[int] = None,
 ) -> list[dict]:
     """
     Fetches the list of commits from a branch, with pagination.
@@ -179,12 +179,9 @@ def _fetch_commits(
 
     all_commits = []
     page = 1
+    per_page = 100 if max_commits is None else min(max_commits, 100)
 
-    # Keep the page size constant so GitHub's pagination
-    # boundaries do not change between requests.
-    per_page = min(max_commits, 100)
-
-    while len(all_commits) < max_commits:
+    while max_commits is None or len(all_commits) < max_commits:
         params = {
             "sha": branch,
             "per_page": per_page,
@@ -241,7 +238,10 @@ def _fetch_commits(
 
         page += 1
 
-    return all_commits[:max_commits]
+    if max_commits is not None:
+        return all_commits[:max_commits]
+
+    return all_commits
 
 
 def _fetch_commit_stats(session: requests.Session, owner: str, repo: str, sha: str) -> dict:
@@ -342,7 +342,7 @@ def _fetch_contributors(
 def get_github_commit_history(
     repo_url: str,
     branch: Optional[str] = None,
-    max_commits: int = 30,
+    max_commits: Optional[int] = None,
 ) -> dict:
     """
     Retrieves commit history from a GitHub repository.
@@ -394,7 +394,7 @@ def get_github_commit_history(
         GitHubBranchNotFoundError: If the specified branch is not found.
         GitHubAPIError: For GitHub API or network failures.
     """
-    if max_commits <= 0:
+    if max_commits is not None and max_commits <= 0:
         raise ValueError("max_commits must be a positive integer.")
 
     # Parse URL → (owner, repo)
@@ -434,6 +434,8 @@ def get_github_commit_history(
             "additions": stats["additions"],
             "deletions": stats["deletions"],
             "total_changes": stats["total_changes"],
+            "is_merge": len(raw.get("parents") or []) > 1,
+            "parent_count": len(raw.get("parents") or []),
         })
 
     return {
@@ -580,7 +582,7 @@ def main():
 
     repo_url = sys.argv[1]
     branch = sys.argv[2] if len(sys.argv) > 2 else None
-    max_commits = int(sys.argv[3]) if len(sys.argv) > 3 else 30
+    max_commits = int(sys.argv[3]) if len(sys.argv) > 3 else None
 
     try:
         init()

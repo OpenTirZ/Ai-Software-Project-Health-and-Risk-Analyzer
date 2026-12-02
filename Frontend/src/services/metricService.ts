@@ -153,7 +153,7 @@ export const metricService = {
    */
   async fetchWorkload(projectId: string): Promise<WorkloadEntry[]> {
     const [commits, prs] = await Promise.all([
-      dataSyncApi.getCommits(projectId, 200).catch(() => []),
+      dataSyncApi.getCommits(projectId).catch(() => []),
       dataSyncApi.getPRs(projectId).catch(() => []),
     ]);
 

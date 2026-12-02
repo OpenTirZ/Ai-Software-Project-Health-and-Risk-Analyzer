@@ -50,7 +50,7 @@ def sync_project_commits(
     project_id: str,
     repo_url: str | None = None,
     branch: str | None = None,
-    max_commits: int = 100,
+    max_commits: int | None = None,
 ) -> dict:
     """
     Retrieve commits from the project's GitHub repository and persist
@@ -133,7 +133,7 @@ def sync_project_commits(
     if not project_id or not project_id.strip():
         raise ValueError("project_id is required.")
 
-    if max_commits <= 0:
+    if max_commits is not None and max_commits <= 0:
         raise ValueError(
             "max_commits must be a positive integer."
         )
@@ -227,6 +227,7 @@ def sync_project_commits(
             "short_sha": commit_record["short_sha"],
             "author": commit_record["author"],
             "timestamp": commit_record["timestamp"],
+            "is_merge": commit_record.get("is_merge", False),
         })
 
     # ---------------------------------------------------------------

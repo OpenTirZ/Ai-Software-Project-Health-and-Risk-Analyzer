@@ -372,7 +372,7 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({
         await Promise.all([
           metricsApi.getHealthSummary(projectId).catch(() => null),
           metricsApi.getMetricsBreakdown(projectId).catch(() => null),
-          dataSyncApi.getCommits(projectId, 500).catch(() => []),
+          dataSyncApi.getCommits(projectId).catch(() => []),
           dataSyncApi.getPRs(projectId, 'all').catch(() => []),
           dataSyncApi.getIssues(projectId, 'all').catch(() => []),
           dataSyncApi.getContributors(projectId).catch(() => []),
@@ -491,7 +491,8 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({
       if (bucket) bucket.count += 1;
     });
 
-    const total = cells.reduce((sum, cell) => sum + cell.count, 0);
+    const periodTotal = cells.reduce((sum, cell) => sum + cell.count, 0);
+    const total = commits.length;
     const peak = cells.reduce((max, cell) => Math.max(max, cell.count), 0);
     const activeDays = cells.filter((cell) => cell.count > 0).length;
 
@@ -506,7 +507,7 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({
       total,
       peak,
       activeDays,
-      busiest: total > 0 ? WEEKDAYS[busiestIndex] : null,
+      busiest: periodTotal > 0 ? WEEKDAYS[busiestIndex] : null,
     };
   }, [commits]);
 
@@ -957,7 +958,7 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({
                   className="grid min-w-[500px] grid-flow-col grid-rows-7 gap-[3px] sm:gap-1"
                   style={{ gridAutoColumns: 'minmax(0, 1fr)' }}
                   role="img"
-                  aria-label={`${heatmap.total} commits over the last ${HEATMAP_WEEKS} weeks`}
+                  aria-label={`Daily commit activity over the last ${HEATMAP_WEEKS} weeks`}
                 >
                   {heatmap.cells.map((cell) => {
                     const level =

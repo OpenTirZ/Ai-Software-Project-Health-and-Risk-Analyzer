@@ -511,6 +511,8 @@ def upsert_commit(project_id, commit_data):
             "additions": commit_data.get("additions", 0),
             "deletions": commit_data.get("deletions", 0),
             "total_changes": commit_data.get("total_changes", 0),
+            "is_merge": commit_data.get("is_merge", False),
+            "parent_count": commit_data.get("parent_count", 0),
 
             # Repository association
             "repository": commit_data.get("repository"),
