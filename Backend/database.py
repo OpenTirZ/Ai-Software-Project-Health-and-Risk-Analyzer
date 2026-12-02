@@ -67,6 +67,7 @@ org_settings_collection = db["org_settings"]
 audit_logs_collection = db["audit_logs"]
 contributors_collection = db["contributors"]
 milestones_collection = db["milestones"]
+ci_runs_collection = db["ci_runs"]
 metric_snapshots_collection = db["metric_snapshots"]
 report_schedules_collection = db["report_schedules"]
 appeals_collection = db["appeals"]
@@ -158,6 +159,11 @@ def ensure_indexes():
         )
         milestones_collection.create_index(
             [("projectId", 1), ("milestone_id", 1)],
+            unique=True,
+            background=True,
+        )
+        ci_runs_collection.create_index(
+            [("projectId", 1), ("run_id", 1)],
             unique=True,
             background=True,
         )

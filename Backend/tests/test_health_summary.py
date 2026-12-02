@@ -581,3 +581,72 @@ def test_metrics_breakdown_includes_recommendations(test_app):
     assert recommendation["is_advisory"] is True
 
     mock_generate.assert_called_once()
+
+
+def test_dynamic_reweighting_no_github_actions_no_penalty():
+    """
+    A repository with no GitHub Actions workflows gets insufficient_data and weight=0.0
+    for ci_cd_health, without reducing the overall Health Index.
+    """
+    from Backend.analysis.health_summary import (
+        compute_ci_health_indicator,
+        compute_development_momentum_indicator,
+    )
+
+    commits = [{"author": {"name": "Alice"}, "timestamp": (NOW - timedelta(days=i)).isoformat()} for i in range(6)]
+    prs = [{"number": 1, "title": "Clean PR", "state": "open", "created_at": (NOW - timedelta(hours=4)).isoformat()}]
+    issues = [{"number": 1, "title": "Fresh issue", "state": "open", "updated_at": (NOW - timedelta(days=1)).isoformat()}]
+
+    b = compute_bottlenecks_indicator(prs, now=NOW)
+    w = compute_workload_indicator(commits)
+    s = compute_stale_issues_indicator(issues, now=NOW)
+    sr = compute_schedule_risk_indicator(sprints=[], milestones=[], now=NOW)
+    dm = compute_development_momentum_indicator(commits, now=NOW)
+    ci_none = compute_ci_health_indicator([], now=NOW)
+
+    assert ci_none["score"] is None
+    assert ci_none["data_status"] == "insufficient_data"
+
+    with_ci_missing = aggregate_health_score(b, w, s, sr, dm, ci_none)
+    without_ci_arg = aggregate_health_score(b, w, s, sr, dm)
+
+    assert with_ci_missing["weights_used"]["ci_cd_health"] == 0.0
+    assert with_ci_missing["health_score"] == without_ci_arg["health_score"]
+    active_weight_sum = sum(with_ci_missing["weights_used"].values())
+    assert abs(active_weight_sum - 1.0) < 0.01
+
+
+def test_metrics_breakdown_and_summary_include_momentum_and_ci_cd(test_app):
+    """Both health-summary and metrics/breakdown surface development_momentum and ci_cd_health."""
+    test_app.dependency_overrides[get_current_user] = lambda: MOCK_OWNER_USER
+    client = TestClient(test_app)
+
+    now = datetime.now(timezone.utc)
+    mock_commits = [{"author": {"name": "Alice"}, "sha": f"s{i}", "timestamp": (now - timedelta(days=i)).isoformat()} for i in range(5)]
+    mock_ci_runs = [
+        {"run_id": f"r{i}", "status": "completed", "conclusion": "success", "branch": "main", "created_at": (now - timedelta(hours=i + 1)).isoformat()}
+        for i in range(4)
+    ]
+
+    with patch("Backend.routers.metric_router.get_project", return_value=MOCK_PROJECT), \
+         patch("Backend.routers.metric_router.get_project_commits", return_value=mock_commits), \
+         patch("Backend.routers.metric_router.get_project_contributors", return_value=[]), \
+         patch("Backend.routers.metric_router.get_project_pull_requests", return_value=[]), \
+         patch("Backend.routers.metric_router.get_project_issues", return_value=[]), \
+         patch("Backend.routers.metric_router.get_project_sprints", return_value=[]), \
+         patch("Backend.routers.metric_router.get_project_ci_runs", return_value=mock_ci_runs), \
+         patch("Backend.routers.metric_router.generate_recommendations", return_value=[]):
+
+        summary_resp = client.get(f"/api/projects/{PROJECT_ID}/health-summary")
+        assert summary_resp.status_code == 200
+        summary = summary_resp.json()
+        assert summary["data_availability"]["development_momentum"] == "available"
+        assert summary["data_availability"]["ci_cd_health"] == "available"
+
+        bd_resp = client.get(f"/api/projects/{PROJECT_ID}/metrics/breakdown")
+        assert bd_resp.status_code == 200
+        bd = bd_resp.json()
+        assert "development_momentum" in bd["indicators"]
+        assert "ci_cd_health" in bd["indicators"]
+        assert bd["indicators"]["ci_cd_health"]["details"]["workflow_success_rate"] == 100.0
+        assert bd["weights_used"]["ci_cd_health"] > 0.0

@@ -13,6 +13,8 @@ Endpoints:
     POST /api/projects/{project_id}/sync-prs
     GET  /api/projects/{project_id}/milestones
     POST /api/projects/{project_id}/sync-milestones
+    GET  /api/projects/{project_id}/ci-runs
+    POST /api/projects/{project_id}/sync-ci-runs
 """
 
 from typing import List, Optional
@@ -53,19 +55,10 @@ from Backend.externalservies.github_milestones import (
     get_milestones_for_project,
     sync_project_milestones,
 )
-try:
-    from Backend.externalservies.github_ci import (
-        get_ci_runs_for_project,
-        sync_project_ci_runs,
-    )
-except Exception:
-    try:
-        from Backend.externalservies.github_actions import get_ci_runs_for_project, sync_project_ci_runs
-    except Exception:
-        def get_ci_runs_for_project(project_id):
-            return []
-        def sync_project_ci_runs(project_id, repo_url=None):
-            return {"success": True, "status": "synced", "project_id": project_id, "repository": {}, "fetched_count": 0, "created_count": 0, "updated_count": 0}
+from Backend.externalservies.github_ci import (
+    get_ci_runs_for_project,
+    sync_project_ci_runs,
+)
 from Backend.persistence import get_project, get_project_contributors
 from Backend.persistence import DatabaseError
 from Backend.routers.project_router import (
@@ -101,6 +94,10 @@ class SyncPRsRequest(BaseModel):
 
 
 class SyncMilestonesRequest(BaseModel):
+    repo_url: Optional[str] = None
+
+
+class SyncCIRunsRequest(BaseModel):
     repo_url: Optional[str] = None
 
 
@@ -589,6 +586,107 @@ def sync_milestones(
 
     try:
         return sync_project_milestones(
+            project_id=project_id,
+            repo_url=request.repo_url if request else None,
+        )
+    except Exception as exc:
+        raise _map_github_errors(exc)
+
+
+# ---------------------------------------------------------------------------
+# CI/CD Workflow Run endpoints (GitHub Actions)
+# ---------------------------------------------------------------------------
+
+class CIRunResponse(BaseModel):
+    """Public representation of one persisted GitHub Actions workflow run."""
+
+    id: Optional[str] = None
+    project_id: Optional[str] = None
+    projectId: Optional[str] = None
+    run_id: str
+    repository: Optional[str] = None
+    repository_url: Optional[str] = None
+    workflow_name: Optional[str] = None
+    workflow_id: Optional[int | str] = None
+    branch: Optional[str] = None
+    head_branch: Optional[str] = None
+    event: Optional[str] = None
+    status: Optional[str] = None
+    conclusion: Optional[str] = None
+    created_at: Optional[str] = None
+    updated_at: Optional[str] = None
+    started_at: Optional[str] = None
+    run_started_at: Optional[str] = None
+    completed_at: Optional[str] = None
+    duration: Optional[float] = None
+    default_branch: Optional[str] = None
+    html_url: Optional[str] = None
+    last_synced_at: Optional[str] = None
+
+
+class SyncCIRunsResponse(BaseModel):
+    """Summary returned after GitHub Actions workflow run synchronization."""
+
+    success: bool
+    status: str
+    project_id: str
+    repository: dict
+    fetched_count: int
+    created_count: int
+    updated_count: int
+    unchanged_count: int = 0
+    data_status: Optional[str] = None
+    message: Optional[str] = None
+
+
+@router.get(
+    "/{project_id}/ci-runs",
+    response_model=List[CIRunResponse],
+    summary="List project CI/CD workflow runs",
+)
+def get_ci_runs_endpoint(
+    project_id: str,
+    current_user: dict = Depends(get_current_user),
+):
+    """
+    Retrieve stored GitHub Actions workflow runs for a project (never calls GitHub).
+
+    Requires authentication and verified project membership.
+    """
+    _parse_object_id(project_id)
+    _require_project_member(project_id, current_user)
+
+    try:
+        return get_ci_runs_for_project(project_id)
+    except Exception as exc:
+        raise _map_github_errors(exc)
+
+
+@router.post(
+    "/{project_id}/sync-ci-runs",
+    response_model=SyncCIRunsResponse,
+    summary="Sync GitHub Actions workflow runs",
+)
+def sync_ci_runs_endpoint(
+    project_id: str,
+    request: Optional[SyncCIRunsRequest] = None,
+    current_user: dict = Depends(
+        require_role(Role.ADMIN, Role.PROJECT_MANAGER, Role.DEVELOPER)
+    ),
+):
+    """
+    Fetch GitHub Actions workflow runs for the project's repository and
+    idempotently upsert them into MongoDB (`ci_runs` collection).
+
+    Requires an admin, project-manager, or developer role and active project
+    membership. Repositories without workflows return status `"no_runs"` and
+    `data_status: "insufficient_data"` without error.
+    """
+    _parse_object_id(project_id)
+    _require_active_project_for_sync(project_id, current_user)
+
+    try:
+        return sync_project_ci_runs(
             project_id=project_id,
             repo_url=request.repo_url if request else None,
         )
