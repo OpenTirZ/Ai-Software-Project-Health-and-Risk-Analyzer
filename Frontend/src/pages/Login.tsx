@@ -8,7 +8,6 @@ import {
   Loader2,
   Eye,
   EyeOff,
-  ShieldCheck,
   RefreshCw,
 } from 'lucide-react';
 import { authApi, type User } from '../services/api';

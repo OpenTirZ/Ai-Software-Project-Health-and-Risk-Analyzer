@@ -167,9 +167,7 @@ export const reportService = {
       const response = await fetch(
         `${API_BASE_URL}/projects/${projectId}/reports/${reportId}/pdf`,
         {
-          headers: {
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
         }
       );
 

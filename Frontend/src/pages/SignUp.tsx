@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
-  ShieldCheck,
 } from 'lucide-react';
 import { authApi, verifyEmailDomain } from '../services/api';
 
