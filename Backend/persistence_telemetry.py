@@ -16,6 +16,7 @@ strict data integrity across asynchronous telemetry synchronizations.
 from __future__ import annotations
 
 import logging
+import re
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Union
 
@@ -29,6 +30,7 @@ from pymongo.errors import (
 )
 
 from Backend.database import (
+    commits_collection,
     issues_collection,
     metric_snapshots_collection,
     milestones_collection,
@@ -553,3 +555,36 @@ try:
 except Exception:
     pass
 
+
+def get_activity_page(project_id: str, tab: str, page: int, search: str, state: str) -> dict:
+    sources = {
+        "commits": (commits_collection, "timestamp"),
+        "pull-requests": (pull_requests_collection, "created_at"),
+        "issues": (issues_collection, "created_at"),
+    }
+    collection, date_field = sources[tab]
+    project = {"projectId": to_object_id(project_id)}
+    query = dict(project)
+    if state != "all":
+        query["state"] = state
+        if tab == "pull-requests":
+            if state == "merged":
+                del query["state"]
+                query["$or"] = [{"state": "merged"}, {"merged": True}, {"merged_at": {"$ne": None}}]
+            else:
+                query.update({"merged_at": None, "merged": {"$ne": True}})
+    if search:
+        pattern = {"$regex": re.escape(search), "$options": "i"}
+        fields = ["message", "sha", "author", "author.name", "author_name"] if tab == "commits" else ["title", "author", "author.login"]
+        matches = [{field: pattern} for field in fields]
+        if tab != "commits" and search.isdecimal():
+            matches.append({"$expr": {"$regexMatch": {"input": {"$toString": {"$ifNull": ["$number", ""]}}, "regex": search}}})
+        query["$and"] = [{"$or": matches}]
+    total = collection.count_documents(project)
+    matched = collection.count_documents(query) if query != project else total
+    page = min(page, max(1, (matched + 49) // 50))
+    fields = ("timestamp date authored_date created_at message sha branch author author_name" if tab == "commits"
+              else "created_at updated_at number title author state merged merged_at html_url issue_number pr_number")
+    projection = dict.fromkeys(fields.split(), 1)
+    cursor = collection.find(query, projection).sort([(date_field, -1), ("_id", -1)]).skip((page - 1) * 50).limit(50)
+    return {"items": [serialize_document(doc) for doc in cursor], "page": page, "total": total, "matched": matched}

@@ -13,12 +13,6 @@ import {
 } from 'lucide-react';
 import { adminApi, type AdminUser, type AuditLog } from '../services/api';
 
-const ROLE_LABELS: Record<string, string> = {
-  admin: 'Admin',
-  project_manager: 'Project Manager',
-  developer: 'Developer',
-};
-
 const ROLE_COLORS: Record<string, string> = {
   admin: 'bg-[#FEE2E2] text-[#990011] border-[#F8A9A9]',
   project_manager: 'bg-[#CDEFE6] text-[#084F49] border-[#9ED4C8]',

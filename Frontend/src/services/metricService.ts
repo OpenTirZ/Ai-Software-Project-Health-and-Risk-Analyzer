@@ -7,8 +7,6 @@
 import {
   metricsApi,
   dataSyncApi,
-  type HealthSummaryData,
-  type MetricsBreakdownData,
   type WorkflowRun,
 } from './api';
 

@@ -666,16 +666,12 @@ export const projectApi = {
     try {
       const token = localStorage.getItem('aegis_token');
       let response = await fetch(`${API_BASE_URL}/projects`, {
-        headers: {
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
 
       if (response.status === 404 && ROOT_URL !== API_BASE_URL) {
         const altResponse = await fetch(`${ROOT_URL}/projects`, {
-          headers: {
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
         if (altResponse.status !== 404) {
           response = altResponse;
@@ -720,9 +716,7 @@ export const projectApi = {
     try {
       const token = localStorage.getItem('aegis_token');
       const response = await fetch(`${API_BASE_URL}/projects/${projectId}`, {
-        headers: {
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (response.ok) {
         const raw = await response.json();
@@ -997,9 +991,7 @@ export const metricsApi = {
   async getHealthSummary(projectId: string): Promise<HealthSummaryData> {
     const token = localStorage.getItem('aegis_token');
     const response = await fetch(`${API_BASE_URL}/projects/${projectId}/health-summary`, {
-      headers: {
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
 
     if (!response.ok) {
@@ -1013,9 +1005,7 @@ export const metricsApi = {
   async getMetricsBreakdown(projectId: string): Promise<MetricsBreakdownData> {
     const token = localStorage.getItem('aegis_token');
     const response = await fetch(`${API_BASE_URL}/projects/${projectId}/metrics/breakdown`, {
-      headers: {
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
 
     if (!response.ok) {
@@ -1034,7 +1024,7 @@ export const dataSyncApi = {
   async getContributors(projectId: string): Promise<any[]> {
     const token = localStorage.getItem('aegis_token');
     const res = await fetch(`${API_BASE_URL}/projects/${projectId}/contributors`, {
-      headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     if (!res.ok) throw new Error(`Failed to fetch contributors (${res.status})`);
     return res.json();
@@ -1054,10 +1044,21 @@ export const dataSyncApi = {
     return res.json();
   },
 
+  async getActivityPage(projectId: string, tab: import('../types').ActivityTab, page: number, search: string, state: string, signal: AbortSignal): Promise<{ items: any[]; total: number; matched: number; page: number }> {
+    const token = localStorage.getItem('aegis_token');
+    const params = new URLSearchParams({ page: String(page), search, state });
+    const res = await fetch(`${API_BASE_URL}/projects/${projectId}/activity/${tab}?${params}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      signal,
+    });
+    if (!res.ok) throw new Error(`Failed to fetch ${tab} (${res.status})`);
+    return res.json();
+  },
+
   async getCommits(projectId: string): Promise<any[]> {
     const token = localStorage.getItem('aegis_token');
     const res = await fetch(`${API_BASE_URL}/projects/${projectId}/commits`, {
-      headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     if (!res.ok) throw new Error(`Failed to fetch commits (${res.status})`);
     return res.json();
@@ -1081,7 +1082,7 @@ export const dataSyncApi = {
     const token = localStorage.getItem('aegis_token');
     const query = state && state.toLowerCase() !== 'all' ? `?state=${encodeURIComponent(state)}` : '';
     const res = await fetch(`${API_BASE_URL}/projects/${projectId}/prs${query}`, {
-      headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     if (!res.ok) throw new Error(`Failed to fetch pull requests (${res.status})`);
     return res.json();
@@ -1118,7 +1119,7 @@ export const dataSyncApi = {
     const token = localStorage.getItem('aegis_token');
     const query = state && state.toLowerCase() !== 'all' ? `?state=${encodeURIComponent(state)}` : '';
     const res = await fetch(`${API_BASE_URL}/projects/${projectId}/issues${query}`, {
-      headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     if (!res.ok) throw new Error(`Failed to fetch issues (${res.status})`);
     return res.json();
@@ -1172,7 +1173,7 @@ export const dataSyncApi = {
   async getMilestones(projectId: string): Promise<any[]> {
     const token = localStorage.getItem('aegis_token');
     const res = await fetch(`${API_BASE_URL}/projects/${projectId}/milestones`, {
-      headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     if (!res.ok) throw new Error(`Failed to fetch milestones (${res.status})`);
     return res.json();
@@ -1200,7 +1201,7 @@ export const thresholdApi = {
   async getThresholds(projectId: string): Promise<any> {
     const token = localStorage.getItem('aegis_token');
     const res = await fetch(`${API_BASE_URL}/projects/${projectId}/thresholds`, {
-      headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     if (!res.ok) throw new Error(`Failed to fetch thresholds (${res.status})`);
     return res.json();
@@ -1629,9 +1630,7 @@ export const settingsApi = {
    */
   async getNotificationPreferences(): Promise<NotificationPreferences> {
     const token = localStorage.getItem('aegis_token');
-    const headers: Record<string, string> = {
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    };
+    const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
 
     let response = await fetch(`${API_BASE_URL}/auth/me/settings`, { headers });
     if (response.status === 404 && ROOT_URL !== API_BASE_URL) {

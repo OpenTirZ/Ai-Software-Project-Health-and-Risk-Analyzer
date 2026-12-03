@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createElement } from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Activity } from '../pages/Activity';
 import { dataSyncApi } from '../services/api';
@@ -190,8 +190,33 @@ describe('Activity status filters', () => {
   const project = { id: 'proj-123', name: 'Test project', description: '', createdAt: '2026-01-01' };
   const titles = () => screen.queryAllByRole('heading', { level: 3 }).map(heading => heading.textContent);
 
+  const records = {
+    commits: Array.from({ length: 101 }, (_, i) => ({ number: i, title: '', message: `Commit ${i + 1}`, state: '' })),
+    issues: [{ number: 1, title: 'Fix login', state: 'open' }, { number: 2, title: 'Fix logout', state: 'closed' }],
+    'pull-requests': [{ number: 10, title: 'Update profile', state: 'open' }, { number: 11, title: 'Update navigation', state: 'merged' }, { number: 12, title: 'Update sidebar', state: 'closed' }],
+  };
+
   beforeEach(() => {
-    vi.spyOn(dataSyncApi, 'getCommits').mockResolvedValue([]);
+    vi.spyOn(dataSyncApi, 'getActivityPage').mockImplementation(async (_, tab, page, search, state) => {
+      const rows = records[tab];
+      const matched = rows.filter(row => (state === 'all' || row.state === state) && (row.title.includes(search) || String(row.number).includes(search)));
+      return { items: matched.slice((page - 1) * 50, page * 50), matched: matched.length, total: rows.length, page };
+    });
+  });
+
+  it('preloads all three tabs and requests the next 50 commits only when needed', async () => {
+    const user = userEvent.setup();
+    render(createElement(Activity, { project, onNavigate: vi.fn() }));
+    await screen.findByText('Commit 50');
+    expect(screen.queryByText('Commit 51')).toBeNull();
+    expect(dataSyncApi.getActivityPage).toHaveBeenCalledTimes(3);
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await screen.findByText('Commit 51');
+    expect(screen.queryByText('Commit 50')).toBeNull();
+    expect(screen.getByText('Page 2 of 3')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^Issues/i }));
+    await screen.findByText('Fix login');
+    expect(dataSyncApi.getActivityPage).toHaveBeenCalledTimes(4);
   });
 
   afterEach(() => {
@@ -199,57 +224,50 @@ describe('Activity status filters', () => {
   });
 
   it('filters issues by status and searches within the selected status', async () => {
-    vi.spyOn(dataSyncApi, 'getIssues').mockResolvedValue([
-      { number: 1, title: 'Fix login', state: 'open' },
-      { number: 2, title: 'Fix logout', state: 'closed' },
-    ]);
     const user = userEvent.setup();
     render(createElement(Activity, { project, onNavigate: vi.fn() }));
     await user.click(screen.getByRole('button', { name: /^Issues/i }));
     await screen.findByRole('heading', { name: 'Fix login' });
     const all = screen.getByRole('button', { name: /^all$/i });
     expect(all).toHaveAttribute('aria-pressed', 'true');
-    expect(titles()).toEqual(['Fix login', 'Fix logout']);
+    await waitFor(() => expect(titles()).toEqual(['Fix login', 'Fix logout']));
 
     await user.click(screen.getByRole('button', { name: /^open$/i }));
-    expect(titles()).toEqual(['Fix login']);
+    await waitFor(() => expect(titles()).toEqual(['Fix login']));
     const search = screen.getByRole('textbox', { name: 'Search issues' });
     await user.type(search, 'logout');
+    await screen.findByText(/match the selected filters/i);
     expect(titles()).toEqual([]);
     await user.click(screen.getByRole('button', { name: /^closed$/i }));
-    expect(titles()).toEqual(['Fix logout']);
+    await waitFor(() => expect(titles()).toEqual(['Fix logout']));
     await user.clear(search);
-    expect(titles()).toEqual(['Fix logout']);
+    await waitFor(() => expect(titles()).toEqual(['Fix logout']));
     await user.click(all);
-    expect(titles()).toHaveLength(2);
+    await waitFor(() => expect(titles()).toHaveLength(2));
   });
 
   it('filters open, merged and unmerged closed PRs and combines status with search', async () => {
-    vi.spyOn(dataSyncApi, 'getPRs').mockResolvedValue([
-      { number: 10, title: 'Update profile', state: 'open' },
-      { number: 11, title: 'Update navigation', state: 'closed', merged_at: '2026-01-02' },
-      { number: 12, title: 'Update sidebar', state: 'closed' },
-    ]);
     const user = userEvent.setup();
     render(createElement(Activity, { project, onNavigate: vi.fn() }));
     await user.click(screen.getByRole('button', { name: /^Pull Requests/i }));
     await screen.findByRole('heading', { name: 'Update navigation' });
     const all = screen.getByRole('button', { name: /^all$/i });
     expect(all).toHaveAttribute('aria-pressed', 'true');
-    expect(titles()).toHaveLength(3);
+    await waitFor(() => expect(titles()).toHaveLength(3));
 
     await user.click(screen.getByRole('button', { name: /^open$/i }));
-    expect(titles()).toEqual(['Update profile']);
+    await waitFor(() => expect(titles()).toEqual(['Update profile']));
     await user.click(screen.getByRole('button', { name: /^closed$/i }));
-    expect(titles()).toEqual(['Update sidebar']);
+    await waitFor(() => expect(titles()).toEqual(['Update sidebar']));
     const search = screen.getByRole('textbox', { name: 'Search pull requests' });
     await user.type(search, '11');
+    await screen.findByText(/match the selected filters/i);
     expect(titles()).toEqual([]);
     await user.click(screen.getByRole('button', { name: /^merged$/i }));
-    expect(titles()).toEqual(['Update navigation']);
+    await waitFor(() => expect(titles()).toEqual(['Update navigation']));
     await user.clear(search);
-    expect(titles()).toEqual(['Update navigation']);
+    await waitFor(() => expect(titles()).toEqual(['Update navigation']));
     await user.click(all);
-    expect(titles()).toHaveLength(3);
+    await waitFor(() => expect(titles()).toHaveLength(3));
   });
 });
