@@ -56,7 +56,7 @@ Engineering leads and project managers often miss early warning signs because re
 | **Hidden Review Bottlenecks** | Flags aging open pull requests (`> 48h`) and review queue delays. |
 | **Bus Factor & Burnout Risk** | Detects contributor workload concentration when a single developer owns too much activity. |
 | **Stale & Forgotten Issues** | Tracks unresolved issues with no recent activity beyond project thresholds. |
-| **Schedule Drift & Missed Targets** | Scores milestone/sprint completion and overdue release targets as schedule risk. |
+| **Momentum Drops & Stalled Delivery** | Tracks commit cadence and pull-request throughput to surface development momentum shifts early. |
 | **CI Pipeline Blind Spots** | Monitors workflow run success rates so failing builds never go unnoticed. |
 | **Vanity Metrics Without Context** | Pairs deterministic 0–100 scores with traceable evidence, AI summaries, and PDF reports. |
 
@@ -360,7 +360,7 @@ docker compose down              # stop everything
 Ai-Software-Project-Health-and-Risk-Analyzer/
 ├── Backend/
 │   ├── ai/                  # GenAI executive report generation & grounding
-│   ├── analysis/            # Bottleneck, workload, stale issues, schedule & health summary engines
+│   ├── analysis/            # Bottleneck, workload, stale issues, momentum, CI/CD & health summary engines
 │   ├── audit/               # Audit middleware & logging
 │   ├── auth/                # JWT, RBAC, OTP, email verification & Gmail API service
 │   ├── externalservies/     # GitHub REST clients, sync services & LangGraph pipeline
@@ -381,7 +381,8 @@ Ai-Software-Project-Health-and-Risk-Analyzer/
 │   ├── Dockerfile           # Multi-stage Vite + Nginx build
 │   └── nginx.conf           # SPA routing & API reverse proxy
 ├── Logos/                   # OpenTirZ & KAVACH brand logos
-├── documents/               # Agile SCRUM specs, requirements, architecture, testing reports & screenshots
+├── artifacts/               # Benchmarks, volume/soak logs & Issue #186 acceptance report (.docx/.md)
+├── documents/               # Agile SCRUM specs, requirements, architecture, testing reports & submission PDFs (documents/pdfs/)
 ├── Languages/               # Translated READMEs (हिन्दी, 简体中文, 한국어, …)
 ├── .github/workflows/       # CI pipelines (Backend pytest + Frontend build/test)
 ├── docker-compose.yml       # Backend, Frontend, MongoDB & Report Worker orchestration
@@ -398,14 +399,18 @@ The [`documents/`](documents/) folder holds the full engineering dossier of this
 
 | Document | Contents |
 | :--- | :--- |
-| [`Complete_Requirements_Specification.md`](documents/Complete_Requirements_Specification.md) | Consolidated SRS — 21 FRs, 11 NFRs, 8 detailed use cases |
-| [`12_System_Architecture.md`](documents/12_System_Architecture.md) | 7-layer system architecture document |
+| [`Team_Contribution_and_Issue_Assignment.md`](documents/Team_Contribution_and_Issue_Assignment.md) | Team OpenTirZ roles, assigned GitHub issues & verified commit contributions |
+| [`Complete_Requirements_Specification.md`](documents/Complete_Requirements_Specification.md) · [`Requirements_Traceability_Matrix_RTM.md`](documents/Requirements_Traceability_Matrix_RTM.md) | Consolidated SRS (21 FRs, 11 NFRs) & bidirectional RTM |
+| [`01_System_Design_Document.md`](documents/01_System_Design_Document.md) · [`02_Object_Design_Document.md`](documents/02_Object_Design_Document.md) | 7-layer system architecture & detailed object design |
 | [`HEALTH_SCORE_DOCUMENTATION.md`](documents/HEALTH_SCORE_DOCUMENTATION.md) | Every health-score formula, weight, normalization & heuristic rule |
 | [`03_OpenAPI_Reference_Specification.md`](documents/03_OpenAPI_Reference_Specification.md) · [`openapi.json`](documents/openapi.json) | Full REST API reference (53 endpoints) |
 | [`MongoDB_Database_Design.md`](documents/MongoDB_Database_Design.md) | Collections, indexes & data model |
-| [`LANGGRAPH_PIPELINE_DOCUMENTATION.md`](documents/LANGGRAPH_PIPELINE_DOCUMENTATION.md) · [`LangGraph_Versions_and_Enhancements.md`](documents/LangGraph_Versions_and_Enhancements.md) | GenAI report pipeline design & evolution |
-| [`9_Sprint_Plan.md`](documents/9_Sprint_Plan.md) · [`8_Product_Epics.md`](documents/8_Product_Epics.md) · [`6_User_Stories_and_Acceptance_Criteria.md`](documents/6_User_Stories_and_Acceptance_Criteria.md) | Agile planning artifacts |
-| [`CI_CD_Pipeline_Report.md`](documents/CI_CD_Pipeline_Report.md) · [`Unit_Testing_WhiteBox_Report.md`](documents/Unit_Testing_WhiteBox_Report.md) · [`Mutation_Testing_Report.md`](documents/Mutation_Testing_Report.md) · [`GUI_Testing_Report.md`](documents/GUI_Testing_Report.md) | Testing & CI/CD quality reports |
+| [`LANGGRAPH_PIPELINE_DOCUMENTATION.md`](documents/LANGGRAPH_PIPELINE_DOCUMENTATION.md) · [`LangGraph_V3_Testing_Report.md`](documents/LangGraph_V3_Testing_Report.md) | GenAI report pipeline design, V1–V3 status & V3 QA report |
+| [`Sprint_1_4_Details_Documentation.md`](documents/Sprint_1_4_Details_Documentation.md) · [`9_Sprint_Plan.md`](documents/9_Sprint_Plan.md) | Agile sprint execution & planning artifacts |
+| [`CI_CD_Pipeline_Report.md`](documents/CI_CD_Pipeline_Report.md) · [`Unit_Testing_WhiteBox_Report.md`](documents/Unit_Testing_WhiteBox_Report.md) · [`BVA_EP_Data_Flow_Test_Matrix.md`](documents/BVA_EP_Data_Flow_Test_Matrix.md) · [`Mutation_Testing_Report.md`](documents/Mutation_Testing_Report.md) | White-box, BVA/EP, mutation & CI/CD quality reports |
+| [`GUI_Testing_Report.md`](documents/GUI_Testing_Report.md) · [`Non_Functional_Testing_Report.md`](documents/Non_Functional_Testing_Report.md) · [`Regression_Test_Execution_Summary_Issue_184.md`](documents/Regression_Test_Execution_Summary_Issue_184.md) | GUI, non-functional latency/security & Issue #184 regression reports |
+| [`Issue_186_Testing_Report.md`](artifacts/issue186/Issue_186_Testing_Report.md) | Issue #186 Volume, Soak & Black-Box Acceptance Testing Report (`.md` / `.docx`) |
+| [`documents/pdfs/`](documents/pdfs/) | Organized KAVACH-themed A4 Portrait PDFs ready for final submission |
 | [`screenshots/`](documents/screenshots/mobile/) | 22 mobile UI screenshots used in the gallery above |
 | [`DOCKER_SETUP_GUIDE.md`](DOCKER_SETUP_GUIDE.md) | Step-by-step Docker & cloud deployment guide |
 
