@@ -64,11 +64,11 @@ All key pages rendered with zero uncaught `pageerror` exceptions and `document.d
 
 | Page / Route | Mobile (`375×812`) | Tablet (`768×1024`) | Desktop (`1440×900`) |
 | :--- | :--- | :--- | :--- |
-| **`/login`** | ✅ PASS (`375/375`) — [mobile_login.png](screenshots/mobile/mobile_login.png) | ✅ PASS (`768/768`) — [tablet_login.png](screenshots/tablet/tablet_login.png) | ✅ PASS (`1440/1440`) — [desktop_login.png](screenshots/desktop/desktop_login.png) |
-| **`/projects`** | ✅ PASS (`375/375`) — [mobile_projects.png](screenshots/mobile/mobile_projects.png) | ✅ PASS (`768/768`) — [tablet_projects.png](screenshots/tablet/tablet_projects.png) | ✅ PASS (`1440/1440`) — [desktop_projects.png](screenshots/desktop/desktop_projects.png) |
-| **`/projects/:id/overview`** | ✅ PASS (`375/375`) — [mobile_overview.png](screenshots/mobile/mobile_overview.png) | ✅ PASS (`768/768`) — [tablet_overview.png](screenshots/tablet/tablet_overview.png) | ✅ PASS (`1440/1440`) — [desktop_overview.png](screenshots/desktop/desktop_overview.png) |
-| **`/projects/:id/dashboard`** | ✅ PASS (`375/375`) — [mobile_dashboard.png](screenshots/mobile/mobile_dashboard.png) | ✅ PASS (`768/768`) — [tablet_dashboard.png](screenshots/tablet/tablet_dashboard.png) | ✅ PASS (`1440/1440`) — [desktop_dashboard.png](screenshots/desktop/desktop_dashboard.png) |
-| **`/projects/:id/reports`** | ✅ PASS (`375/375`) — [mobile_reports.png](screenshots/mobile/mobile_reports.png) | ✅ PASS (`768/768`) — [tablet_reports.png](screenshots/tablet/tablet_reports.png) | ✅ PASS (`1440/1440`) — [desktop_reports.png](screenshots/desktop/desktop_reports.png) |
+| **`/login`** | ✅ PASS (`375/375`) — [mobile_login.png](screenshots/mobile_login.png) | ✅ PASS (`768/768`) | ✅ PASS (`1440/1440`) |
+| **`/projects`** | ✅ PASS (`375/375`) — [mobile_projects.png](screenshots/mobile_projects.png) | ✅ PASS (`768/768`) | ✅ PASS (`1440/1440`) |
+| **`/projects/:id/overview`** | ✅ PASS (`375/375`) — [mobile_overview.png](screenshots/mobile_overview.png) | ✅ PASS (`768/768`) | ✅ PASS (`1440/1440`) |
+| **`/projects/:id/dashboard`** | ✅ PASS (`375/375`) — [mobile_dashboard.png](screenshots/mobile_dashboard.png) | ✅ PASS (`768/768`) | ✅ PASS (`1440/1440`) |
+| **`/projects/:id/reports`** | ✅ PASS (`375/375`) — [mobile_reports.png](screenshots/mobile_reports.png) | ✅ PASS (`768/768`) | ✅ PASS (`1440/1440`) |
 
 ---
 
@@ -87,7 +87,9 @@ All key pages rendered with zero uncaught `pageerror` exceptions and `document.d
 
 ```text
 documents/screenshots/
-├── mobile/    (mobile_login.png, mobile_projects.png, mobile_overview.png, mobile_dashboard.png, mobile_reports.png)
-├── tablet/    (tablet_login.png, tablet_projects.png, tablet_overview.png, tablet_dashboard.png, tablet_reports.png)
-└── desktop/   (desktop_login.png, desktop_projects.png, desktop_overview.png, desktop_dashboard.png, desktop_reports.png)
+├── mobile_login.png
+├── mobile_projects.png
+├── mobile_overview.png
+├── mobile_dashboard.png
+└── mobile_reports.png
 ```
