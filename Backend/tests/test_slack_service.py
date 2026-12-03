@@ -53,6 +53,13 @@ def _prevent_real_network_calls(monkeypatch):
     monkeypatch.setattr(requests, "post", _fail_on_network)
 
 
+@pytest.fixture(autouse=True)
+def _isolate_app_url_env(monkeypatch):
+    """Isolate URL resolution tests from developer-local .env overrides."""
+    for env_var in ("APP_URL", "FRONTEND_URL", "CORS_ALLOWED_ORIGINS"):
+        monkeypatch.delenv(env_var, raising=False)
+
+
 def make_sample_report(
     score: int = 85,
     status: str = "healthy",
@@ -728,7 +735,28 @@ class TestBlockKitFormattingEdgeCases:
         url2 = _resolve_report_url(rep2)
         assert url2 == "https://dashboard.example.com/u/200"
 
-        # 3. APP_URL without protocol prefix
+        # 3. Default base URL when no environment override exists
+        assert _resolve_report_url(None) == DEFAULT_APP_BASE_URL
+        assert (
+            _resolve_report_url({"project_id": "proj_abc", "report_id": "rep_1"})
+            == f"{DEFAULT_APP_BASE_URL}/projects/proj_abc/reports/rep_1"
+        )
+
+        # 4. CORS_ALLOWED_ORIGINS fallback when APP_URL and FRONTEND_URL are unset
+        monkeypatch.setenv("CORS_ALLOWED_ORIGINS", "http://localhost:5173,https://app.example.com")
+        assert (
+            _resolve_report_url({"project_id": "proj_abc"})
+            == "http://localhost:5173/projects/proj_abc"
+        )
+
+        # 5. FRONTEND_URL overrides CORS_ALLOWED_ORIGINS
+        monkeypatch.setenv("FRONTEND_URL", "https://frontend.example.com/")
+        assert (
+            _resolve_report_url({"project_id": "proj_abc", "report_id": "rep_1"})
+            == "https://frontend.example.com/projects/proj_abc/reports/rep_1"
+        )
+
+        # 6. APP_URL takes precedence over FRONTEND_URL and normalizes missing protocol
         monkeypatch.setenv("APP_URL", "internal-analyzer:8080")
         url3 = _resolve_report_url({"project_id": "proj_abc"})
         assert url3 == "http://internal-analyzer:8080/projects/proj_abc"
