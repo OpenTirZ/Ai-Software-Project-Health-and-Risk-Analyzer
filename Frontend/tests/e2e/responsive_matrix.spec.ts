@@ -7,10 +7,10 @@ const DIRS = {
   mobile: path.join(BASE_DIR, 'mobile'),
   tablet: path.join(BASE_DIR, 'tablet'),
   desktop: path.join(BASE_DIR, 'desktop'),
-  errors: path.join(BASE_DIR, 'errors'),
 };
 
 test.beforeAll(() => {
+  fs.rmSync(path.join(BASE_DIR, 'errors'), { recursive: true, force: true });
   for (const d of Object.values(DIRS)) {
     fs.rmSync(d, { recursive: true, force: true });
     fs.mkdirSync(d, { recursive: true });
@@ -171,7 +171,7 @@ test.describe('Multi-Viewport Responsive Matrix & Error Validation', () => {
           bodyLen: (document.body.innerText || '').trim().length,
         }));
 
-        await page.screenshot({ path: path.join(DIRS[vp.name], `${vp.name}_${p.slug}.png`), fullPage: true });
+        await page.screenshot({ path: path.join(DIRS[vp.name], `${vp.name}_${p.slug}.png`), fullPage: false });
         console.log(`[MATRIX:${vp.name}:${p.slug}]`, JSON.stringify({ ...metrics, errors: pageErrors }));
         expect(metrics.scrollWidth).toBeLessThanOrEqual(vp.width);
         expect(metrics.bodyLen).toBeGreaterThan(20);
@@ -191,7 +191,6 @@ test.describe('Multi-Viewport Responsive Matrix & Error Validation', () => {
     await page.getByRole('button', { name: /sign in/i }).click();
     await page.waitForTimeout(200);
     await expect(page.getByText(/must include an "@"|valid email/i)).toBeVisible();
-    await page.screenshot({ path: path.join(DIRS.errors, 'error_invalid_email.png'), fullPage: true });
 
     // 2. Expired token -> redirects to /login
     await setupApiMocks(page, { expiredToken: true });
@@ -200,7 +199,6 @@ test.describe('Multi-Viewport Responsive Matrix & Error Validation', () => {
     });
     await page.goto('/projects', { waitUntil: 'networkidle' });
     await page.waitForTimeout(500);
-    await page.screenshot({ path: path.join(DIRS.errors, 'error_expired_token.png'), fullPage: true });
     expect(page.url()).toContain('/login');
 
     // 3. Network timeout
@@ -216,7 +214,6 @@ test.describe('Multi-Viewport Responsive Matrix & Error Validation', () => {
     await page.getByRole('button', { name: /sign in/i }).click();
     await page.waitForTimeout(800);
     await expect(page.locator('[role="alert"], .bg-red-50, .text-red-600, .text-red-700').first()).toBeVisible();
-    await page.screenshot({ path: path.join(DIRS.errors, 'error_network_timeout.png'), fullPage: true });
 
     // 4. 403 Forbidden
     await page.unroute('**/api/auth/login');
@@ -228,6 +225,5 @@ test.describe('Multi-Viewport Responsive Matrix & Error Validation', () => {
     await page.waitForTimeout(400);
     const bodyLen = await page.evaluate(() => (document.body.innerText || '').trim().length);
     expect(bodyLen).toBeGreaterThan(20);
-    await page.screenshot({ path: path.join(DIRS.errors, 'error_403_forbidden.png'), fullPage: true });
   });
 });

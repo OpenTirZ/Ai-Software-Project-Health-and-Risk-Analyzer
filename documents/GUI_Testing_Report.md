@@ -74,12 +74,12 @@ All key pages rendered with zero uncaught `pageerror` exceptions and `document.d
 
 ## 4. Form & Error-State Validation Matrix
 
-| Scenario | Input / Trigger | Expected Outcome | Actual Observed Behavior | Verdict | Screenshot |
-| :--- | :--- | :--- | :--- | :---: | :--- |
-| **Invalid Email** | `invalid-email` on `/login` | Format error shown, submit blocked. | Error message rendered cleanly inside form; submission blocked. | ✅ **PASS** | [error_invalid_email.png](screenshots/errors/error_invalid_email.png) |
-| **Expired Token** | `GET /api/auth/me` → `401` on `/projects` | Redirect to `/login`. | Token cleared and user redirected to `/login`. | ✅ **PASS** | [error_expired_token.png](screenshots/errors/error_expired_token.png) |
-| **Network Timeout** | `POST /api/auth/login` aborted (`timedout`) | Error alert shown, retryable UI. | Connection error banner displayed; form remains interactive. | ✅ **PASS** | [error_network_timeout.png](screenshots/errors/error_network_timeout.png) |
-| **403 Forbidden** | `developer` role visiting `/admin` | Access-denied / safe redirect, no crash. | Safely redirected to `/projects` with full UI rendered. | ✅ **PASS** | [error_403_forbidden.png](screenshots/errors/error_403_forbidden.png) |
+| Scenario | Input / Trigger | Expected Outcome | Actual Observed Behavior | Verdict |
+| :--- | :--- | :--- | :--- | :---: |
+| **Invalid Email** | `invalid-email` on `/login` | Format error shown, submit blocked. | Error message rendered cleanly inside form; submission blocked. | ✅ **PASS** |
+| **Expired Token** | `GET /api/auth/me` → `401` on `/projects` | Redirect to `/login`. | Token cleared and user redirected to `/login`. | ✅ **PASS** |
+| **Network Timeout** | `POST /api/auth/login` aborted (`timedout`) | Error alert shown, retryable UI. | Connection error banner displayed; form remains interactive. | ✅ **PASS** |
+| **403 Forbidden** | `developer` role visiting `/admin` | Access-denied / safe redirect, no crash. | Safely redirected to `/projects` with full UI rendered. | ✅ **PASS** |
 
 ---
 
@@ -89,6 +89,5 @@ All key pages rendered with zero uncaught `pageerror` exceptions and `document.d
 documents/screenshots/
 ├── mobile/    (mobile_login.png, mobile_projects.png, mobile_overview.png, mobile_dashboard.png, mobile_reports.png)
 ├── tablet/    (tablet_login.png, tablet_projects.png, tablet_overview.png, tablet_dashboard.png, tablet_reports.png)
-├── desktop/   (desktop_login.png, desktop_projects.png, desktop_overview.png, desktop_dashboard.png, desktop_reports.png)
-└── errors/    (error_invalid_email.png, error_expired_token.png, error_network_timeout.png, error_403_forbidden.png)
+└── desktop/   (desktop_login.png, desktop_projects.png, desktop_overview.png, desktop_dashboard.png, desktop_reports.png)
 ```
