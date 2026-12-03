@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { UserProfile } from '../pages/UserProfile';
-import { authApi, settingsApi, type ProjectResponse, type NotificationPreferences } from '../services/api';
+import { authApi, settingsApi, type ProjectResponse } from '../services/api';
 
 // Mock settingsApi
 vi.mock('../services/api', async () => {
@@ -21,7 +21,6 @@ vi.mock('../services/api', async () => {
 describe('UserProfile Component', () => {
   const mockLogout = vi.fn();
   const mockNavigate = vi.fn();
-  const mockUpdateProfile = vi.fn();
 
   beforeEach(() => {
     vi.clearAllMocks();
