@@ -120,8 +120,8 @@ def connect_repository_endpoint(
     update_data = {
         "repo_url": clean_url,
         "default_branch": target_branch,
+        "connectedAt": now,
         "updatedAt": now,
-        "lastSyncedAt": now,
     }
 
     try:
@@ -173,7 +173,7 @@ def list_repositories_endpoint(
         match = re.search(r"github\.com/[^/]+/([^/]+)", repo_url)
         slug = match.group(1).replace(".git", "") if match else p.get("name", "repository")
         pid = str(p.get("_id") or p.get("id"))
-        connected_at = str(p.get("lastSyncedAt") or p.get("updatedAt") or p.get("createdAt") or "")
+        connected_at = str(p.get("connectedAt") or p.get("updatedAt") or p.get("createdAt") or "")
 
         results.append(
             RepositoryItemResponse(

@@ -77,7 +77,7 @@ flowchart LR
 
 1. **Create Account & Verify Email** — Users sign up, verify their email via a Gmail REST API (OAuth2 over HTTPS 443) link or a 6-digit OTP, and sign in with JWT authentication (brute-force lockout after 5 failed attempts).
 2. **Connect & Sync GitHub Repository** — KAVACH ingests commits, contributors, pull requests, issues, and milestones via the GitHub REST API (paginated, rate-limit aware) plus live GitHub Webhooks — deduplicated by compound unique indexes in MongoDB.
-3. **Evaluate Health & Risk** — Deterministic engines compute a **0–100 Composite Health Index** (`Good`, `Caution`, `At Risk`) across four indicators, with dynamic re-weighting when optional data is missing — never fabricated, never silently zeroed.
+3. **Evaluate Health & Risk** — Deterministic engines compute a **0–100 Composite Health Index** (`Good`, `Caution`, `At Risk`) across five active indicators (`bottlenecks`, `workload`, `stale_issues`, `development_momentum`, `ci_cd_health`), with dynamic re-weighting when optional data is missing — never fabricated, never silently zeroed.
 4. **Report & Act** — Generate AI-assisted executive summaries through the LangGraph pipeline, download branded multi-page PDF audit reports, schedule recurring reports, or deliver them via Email and Slack Block Kit.
 
 ---
@@ -105,7 +105,7 @@ flowchart LR
 * **Multi-Channel Delivery** — Dispatches reports to Email and Slack Block Kit webhooks with delivery attempt tracking and a background report-worker scheduler (daily / weekly / end-of-sprint cadence).
 
 ### 5. Interactive React Dashboard
-* Project Overview with Health Shield gauge, four indicator plates, commit activity heatmap, and risk flags.
+* Project Overview with Health Shield gauge, indicator plates, Development Momentum & CI/CD Health cards, commit activity heatmap, and risk flags.
 * Dedicated pages for **Health Analysis**, **Risk Analysis**, **Contributors**, **Activity**, **Reports**, **Appeals**, **Project Settings**, **Profile**, and **Admin Panel / Audit Logs** — fully responsive on desktop and mobile.
 
 ---
@@ -141,14 +141,15 @@ KAVACH ships **two independent, fully deterministic scoring systems** — audita
 | **Bands** | `healthy ≥ 80` · `needs_attention ≥ 60` · `at_risk < 60` | `Good ≥ 75` · `Caution 50–74` · `At Risk < 50` |
 | **Output** | Full JSON report with narrative | `health_score` + `active_flags` for the UI |
 
-### Dashboard Health Index — Four Indicators
+### Dashboard Health Index — Five Active Indicators
 
 | Indicator | What It Evaluates | Default Thresholds |
 | :--- | :--- | :--- |
 | 🧵 **Review Flow** (`bottlenecks`) | Open pull requests and PRs waiting in review beyond SLA | PR aging `> 48h` |
 | ⚖️ **Workload** (`workload`) | Contribution distribution across developers (Bus Factor concentration) | top-share configurable |
 | 🗂 **Issue Freshness** (`stale_issues`) | Unresolved issues with no recent activity | inactivity `> 14 days` |
-| 📅 **Schedule Velocity** (`schedule_risk`) | Milestone/sprint completion and overdue release targets | per milestone config |
+| 📈 **Development Momentum** (`development_momentum`) | 14-day commit cadence vs. prior 14-day baseline and 30-day active days | recency/consistency/velocity |
+| ⚙️ **CI/CD Pipeline Health** (`ci_cd_health`) | GitHub Actions workflow pass rate, consecutive failures, and run duration | workflow runs on default branch |
 
 ### Report Pipeline — Fixed Domain Weights
 

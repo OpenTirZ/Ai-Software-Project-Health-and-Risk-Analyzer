@@ -1,5 +1,5 @@
-// API Service Layer for Aegis AI
-// Fully integrated with both the included server (http://localhost:5000/api) and FastAPI backend
+// API Service Layer for Aegis AI / KAVACH
+// Targets the primary FastAPI backend (http://localhost:8000/api); port 5000 is only for the legacy Sprint 1 Express demo server.
 // Strict live connection mode: Network failures will surface actionable error messages directly in the UI.
 
 export interface User {
@@ -65,9 +65,9 @@ export interface ApiError {
 // ---------------------------------------------------------------------------
 const RAW_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
 const CLEAN_URL = RAW_URL.replace(/\/+$/, '');
-// API_BASE_URL points to the /api base (e.g. http://localhost:5000/api)
+// API_BASE_URL points to the /api base (e.g. http://localhost:8000/api)
 export const API_BASE_URL = CLEAN_URL.endsWith('/api') ? CLEAN_URL : `${CLEAN_URL}/api`;
-// ROOT_URL points to the origin root without /api (e.g. http://localhost:5000)
+// ROOT_URL points to the origin root without /api (e.g. http://localhost:8000)
 export const ROOT_URL = API_BASE_URL.replace(/\/api$/, '');
 
 // Set VITE_USE_MOCK=true only if you explicitly want to test in isolated mock mode

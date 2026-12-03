@@ -44,6 +44,14 @@ from Backend.persistence import (
     get_project_sprints,
     to_object_id,
 )
+try:
+    from Backend.persistence import get_project_ci_runs
+except ImportError:
+    try:
+        from Backend.persistence_ci import get_project_ci_runs
+    except ImportError:
+        def get_project_ci_runs(project_id):
+            return []
 from Backend.reporting.delivery_dispatcher import (
     DeliveryDestination,
     DeliveryDispatcher,
@@ -129,6 +137,11 @@ def generate_scheduled_report(
             prs = get_project_pull_requests(clean_project_id) or []
             issues = get_project_issues(clean_project_id) or []
             sprints = get_project_sprints(clean_project_id) or []
+            try:
+                ci_runs = get_project_ci_runs(clean_project_id) or []
+            except Exception as ci_exc:
+                logger.warning("Could not fetch CI runs for %s: %s", clean_project_id, ci_exc)
+                ci_runs = []
 
             summary = build_health_summary(
                 project=project,
@@ -137,6 +150,8 @@ def generate_scheduled_report(
                 pull_requests=prs,
                 issues=issues,
                 sprints=sprints,
+                ci_runs=ci_runs,
+                default_branch=project.get("default_branch") or project.get("defaultBranch"),
                 now=now_utc,
             )
             report_data = summary

@@ -1,6 +1,6 @@
-// कVaच (Kavach) - Backend API Server (Sprint 1)
-// Implements: Authentication API, Project API, Repository API
-// Supports both /api/* and root /* route paths for universal test runner compatibility.
+// कVaच (Kavach) - Legacy Sprint 1 Express Demo Server (Port 5000)
+// DEMO ONLY: In-memory / prototype server for standalone Sprint 1 UI testing.
+// Production & full-stack development MUST use the FastAPI backend on port 8000 (Backend/main.py).
 
 import express from 'express';
 import cors from 'cors';

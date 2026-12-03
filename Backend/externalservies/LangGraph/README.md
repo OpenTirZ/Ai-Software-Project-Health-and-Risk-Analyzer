@@ -1,4 +1,19 @@
-# Project Health Analyzer — V1
+# KAVACH LangGraph Pipelines (V1 / V2 / V3) & Engine Architecture
+
+## Pipeline Status Summary
+| Pipeline | File | Status | Role |
+| :--- | :--- | :--- | :--- |
+| **V3 (Active Default)** | `pipeline_v3.py` | **Active (Production Default)** | Default pipeline selected by `Backend/routers/report_router.py` (`LANGGRAPH_PIPELINE_VERSION=v3`). Supports context compaction, math verification, and grounded LLM/fallback narratives. |
+| **V2 (Supported Fallback)** | `pipeline_v2.py` | **Legacy Fallback** | Used only when `LANGGRAPH_PIPELINE_VERSION=v2` is explicitly configured. |
+| **V1 / Prototype** | `pipeline_v1.py`, `pipeline.py` | **Legacy / Archived** | Sprint 1–2 contributor/commit prototype; retained for reference and not invoked by production routers. |
+
+## Authoritative Analysis Engines (`Backend/analysis/`)
+- **Dashboard & Scheduled Reports:** `Backend/analysis/health_summary.py` (`build_health_summary`, `build_metrics_breakdown`, `aggregate_health_score`) is the authoritative production aggregator, combining `bottlenecks`, `workload`, `stale_issues`, `development_momentum` (`development_momentum_engine.py`), and `ci_cd_health` (`ci_health_engine.py`).
+- **Standalone Domain Engines:** `bottleneck_engine.py`, `workload_engine.py`, and `stale_issues_engine.py` remain independently testable domain modules (`test_bottlenecks.py`, `test_workload_engine.py`), while `schedule_risk_engine.py` is retained as a legacy module (retired from the active dashboard/aggregator).
+
+---
+
+# Project Health Analyzer — V1 (Legacy Reference)
 
 ## Overview
 V1 analyzes GitHub contributors and commits with LangGraph and returns a JSON project-health report.
