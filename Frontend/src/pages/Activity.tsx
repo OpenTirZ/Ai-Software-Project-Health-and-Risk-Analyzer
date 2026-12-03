@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import type { PageView, ActivityTab } from '../types';
 import {
   dataSyncApi,
@@ -22,47 +22,57 @@ interface ActivityProps {
 const getPRState = (pr: { state?: string; merged_at?: string | null; merged?: boolean }) =>
   pr.merged_at || pr.merged === true ? 'merged' : String(pr.state || 'open').toLowerCase();
 
-export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
-  const [activeTab, setActiveTab] = useState<ActivityTab>('commits');
-  const [commits, setCommits] = useState<any[]>([]);
-  const [prs, setPrs] = useState<any[]>([]);
-  const [issues, setIssues] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [isSyncing, setIsSyncing] = useState<boolean>(false);
-  const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [prStatus, setPrStatus] = useState<'all' | 'open' | 'merged' | 'closed'>('all');
-  const [issueStatus, setIssueStatus] = useState<'all' | 'open' | 'closed'>('all');
-  const [searchQuery, setSearchQuery] = useState('');
-
-  const loadTabData = async (projectId: string, tab: ActivityTab) => {
-    setIsLoading(true);
-    setLoadError(null);
-
-    try {
-      if (tab === 'commits') {
-        const data = await dataSyncApi.getCommits(projectId);
-        setCommits(Array.isArray(data) ? data : []);
-      } else if (tab === 'pull-requests') {
-        const data = await dataSyncApi.getPRs(projectId);
-        setPrs(Array.isArray(data) ? data : []);
-      } else if (tab === 'issues') {
-        const data = await dataSyncApi.getIssues(projectId);
-        setIssues(Array.isArray(data) ? data : []);
-      }
-    } catch (err: any) {
-      console.warn(`Could not load ${tab}:`, err);
-      setLoadError(err?.message || `Failed to load ${tab.replace('-', ' ')} telemetry.`);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+function useActivityPage(projectId: string | undefined, tab: ActivityTab) {
+  const [criteria, setCriteria] = useState({ page: 1, search: '', state: 'all', revision: 0 });
+  const [data, setData] = useState<Awaited<ReturnType<typeof dataSyncApi.getActivityPage>>>();
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (project?.id) {
-      loadTabData(project.id, activeTab);
-    }
-  }, [project?.id, activeTab]);
+    if (!projectId) return;
+    const controller = new AbortController();
+    setLoading(true);
+    setError('');
+    const load = async () => {
+      try {
+        const result = await dataSyncApi.getActivityPage(projectId, tab, criteria.page, criteria.search, criteria.state, controller.signal);
+        if (!controller.signal.aborted) setData(result);
+      } catch (err) {
+        if (!controller.signal.aborted) setError(err instanceof Error ? err.message : 'Could not load activity.');
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    };
+    const timer = window.setTimeout(load, criteria.search ? 200 : 0);
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [projectId, tab, criteria]);
+
+  return {
+    data, error, loading, criteria,
+    setPage: (page: number) => setCriteria(previous => ({ ...previous, page })),
+    setSearch: (search: string) => setCriteria(previous => ({ ...previous, search, page: 1 })),
+    setStatus: (state: string) => setCriteria(previous => ({ ...previous, state, page: 1 })),
+    refresh: () => setCriteria(previous => ({ ...previous, page: 1, revision: previous.revision + 1 })),
+  };
+}
+
+export const Activity: React.FC<ActivityProps> = props => <ProjectActivity key={props.project?.id} {...props} />;
+
+const ProjectActivity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
+  const [activeTab, setActiveTab] = useState<ActivityTab>('commits');
+  const commits = useActivityPage(project?.id, 'commits');
+  const prs = useActivityPage(project?.id, 'pull-requests');
+  const issues = useActivityPage(project?.id, 'issues');
+  const current = { commits, 'pull-requests': prs, issues }[activeTab];
+  const { loading: isLoading, error: loadError } = current;
+  const searchQuery = current.criteria.search;
+  const prStatus = prs.criteria.state;
+  const issueStatus = issues.criteria.state;
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
 
   const handleSyncCurrent = async () => {
     if (!project?.id) return;
@@ -85,7 +95,7 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
         setSyncFeedback('Issues synchronized successfully!');
       }
 
-      await loadTabData(project.id, activeTab);
+      current.refresh();
       setTimeout(() => setSyncFeedback(null), 3500);
 
     } catch (err: any) {
@@ -128,83 +138,23 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
     );
   }
 
-  const query = searchQuery.toLowerCase();
-
-  const getTimestamp = (val?: string | number | null) => {
-    if (!val) return 0;
-    const t = new Date(val).getTime();
-    return Number.isNaN(t) ? 0 : t;
-  };
-
-  const filteredCommits = useMemo(() => {
-    return commits
-      .filter((c) => {
-        const msg = (c.message || '').toLowerCase();
-        const author = (
-          (typeof c.author === 'string' ? c.author : c.author?.name) || c.author_name || ''
-        ).toLowerCase();
-        const sha = (c.sha || '').toLowerCase();
-
-        return msg.includes(query) || author.includes(query) || sha.includes(query);
-      })
-      .sort((a, b) => {
-        const timeA = getTimestamp(a.timestamp || a.date || a.authored_date || a.created_at);
-        const timeB = getTimestamp(b.timestamp || b.date || b.authored_date || b.created_at);
-        return timeB - timeA;
-      });
-  }, [commits, query]);
-
-  const filteredPRs = useMemo(() => {
-    return prs
-      .filter((p) => {
-        if (prStatus !== 'all' && getPRState(p) !== prStatus) return false;
-        const title = (p.title || '').toLowerCase();
-        const author = (p.author?.login || p.author || '').toLowerCase();
-        const num = String(p.number || p.pr_number || '');
-
-        return title.includes(query) || author.includes(query) || num.includes(query);
-      })
-      .sort((a, b) => {
-        const timeA = getTimestamp(a.created_at || a.updated_at || a.merged_at);
-        const timeB = getTimestamp(b.created_at || b.updated_at || b.merged_at);
-        return timeB - timeA;
-      });
-  }, [prs, query, prStatus]);
-
-  const filteredIssues = useMemo(() => {
-    return issues
-      .filter((i) => {
-        if (issueStatus !== 'all' && String(i.state || 'open').toLowerCase() !== issueStatus) return false;
-        const title = (i.title || '').toLowerCase();
-        const author = (i.author?.login || i.author || '').toLowerCase();
-        const num = String(i.number || i.issue_number || '');
-
-        return title.includes(query) || author.includes(query) || num.includes(query);
-      })
-      .sort((a, b) => {
-        const timeA = getTimestamp(a.created_at || a.updated_at);
-        const timeB = getTimestamp(b.created_at || b.updated_at);
-        return timeB - timeA;
-      });
-  }, [issues, query, issueStatus]);
-
   const tabs = [
     {
       id: 'commits' as const,
       label: 'Commits',
-      count: commits.length,
+      count: commits.data?.total ?? '…',
       icon: GitCommit,
     },
     {
       id: 'pull-requests' as const,
       label: 'Pull Requests',
-      count: prs.length,
+      count: prs.data?.total ?? '…',
       icon: GitPullRequest,
     },
     {
       id: 'issues' as const,
       label: 'Issues',
-      count: issues.length,
+      count: issues.data?.total ?? '…',
       icon: AlertCircle,
     },
   ];
@@ -322,6 +272,7 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
         >
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{loadError}</span>
+          <button onClick={current.refresh} className="underline">Retry</button>
         </div>
       )}
 
@@ -339,7 +290,6 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
                 key={tab.id}
                 onClick={() => {
                   setActiveTab(tab.id);
-                  setSearchQuery('');
                 }}
                 aria-pressed={isActive}
                 className={`flex min-w-0 items-center justify-center gap-2 rounded-md px-3 py-2.5 text-xs font-semibold sm:text-sm ${
@@ -363,7 +313,7 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
           <input
             type="text"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => current.setSearch(e.target.value)}
             placeholder={`Search ${activeTab.replace('-', ' ')}...`}
             aria-label={`Search ${activeTab.replace('-', ' ')}`}
             className="w-full bg-transparent text-sm text-[#0E2A2A] outline-none placeholder:text-[#5F7C79]"
@@ -388,7 +338,7 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
             </p>
           </div>
 
-          {filteredCommits.length === 0 ? (
+          {isLoading || loadError ? null : !current.data?.items.length ? (
             emptyState(
               GitCommit,
               searchQuery
@@ -397,7 +347,7 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
             )
           ) : (
             <div className="divide-y divide-[#9ED4C8]">
-              {filteredCommits.map((c, i) => {
+              {current.data.items.map((c, i) => {
                 const authorName =
                   (typeof c.author === 'string' ? c.author : c.author?.name) ||
                   c.author_name ||
@@ -459,7 +409,7 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
                   key={status}
                   type="button"
                   aria-pressed={prStatus === status}
-                  onClick={() => setPrStatus(status)}
+                  onClick={() => prs.setStatus(status)}
                   className={`rounded-md px-3 py-2 text-sm font-semibold capitalize ${prStatus === status ? 'bg-[#0B6B63] text-white' : 'text-[#3F5F5C] hover:bg-[#CDEFE6]'}`}
                 >
                   {status}
@@ -468,7 +418,7 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
             </div>
           </div>
 
-          {filteredPRs.length === 0 ? (
+          {isLoading || loadError ? null : !current.data?.items.length ? (
             emptyState(
               GitPullRequest,
               prStatus !== 'all' || searchQuery
@@ -477,7 +427,7 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
             )
           ) : (
             <div className="divide-y divide-[#9ED4C8]">
-              {filteredPRs.map((p, i) => {
+              {current.data.items.map((p, i) => {
                 const state = getPRState(p);
 
                 return (
@@ -529,7 +479,7 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
                   key={status}
                   type="button"
                   aria-pressed={issueStatus === status}
-                  onClick={() => setIssueStatus(status)}
+                  onClick={() => issues.setStatus(status)}
                   className={`rounded-md px-3 py-2 text-sm font-semibold capitalize ${issueStatus === status ? 'bg-[#0B6B63] text-white' : 'text-[#3F5F5C] hover:bg-[#CDEFE6]'}`}
                 >
                   {status}
@@ -538,7 +488,7 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
             </div>
           </div>
 
-          {filteredIssues.length === 0 ? (
+          {isLoading || loadError ? null : !current.data?.items.length ? (
             emptyState(
               AlertCircle,
               issueStatus !== 'all' || searchQuery
@@ -547,7 +497,7 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
             )
           ) : (
             <div className="divide-y divide-[#9ED4C8]">
-              {filteredIssues.map((issue, i) => {
+              {current.data.items.map((issue, i) => {
                 const state = String(issue.state || 'open').toLowerCase();
 
                 return (
@@ -585,6 +535,13 @@ export const Activity: React.FC<ActivityProps> = ({ project, onNavigate }) => {
             </div>
           )}
         </section>
+      )}
+      {!isLoading && !loadError && current.data && current.data.matched > 50 && (
+        <nav aria-label="Activity pagination" className="flex items-center justify-center gap-4 text-sm">
+          <button className="rounded-lg border px-3 py-2 disabled:opacity-40" disabled={current.data.page <= 1} onClick={() => current.setPage(current.data!.page - 1)}>Previous</button>
+          <span>Page {current.data.page} of {Math.ceil(current.data.matched / 50)}</span>
+          <button className="rounded-lg border px-3 py-2 disabled:opacity-40" disabled={current.data.page * 50 >= current.data.matched} onClick={() => current.setPage(current.data!.page + 1)}>Next</button>
+        </nav>
       )}
     </div>
   );

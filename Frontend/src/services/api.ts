@@ -1054,6 +1054,17 @@ export const dataSyncApi = {
     return res.json();
   },
 
+  async getActivityPage(projectId: string, tab: import('../types').ActivityTab, page: number, search: string, state: string, signal: AbortSignal): Promise<{ items: any[]; total: number; matched: number; page: number }> {
+    const token = localStorage.getItem('aegis_token');
+    const params = new URLSearchParams({ page: String(page), search, state });
+    const res = await fetch(`${API_BASE_URL}/projects/${projectId}/activity/${tab}?${params}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      signal,
+    });
+    if (!res.ok) throw new Error(`Failed to fetch ${tab} (${res.status})`);
+    return res.json();
+  },
+
   async getCommits(projectId: string): Promise<any[]> {
     const token = localStorage.getItem('aegis_token');
     const res = await fetch(`${API_BASE_URL}/projects/${projectId}/commits`, {

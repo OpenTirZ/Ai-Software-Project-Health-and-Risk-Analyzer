@@ -17,7 +17,7 @@ Endpoints:
     POST /api/projects/{project_id}/sync-ci-runs
 """
 
-from typing import List, Optional
+from typing import List, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
@@ -60,6 +60,7 @@ from Backend.externalservies.github_ci import (
     sync_project_ci_runs,
 )
 from Backend.persistence import get_project, get_project_contributors
+from Backend.persistence_telemetry import get_activity_page
 from Backend.persistence import DatabaseError
 from Backend.routers.project_router import (
     _get_user_id,
@@ -282,6 +283,22 @@ def sync_contributors(
 # ---------------------------------------------------------------------------
 # Commit endpoints
 # ---------------------------------------------------------------------------
+
+@router.get("/{project_id}/activity/{tab}", summary="List a page of stored project activity")
+def list_activity_page(
+    project_id: str,
+    tab: Literal["commits", "pull-requests", "issues"],
+    page: int = Query(1, ge=1),
+    search: str = "",
+    state: Literal["all", "open", "closed", "merged"] = "all",
+    current_user: dict = Depends(get_current_user),
+):
+    _parse_object_id(project_id)
+    _require_project_member(project_id, current_user)
+    if (tab == "commits" and state != "all") or (tab == "issues" and state == "merged"):
+        raise HTTPException(status_code=422, detail="Invalid state for this activity type.")
+    return get_activity_page(project_id, tab, page, search, state)
+
 
 @router.get("/{project_id}/commits", summary="List project commits")
 def get_commits(
