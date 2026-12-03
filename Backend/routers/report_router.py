@@ -31,9 +31,14 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
+from Backend.analysis.health_summary import build_health_summary
 from Backend.auth.dependencies import get_current_user
 from Backend.auth.roles import Role, require_role
-from Backend.persistence import DatabaseError, get_project
+from Backend.persistence import (
+    DatabaseError,
+    get_approved_appeal_flag_ids,
+    get_project,
+)
 from Backend.persistence_reports import (
     count_project_reports,
     create_report_schedule,
@@ -128,16 +133,65 @@ def _require_project_member(project_id: str, current_user: dict) -> dict:
 
 
 def _generate_and_persist_report(project_id: str) -> dict:
-    """Run the configured LangGraph pipeline (V3 by default) over persisted telemetry."""
+    """Run the configured LangGraph pipeline (V3 by default) and align health score/risks with dashboard."""
     pipeline = _load_pipeline()
     telemetry = pipeline.load_project_telemetry(project_id)
+    contributors = telemetry.get("contributors") or []
+    commits = telemetry.get("commits") or []
+    pull_requests = telemetry.get("pull_requests") or []
+    issues = telemetry.get("issues") or []
+    milestones = telemetry.get("milestones") or []
+
     report = pipeline.run_analysis(
-        telemetry.get("contributors") or [],
-        telemetry.get("commits") or [],
-        telemetry.get("pull_requests") or [],
-        telemetry.get("issues") or [],
-        telemetry.get("milestones") or [],
+        contributors,
+        commits,
+        pull_requests,
+        issues,
+        milestones,
     )
+
+    # Align persisted report/PDF score & risk severities with authoritative Dashboard health_summary
+    try:
+        project = get_project(project_id) or {"_id": project_id, "name": "Project"}
+        try:
+            from Backend.persistence import get_project_ci_runs
+            ci_runs = get_project_ci_runs(project_id) or []
+        except Exception:
+            ci_runs = []
+
+        dash_summary = build_health_summary(
+            project=project,
+            commits=commits,
+            contributors=contributors,
+            pull_requests=pull_requests,
+            issues=issues,
+            ci_runs=ci_runs,
+        )
+        suppressed_flag_ids = get_approved_appeal_flag_ids(project_id)
+        active_flags = [
+            f for f in dash_summary.get("active_flags", [])
+            if f.get("id") not in suppressed_flag_ids
+        ]
+        if dash_summary.get("health_score") is not None:
+            health_block = dict(report.get("project_health") or {})
+            health_block["pipeline_v3_score"] = health_block.get("score")
+            health_block["score"] = int(round(dash_summary["health_score"]))
+            health_block["status"] = dash_summary.get("status", health_block.get("status"))
+            report["project_health"] = health_block
+            report["risks"] = [
+                {
+                    "id": f.get("id"),
+                    "type": f.get("type"),
+                    "severity": f.get("severity", "medium"),
+                    "title": f.get("message", "Risk Signal"),
+                    "description": f.get("message", ""),
+                    "evidence": f.get("evidence", {}),
+                }
+                for f in active_flags
+            ]
+    except Exception as align_exc:
+        logger.warning("Could not align report score with health_summary for %s: %s", project_id, align_exc)
+
     report_id = pipeline.export_report_to_persistence(report, project_id)
     return {"report_id": report_id, "report": report}
 

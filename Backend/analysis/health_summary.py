@@ -655,11 +655,10 @@ def build_health_summary(
 
     composite = aggregate_health_score(bottlenecks, workload, stale_issues, development_momentum, ci_cd_health)
 
-    # Determine data freshness
+    # Determine data freshness strictly from telemetry sync timestamps (never updatedAt)
     last_synced_at = (
         project.get("lastSyncedAt")
         or project.get("last_synced_at")
-        or project.get("updatedAt")
     )
     last_synced_dt = _parse_datetime(last_synced_at)
     if last_synced_dt:

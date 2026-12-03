@@ -521,10 +521,19 @@ class TestAggregatorAndOrchestratorsWhiteBox:
         proj_stale = {
             "_id": ObjectId(VALID_PROJECT_ID),
             "name": "Boundary Stale",
-            "updatedAt": (NOW - timedelta(seconds=86400)).isoformat(),
+            "lastSyncedAt": (NOW - timedelta(seconds=86400)).isoformat(),
         }
         res_stale = build_health_summary(proj_stale, now=NOW)
         assert res_stale["data_freshness"] == "stale"
+
+        # updatedAt alone must NOT be used as a telemetry freshness fallback
+        proj_only_updated = {
+            "_id": ObjectId(VALID_PROJECT_ID),
+            "name": "Never Synced",
+            "updatedAt": NOW.isoformat(),
+        }
+        res_only_updated = build_health_summary(proj_only_updated, now=NOW)
+        assert res_only_updated["data_freshness"] == "unknown"
 
     def test_build_metrics_breakdown_threshold_precedence_and_structure(self):
         project = {

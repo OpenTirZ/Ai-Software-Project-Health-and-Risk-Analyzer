@@ -17,6 +17,7 @@ Endpoints:
     POST /api/projects/{project_id}/sync-ci-runs
 """
 
+from datetime import datetime, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -24,6 +25,7 @@ from pydantic import BaseModel
 
 from Backend.auth.dependencies import get_current_user
 from Backend.auth.roles import Role, require_role
+from Backend.persistence import update_project
 from Backend.externalservies.commit_service import (
     get_commits_for_project,
     sync_project_commits,
@@ -69,6 +71,17 @@ from Backend.routers.project_router import (
 )
 
 router = APIRouter(prefix="/api/projects", tags=["Data Sync"])
+
+
+def _touch_project_last_synced(project_id: str, result: object = None) -> None:
+    """Persist the latest successful synchronization timestamp on the project document."""
+    if isinstance(result, dict) and result.get("status") in ("error", "failed"):
+        return
+    try:
+        now = datetime.now(timezone.utc)
+        update_project(project_id, {"lastSyncedAt": now, "last_synced_at": now})
+    except Exception:
+        pass
 
 
 # ---------------------------------------------------------------------------
@@ -271,10 +284,12 @@ def sync_contributors(
     _require_active_project_for_sync(project_id, current_user)
 
     try:
-        return sync_project_contributors(
+        result = sync_project_contributors(
             project_id=project_id,
             repo_url=request.repo_url,
         )
+        _touch_project_last_synced(project_id)
+        return result
     except Exception as exc:
         raise _map_github_errors(exc)
 
@@ -317,12 +332,14 @@ def sync_commits(
     _require_active_project_for_sync(project_id, current_user)
 
     try:
-        return sync_project_commits(
+        result = sync_project_commits(
             project_id=project_id,
             repo_url=request.repo_url,
             branch=request.branch,
             max_commits=request.max_commits,
         )
+        _touch_project_last_synced(project_id)
+        return result
     except Exception as exc:
         raise _map_github_errors(exc)
 
@@ -390,10 +407,12 @@ def sync_issues(
     _require_active_project_for_sync(project_id, current_user)
 
     try:
-        return sync_project_issues(
+        result = sync_project_issues(
             project_id=project_id,
             repo_url=request.repo_url if request else None,
         )
+        _touch_project_last_synced(project_id)
+        return result
     except Exception as exc:
         raise _map_github_errors(exc)
 
@@ -488,10 +507,12 @@ def sync_prs(
     _require_active_project_for_sync(project_id, current_user)
 
     try:
-        return sync_project_prs(
+        result = sync_project_prs(
             project_id=project_id,
             repo_url=request.repo_url if request else None,
         )
+        _touch_project_last_synced(project_id)
+        return result
     except Exception as exc:
         raise _map_github_errors(exc)
 
@@ -585,10 +606,12 @@ def sync_milestones(
     _require_active_project_for_sync(project_id, current_user)
 
     try:
-        return sync_project_milestones(
+        result = sync_project_milestones(
             project_id=project_id,
             repo_url=request.repo_url if request else None,
         )
+        _touch_project_last_synced(project_id)
+        return result
     except Exception as exc:
         raise _map_github_errors(exc)
 
@@ -686,9 +709,11 @@ def sync_ci_runs_endpoint(
     _require_active_project_for_sync(project_id, current_user)
 
     try:
-        return sync_project_ci_runs(
+        result = sync_project_ci_runs(
             project_id=project_id,
             repo_url=request.repo_url if request else None,
         )
+        _touch_project_last_synced(project_id)
+        return result
     except Exception as exc:
         raise _map_github_errors(exc)
